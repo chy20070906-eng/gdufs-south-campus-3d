@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f2">
+  <title>广外三维校园 · 大学城校区教学区</title>
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16m6-10-2 2 2 2"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="plan" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><path d="M12 21v-7m0 4-3-3m3 2 3-4M8 18a5 5 0 0 1-3-9 7 7 0 0 1 14 0 5 5 0 0 1-3 9"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="lab" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></symbol>
+    <symbol id="hall" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 20h20"/></symbol>
+    <symbol id="art" viewBox="0 0 24 24"><path d="M6 17V6l13-3v12M6 17c-1-3-6 0-4 3 1 2 4 1 4-3Zm13-2c-1-3-6 0-4 3 1 2 4 1 4-3Z"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+  </svg>
+  <header>
+    <img src="./assets/mark.svg" width="40" height="40" alt="">
+    <h1>广外三维校园</h1>
+    <span class="location">大学城校区<span>（南校区）</span></span><span class="phase">一期 · 教学区</span>
+    <nav>
+      <button id="about"><svg><use href="#book"/></svg><span>资料与许可</span></button>
+      <a href="https://github.com/chy20070906-eng/gdufs-south-campus-3d" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <div id="map">
+      <canvas aria-label="广外大学城校区教学区三维示意，拖动旋转，滚轮缩放，右键平移"></canvas>
+      <div id="pins"></div>
+      <div id="loading" role="status">正在加载教学区模型…</div>
+      <div id="views" class="card">
+        <button id="oblique" aria-pressed="true"><svg><use href="#cube"/></svg>三维</button>
+        <button id="top" aria-pressed="false"><svg><use href="#plan"/></svg>俯视</button>
+      </div>
+      <div id="gesture"><svg><use href="#mouse"/></svg><span>拖动旋转</span><i></i>滚轮缩放<i></i>右键平移</div>
+      <section id="detail" class="card" aria-live="polite" hidden>
+        <button id="deselect" aria-label="取消选择" title="取消选择"><svg><use href="#close"/></svg></button>
+        <h2 id="detail-title"></h2>
+        <p id="evidence"></p>
+        <div class="meta"><span id="status"></span><a target="_blank" rel="noopener" id="source">OSM 来源 <svg><use href="#arrow"/></svg></a></div>
+      </section>
+    </div>
+    <button id="expand" class="card" aria-label="展开建筑索引" title="展开建筑索引"><svg><use href="#layers"/></svg></button>
+    <aside class="card">
+      <div class="heading">
+        <svg><use href="#layers"/></svg><h2>建筑索引</h2><span id="count">10</span>
+        <button id="collapse" aria-label="收起建筑索引" title="收起建筑索引"><svg><use href="#panel"/></svg></button>
+      </div>
+      <label><svg><use href="#search"/></svg><input type="search" placeholder="搜索建筑" aria-label="搜索建筑"></label>
+      <div id="list"></div>
+      <div id="note"><svg><use href="#info"/></svg><span>建筑高度、立面、路宽与绿化均为占位示意。</span></div>
+    </aside>
+    <button class="card" id="compass" title="朝向正北" aria-label="朝向正北">
+      <span>N</span>
+      <svg viewBox="0 0 32 32"><path d="M16 0 22 20 16 16 10 20Z" fill="#e57550"/><path d="M16 32 10 12 16 16 22 12Z" fill="#31554e"/></svg>
+    </button>
+    <div id="tools">
+      <div class="card">
+        <button id="labels" aria-pressed="true" title="显示或隐藏建筑标注" aria-label="建筑标注"><svg><use href="#pin"/></svg></button>
+        <button id="trees" aria-pressed="true" title="显示或隐藏占位绿化" aria-label="占位绿化"><svg><use href="#tree"/></svg></button>
+      </div>
+      <div class="card">
+        <button id="home" title="恢复全景" aria-label="恢复全景"><svg><use href="#target"/></svg></button>
+        <button id="in" title="放大" aria-label="放大"><svg><use href="#plus"/></svg></button>
+        <button id="out" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
+      </div>
+    </div>
+    <footer><span>非官方示意 · 高度与细节为占位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+  </main>
+  <dialog>
+    <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
+    <h2>资料与许可</h2>
+    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。首版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路和语心湖。生活区未建模。</p>
+    <h3>哪些信息有依据？</h3>
+    <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">衍生数据</a> 按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
+    <p>所有建筑高度、窗格和屋顶细节，以及路宽、标线、树木与底板均为占位。底板不代表校界，模型不可用于导航。点选建筑可查单项来源。</p>
+    <h3>开放与复用</h3>
+    <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
+    <a class="more" href="https://github.com/chy20070906-eng/gdufs-south-campus-3d/blob/main/docs/sources.md" target="_blank" rel="noopener">查看完整资料与授权记录 <svg><use href="#arrow"/></svg></a>
+  </dialog>
+  <script type="module">
+    if (location.protocol === 'file:') {
+      document.querySelector('#loading').textContent = '请在项目目录运行 python3 -m http.server 8000，访问 http://localhost:8000';
+    } else {
+      import('./viewer.js').catch(error => {
+        console.error(error);
+        document.querySelector('#loading').textContent = '加载失败。请确认浏览器支持 WebGL 2，并检查模型与依赖文件。';
+      });
+    }
+  </script>
+</body>
+</html>
