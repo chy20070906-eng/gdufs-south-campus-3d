@@ -1,0 +1,8 @@
+__pycache__/
+*.blend[0-9]*
+*.osm
+*.osm.pbf
+*.osm.xml
+.DS_Store
+.env
+node_modules/
