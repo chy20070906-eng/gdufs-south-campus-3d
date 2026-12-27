@@ -3,6 +3,7 @@
 from collections import Counter
 from datetime import date
 import json
+import math
 from pathlib import Path
 import struct
 
@@ -99,6 +100,52 @@ def inside(x, y, boundary):
                for (a, b), (c, d) in boundary) % 2
 
 
+def doorway_clear(tri, door):
+    """Clip a triangle to the open part of the entrance (metres in the door frame)."""
+    if min(p[2] for p in tri) > 3.18 or max(p[2] for p in tri) < .12:
+        return True
+    x, y = door["center"]
+    u, v = door["out"]
+    poly = [((b-y)*u-(a-x)*v, (a-x)*u+(b-y)*v, z) for a, b, z in tri]
+    # Check a 4.7 m wide corridor from outside through the aperture.
+    for axis, low, high in [(0, -2.35, 2.35), (1, -1.8, 3.5), (2, .12, 3.18)]:
+        for bound, sign in [(low, 1), (high, -1)]:
+            result = []
+            for a, b in edges(poly):
+                ina = sign*(a[axis]-bound) >= 0
+                inb = sign*(b[axis]-bound) >= 0
+                if ina:
+                    result.append(a)
+                if ina != inb:
+                    t = (bound-a[axis]) / (b[axis]-a[axis])
+                    result.append(tuple(c+(d-c)*t for c, d in zip(a, b)))
+            poly = result
+            if not poly:
+                return True
+    return False
+
+
+def walk_data(features, boundary):
+    walk = json.loads((ROOT / "data/walk.json").read_text(encoding="utf-8"))
+    check("占位" in walk["placeholder"] and walk["license"] == "ODbL-1.0"
+          and "OpenStreetMap contributors" in walk["credit"], "步行数据缺少来源或占位提示")
+    outline = [tuple(round(c, 2) for c in pt) for pt in walk["boundary"]]
+    check({tuple(sorted(e)) for e in edges(outline)} == boundary, "漫游边界与底板不一致")
+    check(all(inside(x,y,boundary) for x,y in walk["trees"]), "树干位置超出底板")
+    doors = {d["id"]: d for d in walk["doors"]}
+    expected = {k for k, f in features.items() if f["kind"] == "building"}
+    check(len(doors) == len(walk["doors"]) and set(doors) == expected, "入口不完整或重复")
+    for key, d in doors.items():
+        ring = features[key]["outer"]
+        i = d["edge"]
+        a, b = ring[i], ring[(i+1) % len(ring)]
+        c = [(x+y)/2 for x, y in zip(a, b)]
+        normal = [(b[1]-a[1])/math.dist(a,b), (a[0]-b[0])/math.dist(a,b)]
+        check(math.dist(c,d["center"]) < .0001 and math.dist(normal,d["out"]) < .0001,
+              key+" 门中心或朝向与选中墙段不符")
+    return doors
+
+
 def main():
     features = read_features()
     doc, buf = read_glb()
@@ -112,6 +159,8 @@ def main():
     seen, checked = set(), set()
     base = next(n for n in nodes if n["extras"]["siteId"] == "base")
     boundary, _ = cap(list(triangles(doc, buf, base)))
+    doors = walk_data(features, boundary)
+    layers = {key: set() for key in doors}
     for n in nodes:
         meta = n["extras"]
         key = meta["siteId"]
@@ -128,16 +177,24 @@ def main():
         check("占位" in meta["placeholder"], n["name"] + " 缺少占位说明")
         if f["kind"] == "road":
             check(all(inside(x, y, boundary) for t in tris for x, y, _ in t), key + " 道路越出展示底板")
-        if f["kind"] == "bridge" or n["name"].endswith("· 体块"):
+        layer = n["name"].split(" · ")[-1]
+        if key in doors:
+            layers[key].add(layer)
+            check(all(doorway_clear(tri, doors[key]) for tri in tris), n["name"]+" 挡住门洞")
+            if layer == "首层地坪":
+                check(abs(max(p[2] for t in tris for p in t)-.08)<.001, key+" 地坪标高不符")
+        if f["kind"] == "bridge" or layer in ("体块", "首层地坪"):
             rings = [list(map(tuple, r)) for r in [f["outer"], *f["holes"]]]
             boundary_xy, actual = cap(tris)
             expected = {tuple(sorted(e)) for r in rings for e in edges(r)}
             check(boundary_xy == expected, key + " 轮廓或内院边界不符")
             check(abs(actual - sum(map(area, rings))) < .01, key + " 扣除内院后面积不符")
             checked.add(key)
+    for key, layers_seen in layers.items():
+        check({"首层地坪", "首层墙窗与天花", "入口与雨棚", "体块"} <= layers_seen, key+" 缺失首层网格")
     check(seen == set(kinds), f"缺少场景节点 {set(kinds) - seen}")
     check(checked == {k for k in kinds if kinds[k] in {"building", "bridge"}}, "缺少建筑体块或连廊")
-    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个内院。")
+    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个内院，{len(doors)} 个首层门洞。")
 
 
 if __name__ == "__main__":

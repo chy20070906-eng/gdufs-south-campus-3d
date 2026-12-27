@@ -3,9 +3,11 @@ import json
 import math
 from pathlib import Path
 import random
+import subprocess
+import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,12 @@ CREDIT = "© OpenStreetMap contributors · https://www.openstreetmap.org/copyrig
 BANDS = {"teaching": 5, "lab": 5, "library": 5, "art": 5, "hall": 3, "b8": 2}
 PITCH = 4.2
 ROAD_WIDTH = 8.0
+# Design choices for the walkable mock-ups, NOT surveyed entrances or interiors.
+# Edges are zero-based in each outer ring; the last edge wraps to vertex 0.
+ENTRANCE = {"A": 4, "B": 16, "C": 12, "D": 8, "teaching": 16, "lab": 9,
+            "library": 8, "hall": 2, "art": 3, "b8": 3}
+FLOOR, CEILING, SLAB = .08, 3.76, 3.80
+DOOR_WIDTH, HEAD = 4.8, 3.33
 RNG = random.Random(178)
 TAU = math.tau
 Z = Vector((0, 0, 1))
@@ -29,6 +37,9 @@ PALETTE = {
     "Water": "62bdc6", "Ripple": "bce6de", "Bank": "e6e8d4",
     "Bark": "946b4e", "Leaf1": "559974", "Leaf2": "7caf67", "Leaf3": "488b71",
     "Leaf4": "a6bd63", "Leaf5": "6aa882", "Seam": "c8c8bc",
+    "Travertine": "efdfc5", "Grout": "b9aa95", "Teak": "aa6941",
+    "Copper": "bb8949", "Frame": "275460", "Lobby glass": "84b9c0",
+    "Plaster": "fff9f0", "Lamp": "fff4d4",
 }
 
 
@@ -37,7 +48,7 @@ def setup():
     scene = bpy.context.scene
     scene.unit_settings.system = 'METRIC'
     scene["attribution"] = CREDIT
-    scene["notice"] = "教学区示意，所有高度、立面、路宽和绿化均为占位。非导航地图。"
+    scene["notice"] = "教学区示意，高度、立面、门位、首层室内、路宽和绿化均为占位。非导航地图。"
     scene.view_settings.view_transform = 'Standard'
     bpy.context.preferences.filepaths.save_version = 0
     for name, color in PALETTE.items():
@@ -45,6 +56,17 @@ def setup():
         rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
         mat.diffuse_color = tuple(((c + .055) / 1.055) ** 2.4 for c in rgb) + (1,)
         mat.roughness = .88
+        if name in ("Lobby glass", "Lamp"):
+            mat.use_nodes = True
+            sockets = mat.node_tree.nodes.get("Principled BSDF").inputs
+            sockets["Base Color"].default_value = mat.diffuse_color
+            if name == "Lobby glass":
+                sockets["Alpha"].default_value = .24
+                sockets["Roughness"].default_value = .28
+                mat.surface_render_method = 'BLENDED'
+            else:
+                sockets["Emission Color"].default_value = mat.diffuse_color
+                sockets["Emission Strength"].default_value = .85
     for area in bpy.context.screen.areas:
         if area.type == 'VIEW_3D':
             area.spaces.active.shading.color_type = 'MATERIAL'
@@ -72,6 +94,28 @@ def edges(poly):
 
 def normal(u):
     return Vector((u.y, -u.x, 0))
+
+
+def entrance(key):
+    poly = loop(FEATURES[key]["outer"])
+    i = ENTRANCE[key]
+    a, b = poly[i], poly[(i+1) % len(poly)]
+    return (a+b)/2, normal((b-a).normalized())
+
+
+def write_walk(outline, trees):
+    def xy(v):
+        return [round(v.x, 7), round(v.y, 7)]
+
+    doors = []
+    for key, edge in ENTRANCE.items():
+        c, out = entrance(key)
+        doors.append({"id": key, "center": xy(c), "out": xy(out), "edge": edge})
+    data = {"credit": CREDIT, "source": "campus.json", "license": "ODbL-1.0",
+            "placeholder": "首层、门位、绿化及底板边界为演示占位，不可用于实地导航。",
+            "doors": doors, "boundary": list(map(xy, outline)), "trees": list(map(xy, trees))}
+    (ROOT / "data/walk.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def area(poly):
@@ -108,6 +152,12 @@ class Mesh:
     def beam(self, a, b, width, bottom, height, color, extension=0):
         self.box((a+b)*.5, (b-a).normalized(), (b-a).length+extension,
                  width, bottom, height, color)
+
+    def strip(self, a, b, width, z, color, down=False):
+        # A single coplanar ribbon, e.g. a tile joint or the face of a luminaire.
+        d = normal((b-a).normalized()) * (width/2)
+        self.add([p+Z*z for p in (a+d, b+d, b-d, a-d)],
+                 [(3,2,1,0) if down else (0,1,2,3)], color)
 
     def prism(self, rings, low, high, side, top=None):
         # Validate cap area so no courtyard gets filled by triangulation.
@@ -193,6 +243,99 @@ def roof_seams(mesh, ring, z):
                 mesh.beam(u*t+v*(lo+.6), u*t+v*(hi-.6), .20, z, .1, "Seam")
 
 
+def tile_and_light(m, rings, c, u, v):
+    """Clip floor joints and lighting rows by even-odd fill, including all courtyards."""
+    step = 1.5
+    for direction, (x_axis, y_axis) in enumerate(((u,v), (v,u))):
+        uv = [[((p-c).dot(x_axis), (p-c).dot(y_axis)) for p in poly] for poly in rings]
+        xs = [x for x,y in uv[0]]
+        for k in range(math.ceil(min(xs)/step), math.ceil(max(xs)/step)):
+            t = step*k
+            cuts = sorted(y + (t-x)*(w-y)/(r-x) for poly in uv
+                          for (x,y),(r,w) in edges(poly) if min(x,r) <= t < max(x,r))
+            origin = c + x_axis*t
+            for lo, hi in zip(cuts[::2], cuts[1::2]):
+                if hi-lo <= .24:
+                    continue
+                a = origin + y_axis*(lo+.09)
+                b = origin + y_axis*(hi-.09)
+                m.strip(a, b, .015, FLOOR+.003+direction*.001, "Grout")
+                if k % 2 == 0:
+                    m.strip(a, b, .024, CEILING-.006-direction*.002, "Seam", down=True)
+                if direction == 0 and k % 4 == 0:
+                    for j in range(math.ceil((lo+1.05)/6), math.ceil((hi-1.05)/6)):
+                        p = origin + y_axis*(6*j)
+                        m.box(p, y_axis, 1.7, .54, 3.65, .11, "Seam")
+                        m.strip(p-y_axis*.8, p+y_axis*.8, .46, 3.645, "Lamp", down=True)
+
+
+def lobby_wall(m, a, b, base):
+    """Model both faces. Glass is recessed between sill, piers and transom."""
+    length = (b-a).length
+    u = (b-a).normalized()
+    mid = (a+b)*.5
+    if length < 2.8:
+        m.box(mid, u, length, .34, 0, SLAB, base)
+        return
+    m.box(mid, u, length, .34, 0, .85, base)
+    m.box(mid, u, length, .38, .07, .17, "Frame")
+    m.box(mid, u, length, .48, .85, .09, "Teak")
+    m.box(mid, u, length, .36, 3.27, SLAB-3.27, "Plaster")
+    m.box(mid, u, length, .39, 3.18, .09, "Frame")
+    m.box(mid, u, length-.3, .032, .94, 2.24, "Lobby glass")
+    m.box(mid, u, length, .13, 2.67, .064, "Frame")
+    bays = max(1, round(length/4.5))
+    for i in range(bays):
+        if i:
+            m.box(a+u*(length*i/bays), u, .36, .46, 0, SLAB, "Plaster")
+        m.box(a+u*(length*(i+.5)/bays), u, .065, .14, .94, 2.24, "Frame")
+
+
+def portal(m, c, u, out):
+    """Clear opening 4.8 × 3.25 m. Animated leaves and sign belong to the viewer."""
+    half = DOOR_WIDTH/2
+    for sign in (-1,1):
+        p = c + u*(half+.16)*sign
+        m.box(p, u, .32, .50, 0, SLAB, "Frame")
+        m.box(p, u, .095, .54, FLOOR, HEAD-FLOOR, "Copper")
+    m.box(c, u, DOOR_WIDTH, .50, HEAD, SLAB-HEAD, "Frame")
+    m.box(c, u, DOOR_WIDTH, .72, .05, FLOOR-.05, "Travertine")
+    # Suspended canopy, with a front fascia ending exactly 3.5 m outside the wall.
+    m.box(c+out*1.8, u, 8, 3.3, 3.54, .56, "Frame")
+    m.box(c+out*3.405, u, 8, .19, 3.25, .93, "Frame")
+    m.box(c+out*3.49, u, 7.94, .024, 3.27, .035, "Copper")
+    m.box(c+out*1.78, u, 7.72, 3.04, 3.48, .07, "Teak")
+    for i in range(-13,14):
+        m.box(c+out*1.78+u*i*.28, out, 3.02, .046, 3.436, .048, "Copper")
+    for i in (-1,1):
+        p = c+out*1.76+u*(i*1.96)
+        m.box(p, u, 1.5, .23, 3.40, .075, "Frame")
+        m.strip(p-u*.68, p+u*.68, .16, 3.396, "Lamp", down=True)
+
+
+def lobby(group, f, rings, base):
+    key = f["id"]
+    c, out = entrance(key)
+    u = -normal(out)
+    floor, walls, entry = Mesh(), Mesh(), Mesh()
+    floor.prism(rings, .005, FLOOR, "Travertine")
+    walls.prism(rings, CEILING, SLAB, "Plaster")
+    tile_and_light(walls, rings, c, u, out)
+    for r, poly in enumerate(rings):
+        for i, (a,b) in enumerate(edges(poly)):
+            walls.box(a, (b-a).normalized(), .42, .44, 0, SLAB, "Plaster")
+            if r == 0 and i == ENTRANCE[key]:
+                offset = u*(DOOR_WIDTH/2+.31)
+                lobby_wall(walls, a, c-offset, base)
+                lobby_wall(walls, c+offset, b, base)
+            else:
+                lobby_wall(walls, a, b, base)
+    portal(entry, c, u, out)
+    note = "首层及门位、室内铺装、窗、灯具与雨棚均为占位，非真实室内布局"
+    for mesh, part in [(floor, "首层地坪"), (walls, "首层墙窗与天花"), (entry, "入口与雨棚")]:
+        mesh.object(group, part, f, note)
+
+
 def building(f, rings):
     key = f["id"]
     group = collection(key + " · " + f["name"] + " · 高度与立面占位")
@@ -202,8 +345,8 @@ def building(f, rings):
     h = levels*pitch + .65
     base = {"library": "Library red", "lab": "Ochre", "art": "Brick",
             "teaching": "Ochre", "hall": "Porcelain", "b8": "Brick"}.get(key, "Porcelain")
-    body.prism(rings, .05, h, base, "Roof")
-    body.prism(rings, .03, .72, "Gravel")
+    body.prism(rings, SLAB, h, base, "Roof")
+    lobby(group, f, rings, base)
     roof.prism(rings, h, h+.38, "Rim", "Roof")
     if key in ("library", "hall", "b8", "art"):
         roof_seams(roof, rings[0], h+.38)
@@ -225,17 +368,17 @@ def building(f, rings):
             is_glass = (key == "library" and length > 60) or (key == "hall" and length > 32)
             if is_glass:
                 width = length * .76
-                facade.box(mid+out*.13, axis, width, .42, .76, h-1.4, "Glass")
+                facade.box(mid+out*.13, axis, width, .42, SLAB, h-SLAB-.64, "Glass")
                 n = round(width/3.0)
                 for j in range(n+1):
                     facade.box(mid+out*.55+axis*width*(j/n-.5), axis, .48, .86,
-                               .78, h-1.3, "Trim" if j % 4 else "Rim")
+                               SLAB, h-SLAB-.52, "Trim" if j % 4 else "Rim")
                 for j in range(1, levels):
                     facade.box(mid+out*.4, axis, width, .18, j*pitch, .20, "Shade")
                 continue
             bays = max(1, round((length-2)/5.2))
             span = (length-2)/bays
-            for j in range(levels):
+            for j in range(1, levels):
                 z = j*pitch+1.4
                 facade.box(mid+out*.11, axis, length-1.75, .25, z,
                            pitch*.51, "Glass" if j % 3 else "Sky")
@@ -246,9 +389,9 @@ def building(f, rings):
                 point = a+axis*(1+j*span)
                 major = j % 4 == 0 or j == bays
                 facade.box(point+out*.21, axis, .85 if major else .39,
-                           .60 if major else .20, .75, h-1, "Porcelain" if major else base)
+                           .60 if major else .20, SLAB, h-SLAB-.25, "Porcelain" if major else base)
             if r == 0 and base == "Porcelain" and length > 18:
-                facade.box(a+axis*1.4+out*.22, axis, 2.8, .70, .71, h-.78, "Ochre")
+                facade.box(a+axis*1.4+out*.22, axis, 2.8, .70, SLAB, h-SLAB-.07, "Ochre")
     if key in ("A", "B", "C", "D", "teaching"):
         edge = max(edges(rings[0]), key=lambda pair:(pair[1]-pair[0]).length)
         pergola(roof, *edge, h+.38)
@@ -354,8 +497,13 @@ def landscape(group, outline, polygons, lines):
                                 min(a.y,b.y)-margin-6, max(a.y,b.y)+margin+6,
                                 a, axis, (b-a).length, margin))
     trees = []
+    entries = [entrance(key) for key in ENTRANCE]
 
     def plant(p, r):
+        for c, out in entries:
+            # Keep the approach and the first-person view of each sign clear.
+            if -r < (p-c).dot(out) < 22 + r and abs((p-c).dot(normal(out))) < 7 + r:
+                return
         for x1,x2,y1,y2,a,u,length,margin in constraints:
             if x1 <= p.x <= x2 and y1 <= p.y <= y2:
                 t = max(0, min(length, (p-a).dot(u)))
@@ -383,6 +531,43 @@ def landscape(group, outline, polygons, lines):
             p = center+Vector((RNG.gauss(0, 11), RNG.gauss(0, 11), 0))
             plant(p, RNG.uniform(2.85, 5.85))
     m.object(group, "示意绿化", {"kind":"decor", "id":"trees"}, "程序化占位树木 · 无实测树位")
+    return [p for p, _ in trees]
+
+
+def preview_objects():
+    """Editable static instances in .blend only. The browser uses dynamic instancing."""
+    result = subprocess.run(["node", str(ROOT / "tools/props.mjs"), "--blender"],
+                            cwd=ROOT, check=True, capture_output=True, encoding="utf-8")
+    data = json.loads(result.stdout)
+    layers = {}
+    root = collection("漫游陈设 · 占位 · 仅用于编辑预览")
+    shapes = [([Vector(v) for v in points], faces) for points, faces in data["shapes"]]
+    for group in data["groups"]:
+        key, zone = group["id"], group["zone"]
+        if key not in layers:
+            layers[key] = bpy.data.collections.new(key + " · 漫游陈设")
+            root.children.link(layers[key])
+        layer = bpy.data.collections.new(key + " · " + zone)
+        layers[key].children.link(layer)
+        for name, parts in group["parts"].items():
+            mesh = Mesh()
+            for shape, color, values in parts:
+                if color == "glass":
+                    mat = "Lobby glass"
+                else:
+                    mat = "漫游 " + color
+                    if mat not in bpy.data.materials:
+                        material = bpy.data.materials.new(mat)
+                        rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
+                        material.diffuse_color = tuple(((c + .055) / 1.055) ** 2.4 for c in rgb) + (1,)
+                        material.roughness = .85
+                matrix = Matrix([values[i::4] for i in range(4)])
+                points, faces = shapes[shape]
+                # Three.js is Y-up, -Z north. Blender is Z-up, +Y north.
+                mesh.add([(v.x, -v.z, v.y) for v in (matrix @ pt for pt in points)], faces, mat)
+            obj = mesh.object(layer, name, FEATURES[key],
+                              "网页漫游的静态占位陈设 · 碰撞、门和文字由 Three.js 控制")
+            obj["previewOnly"] = True
 
 
 def main():
@@ -407,13 +592,16 @@ def main():
             bridge(crossings, f, rings)
         else:
             lake(site, f, rings)
-    landscape(site, outline, polygons, lines)
+    trees = landscape(site, outline, polygons, lines)
+    write_walk(outline, trees)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=str(out / "campus.blend"), compress=True)
     bpy.ops.export_scene.gltf(filepath=str(out / "campus.glb"), export_format='GLB',
                               export_extras=True, export_copyright=CREDIT,
                               export_yup=True, export_materials='EXPORT')
+    if "--shell-only" not in sys.argv:
+        preview_objects()
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / "campus.blend"), compress=True)
 
 
 if __name__ == "__main__":

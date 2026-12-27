@@ -1,0 +1,152 @@
+// All coordinates are [east, north] in metres, before the Three.js axis change.
+const PLAYER = 0.36;
+const WALL = PLAYER + 0.30; // includes the window ledges and facade trim
+const HALF_DOOR = 4.8 / 2; // tools/build.py DOOR_WIDTH
+const STEP = 0.16;
+const CELL = 10;
+
+function contains(ring, x, y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a[1] > y) !== (b[1] > y) &&
+        x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inside = !inside;
+  }
+  return inside;
+}
+
+function inArea(area, x, y) {
+  return contains(area.outer, x, y) && !area.holes?.some(h => contains(h, x, y));
+}
+
+function closestT(s, x, y) {
+  const t = ((x - s.x) * s.dx + (y - s.y) * s.dy) * s.invLengthSq;
+  return Math.max(0, Math.min(1, t));
+}
+
+export function createCollision(features, walk, obstacles = []) {
+  const buildings = features.filter(f => f.kind === 'building');
+  const doors = new Map(walk.doors.map(d => [d.id, { ...d, active: true }]));
+  const trees = { active: true };
+
+  // Index inflated edges in a uniform grid. A tree is a zero-length edge.
+  const cells = new Map();
+  function index(key, item, x0, y0, x1, y1) {
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) {
+      for (let j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) {
+        const id = i + ',' + j;
+        if (!cells.has(id)) cells.set(id, { edges: [], solids: [] });
+        cells.get(id)[key].push(item);
+      }
+    }
+  }
+
+  function segment([x, y], [u, v], r, toggle) {
+    const dx = u - x, dy = v - y;
+    const invLengthSq = 1 / (dx * dx + dy * dy || 1);
+    index('edges', { x, y, dx, dy, invLengthSq, r, toggle },
+      Math.min(x, u) - r, Math.min(y, v) - r, Math.max(x, u) + r, Math.max(y, v) + r);
+  }
+
+  function wall(ring, radius, door) {
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      if (i !== door?.edge) return segment(a, b, radius);
+      const [x, y] = door.center;
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = HALF_DOOR / Math.hypot(dx, dy);
+      const left = [x - dx * t, y - dy * t], right = [x + dx * t, y + dy * t];
+      segment(a, left, radius);
+      segment(left, right, radius, door);
+      segment(right, b, radius);
+    });
+  }
+
+  function solid(outer, radius, holes = []) {
+    wall(outer, radius);
+    for (const hole of holes) wall(hole, radius);
+    const xs = outer.map(p => p[0]), ys = outer.map(p => p[1]);
+    index('solids', { outer, holes }, Math.min(...xs), Math.min(...ys),
+      Math.max(...xs), Math.max(...ys));
+  }
+
+  wall(walk.boundary, PLAYER);
+  for (const building of buildings) {
+    wall(building.outer, WALL, doors.get(building.id));
+    for (const hole of building.holes ?? []) solid(hole, WALL);
+  }
+  for (const f of features) {
+    if (f.kind === 'water') solid(f.outer, PLAYER + 0.47, f.holes);
+  }
+  for (const footprint of obstacles) solid(footprint, PLAYER);
+  // Circumscribe the square 0.68 m trunks in tools/build.py.
+  for (const tree of walk.trees) segment(tree, tree, PLAYER + Math.SQRT2 * 0.34, trees);
+
+  function cellAt(x, y) {
+    return cells.get(Math.floor(x / CELL) + ',' + Math.floor(y / CELL));
+  }
+
+  function contact(x, y) {
+    const cell = cellAt(x, y);
+    if (!cell) return null;
+    for (const s of cell.edges) {
+      if (s.toggle && !s.toggle.active) continue;
+      const t = closestT(s, x, y);
+      const a = x - s.x - t * s.dx, b = y - s.y - t * s.dy;
+      if (a * a + b * b < s.r * s.r) return s;
+    }
+    return null;
+  }
+
+  function insideBuilding(x, y) {
+    return buildings.find(f => inArea(f, x, y))?.id ?? null;
+  }
+
+  function canStand(x, y) {
+    return contains(walk.boundary, x, y) && !contact(x, y) &&
+      !cellAt(x, y)?.solids.some(s => inArea(s, x, y));
+  }
+
+  // Start on a walkable point. The caller defers closing a door or enabling
+  // a hidden trunk if it overlaps the player.
+  function move(x, y, dx, dy) {
+    const steps = Math.ceil(Math.hypot(dx, dy) / STEP);
+    if (!steps || !Number.isSafeInteger(steps) || !canStand(x, y)) return [x, y];
+    dx /= steps;
+    dy /= steps;
+    // STEP < PLAYER, so from a valid point no step can skip a blocking edge.
+    for (let i = 0; i < steps; i++) {
+      let u = x + dx, v = y + dy;
+      const oldX = x, oldY = y;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const s = contact(u, v);
+        if (!s) {
+          x = u;
+          y = v;
+          break;
+        }
+        // Keep the tangential motion. Project onto the supporting line at
+        // the last safe point, including around rounded ends of a segment.
+        const t = closestT(s, x, y);
+        const nx = x - s.x - t * s.dx, ny = y - s.y - t * s.dy;
+        const d = Math.hypot(nx, ny);
+        const push = (s.r + 1e-7 - d - ((u - x) * nx + (v - y) * ny) / d) / d;
+        u += nx * push;
+        v += ny * push;
+      }
+      if (Math.abs(x - oldX) + Math.abs(y - oldY) < 1e-9) break;
+    }
+    return [x, y];
+  }
+
+  function setDoor(id, passable) {
+    const door = doors.get(id);
+    if (door) door.active = !passable;
+  }
+
+  function setTrees(enabled) {
+    trees.active = enabled;
+  }
+
+  return { canStand, move, setDoor, setTrees, insideBuilding };
+}

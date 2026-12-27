@@ -7,6 +7,7 @@
   <title>广外三维校园 · 大学城校区教学区</title>
   <link rel="icon" href="./assets/mark.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./walk.css">
   <script type="importmap">
     {"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}
   </script>
@@ -32,30 +33,42 @@
     <symbol id="art" viewBox="0 0 24 24"><path d="M6 17V6l13-3v12M6 17c-1-3-6 0-4 3 1 2 4 1 4-3Zm13-2c-1-3-6 0-4 3 1 2 4 1 4-3Z"/></symbol>
     <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
     <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="walker" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 2-4 5-2 3 5 4 1m-7-6-2 8 5 2 1 5m-6-7-4 7"/></symbol>
+    <symbol id="door" viewBox="0 0 24 24"><path d="M13 4V2L3 4v16l10 2v-2m0 0H20V4h-7v16m-4-8v1"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6m-6 0a8.5 8.5 0 1 1 .5 6"/></symbol>
+    <symbol id="expandScreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v.1"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
   <header>
     <img src="./assets/mark.svg" width="40" height="40" alt="">
     <h1>广外三维校园</h1>
     <span class="location">大学城校区<span>（南校区）</span></span><span class="phase">一期 · 教学区</span>
+    <div id="views" aria-label="视图切换">
+      <button id="walk" aria-pressed="true"><svg><use href="#walker"/></svg>步行漫游</button>
+      <button id="oblique" aria-pressed="false"><svg><use href="#cube"/></svg>鸟瞰</button>
+      <button id="top" aria-pressed="false"><svg><use href="#plan"/></svg>俯视</button>
+    </div>
     <nav>
-      <button id="about"><svg><use href="#book"/></svg><span>资料与许可</span></button>
+      <button id="about" aria-label="资料与许可"><svg><use href="#book"/></svg><span>资料与许可</span></button>
       <a href="https://github.com/chy20070906-eng/gdufs-south-campus-3d" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a>
     </nav>
   </header>
-  <main>
+  <main class="walking">
     <div id="map">
-      <canvas aria-label="广外大学城校区教学区三维示意，拖动旋转，滚轮缩放，右键平移"></canvas>
-      <div id="pins"></div>
-      <div id="loading" role="status">正在加载教学区模型…</div>
-      <div id="views" class="card">
-        <button id="oblique" aria-pressed="true"><svg><use href="#cube"/></svg>三维</button>
-        <button id="top" aria-pressed="false"><svg><use href="#plan"/></svg>俯视</button>
+      <canvas id="scene" tabindex="0" aria-label="广外大学城校区教学区三维示意，拖动旋转，滚轮缩放，右键平移"></canvas>
+      <div id="pins">
+        <button id="visitor" hidden title="回到当前步行位置" aria-label="回到当前步行位置"><svg><use href="#walker"/></svg></button>
       </div>
+      <button id="place-walker" hidden class="card" aria-pressed="false"><svg><use href="#walker"/></svg><span>选点步行</span></button>
+      <div id="place-tip" hidden role="status">点击室外空地开始步行</div>
+      <div id="loading" role="status">正在进入教学区…</div>
       <div id="gesture"><svg><use href="#mouse"/></svg><span>拖动旋转</span><i></i>滚轮缩放<i></i>右键平移</div>
       <section id="detail" class="card" aria-live="polite" hidden>
         <button id="deselect" aria-label="取消选择" title="取消选择"><svg><use href="#close"/></svg></button>
         <h2 id="detail-title"></h2>
         <p id="evidence"></p>
+        <button id="walk-here"><svg><use href="#walker"/></svg>到这里步行</button>
         <div class="meta"><span id="status"></span><a target="_blank" rel="noopener" id="source">OSM 来源 <svg><use href="#arrow"/></svg></a></div>
       </section>
     </div>
@@ -84,24 +97,66 @@
         <button id="out" title="缩小" aria-label="缩小"><svg><use href="#minus"/></svg></button>
       </div>
     </div>
-    <footer><span>非官方示意 · 高度与细节为占位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+    <section id="hud" aria-label="第一人称漫游" hidden>
+      <button id="places" aria-expanded="false" aria-controls="destinations">
+        <span class="waymark"><svg><use href="#pin"/></svg></span>
+        <span class="where"><strong id="here">教学区</strong><small id="range">切换地点</small></span>
+        <svg><use href="#down"/></svg>
+      </button>
+      <div id="destinations" class="card" hidden>
+        <h2>前往示意入口</h2>
+        <div id="stops"></div>
+      </div>
+      <button id="mini" title="展开或收起小地图" aria-label="展开或收起小地图" aria-expanded="false">
+        <canvas id="miniature" width="480" height="480"></canvas>
+        <span>↑ N</span>
+      </button>
+      <div id="aim"></div>
+      <div id="pad" aria-label="拖动摇杆行走"><div id="stick"></div></div>
+      <div id="guide"><kbd>W A S D</kbd> 行走 <i></i><kbd>Shift</kbd> 快走 <i></i><svg><use href="#mouse"/></svg> 拖动转头 <i></i><kbd>E</kbd> 互动</div>
+      <div id="actionbar">
+        <button id="interact" hidden><kbd>E</kbd><span></span></button>
+        <div id="hint">走近玻璃门，按 E 或点击开门</div>
+      </div>
+      <div id="quick">
+        <button id="face-door" aria-label="面向最近入口或本楼出口" title="面向最近入口或本楼出口 (F)"><svg><use href="#target"/></svg></button>
+        <button id="reset-walk" aria-label="回到最近入口外" title="回到最近入口外"><svg><use href="#reset"/></svg></button>
+        <button id="instructions" aria-label="漫游操作说明" title="漫游操作说明"><svg><use href="#question"/></svg></button>
+        <button id="fullscreen" aria-label="切换全屏" title="切换全屏"><svg><use href="#expandScreen"/></svg></button>
+      </div>
+    </section>
+    <footer><span>非官方 · 门位、首层与外观为占位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
   </main>
-  <dialog>
+  <dialog id="credits">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2>资料与许可</h2>
-    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。首版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路和语心湖。生活区未建模。</p>
+    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。本版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路和语心湖。生活区未建模。</p>
     <h3>哪些信息有依据？</h3>
-    <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">衍生数据</a> 按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
-    <p>所有建筑高度、窗格和屋顶细节，以及路宽、标线、树木与底板均为占位。底板不代表校界，模型不可用于导航。点选建筑可查单项来源。</p>
+    <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">平面数据</a>与<a href="./data/walk.json" target="_blank" rel="noopener">漫游数据</a>按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
+    <p>入口、首层空间、室内陈设、建筑高度、窗格和屋顶细节，以及路宽、标线、树木与底板均为占位。底板不代表校界，模型不可用于导航。切换鸟瞰后点选建筑可查单项来源。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
     <a class="more" href="https://github.com/chy20070906-eng/gdufs-south-campus-3d/blob/main/docs/sources.md" target="_blank" rel="noopener">查看完整资料与授权记录 <svg><use href="#arrow"/></svg></a>
   </dialog>
+  <dialog id="help">
+    <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
+    <h2>步行漫游</h2>
+    <p>用 WASD 或 ↑ ↓ 行走，按住 Shift 加速。拖动鼠标转头，← → 转向。双击画面尝试锁定鼠标，按 Esc 解除。按 F 或点右下角准星，原地面向最近入口或本楼出口。</p>
+    <p>手机用左下摇杆行走，在画面上滑动转头。靠近玻璃门时，轻触操作按钮或按 E 开门。进门后沿地毯走近讲台或展台可阅读内容。部分课桌、观众席和长椅可以坐下，再次互动可起身。</p>
+    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。俯视图还可用「选点步行」选择室外空地。小地图上方为北，橙点为示意入口。右下角回转箭头可回到最近的入口外。</p>
+    <p>10 处建筑均可从玻璃门走入首层。入口、室内、家具与交互内容为占位设计，不可作实地导航。</p>
+  </dialog>
+  <dialog id="reading">
+    <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
+    <h2></h2><p></p>
+    <small>室内互动示意 · 非校方发布</small>
+  </dialog>
   <script type="module">
-    if (location.protocol === 'file:') {
-      document.querySelector('#loading').textContent = '请在项目目录运行 python3 -m http.server 8000，访问 http://localhost:8000';
+    const offline = document.getElementById('offline-model');
+    if (location.protocol === 'file:' && !offline) {
+      document.querySelector('#loading').textContent = '请先解压 downloads/campus-walk.zip，双击其中的 campus-walk.html。开发者也可用本地静态服务器启动项目。';
     } else {
-      import('./viewer.js').catch(error => {
+      import(offline ? 'campus/viewer.js' : './viewer.js').catch(error => {
         console.error(error);
         document.querySelector('#loading').textContent = '加载失败。请确认浏览器支持 WebGL 2，并检查模型与依赖文件。';
       });
