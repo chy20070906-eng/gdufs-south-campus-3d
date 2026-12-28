@@ -10,6 +10,7 @@ export const lakeSpot = [84,22];
 // Composition points in the model, chosen for sight lines, not surveyed POIs.
 export const viewpoints = {
   tower: {title:'钟楼前庭', point:[33,-64], aim:[-9,-69], pitch:.31},
+  gate: {title:'正门校名墙', point:[104,275.55], aim:[92.45,266.61], pitch:.053},
   plaza: {title:'语心广场', point:[-54,189], aim:[-109,145], pitch:.15},
   shore: {title:'湖畔望桥', point:lakeSpot, aim:[56,95], pitch:.045},
   facade: {title:'实验楼外廊', point:[98,15], aim:[142,65], pitch:.16},
@@ -134,8 +135,28 @@ const captions = {
   hall:'AUDITORIUM', art:'ARTS', b8:'LECTURE HALL  B8',
 };
 
-export function buildOutdoors(root, doors, sites) {
+export function buildOutdoors(root, doors, sites, front, arcades) {
   const benches = [], obstacles = [];
+  for (const {outer,inner,side} of arcades || []) {
+    for (const [frame,text,caption,d] of [
+      [outer,side+' 座  ·  示意通道','COURTYARD',1.397],
+      [inner,side+' 座  ·  湖畔方向','LAKE',.293],
+    ]) {
+      const [x,y]=frame.center, [u,v]=frame.out;
+      const board=plaque(text,caption);
+      board.position.set(x+d*u,3.55,-y-d*v);
+      board.rotation.y=Math.atan2(u,-v);
+      root.add(board);
+    }
+  }
+  if (front && typeof document!=='undefined') {
+    const sign=new THREE.Group();
+    sign.position.set(front.center[0],0,-front.center[1]);
+    sign.rotation.y=Math.atan2(front.out[0],-front.out[1]);
+    letters(sign,'广东外语外贸大学',0,1.366,.571,11.51,.96,'#eee6d7');
+    letters(sign,'GUANGDONG  UNIVERSITY  OF  FOREIGN  STUDIES',0,.466,.514,10.90,.317,'#ebe5df');
+    root.add(sign);
+  }
   const motions = new Map();
   const dummy = new THREE.Object3D();
   const cube = new THREE.BoxGeometry();

@@ -155,7 +155,12 @@ def walk_data(features, boundary):
     check(len(walk["trees"])==len(walk["treeRadii"]), "缺少树冠尺度")
     check({b["side"] for b in walk["bridges"]}=={"E","F","G"} and len(walk["bridges"])==3,
           "三处过湖通道数据不完整")
-    return doors, ring, walk["bridges"]
+    check(len(walk["arcades"])==3 and all("占位" in r["placeholder"] for r in walk["arcades"]),
+          "缺少临湖通道占位说明")
+    check("占位" in walk["front"]["placeholder"] and len(walk["front"]["paths"])==2,
+          "校名墙或正门步道资料不完整")
+    check("占位" in walk["swing"]["placeholder"], "小园秋千需注明依据")
+    return doors, ring, walk["bridges"], walk["arcades"], walk["swing"]
 
 
 def main():
@@ -171,9 +176,15 @@ def main():
     seen, checked = set(), set()
     base = next(n for n in nodes if n["extras"]["siteId"] == "base")
     boundary, _ = cap(list(triangles(doc, buf, base)))
-    doors, inferred, bridges = walk_data(features, boundary)
+    doors, inferred, bridges, arcades, swing = walk_data(features, boundary)
+    moving=[n for n in nodes if n["extras"].get("swingSeat")]
+    x,y=swing["center"]
+    check(len(moving)==1 and math.dist(moving[0]["translation"], (x,swing["height"],-y))<.0001,
+          "秋千吊椅转轴与漫游中心不一致")
     decks={b["side"]:b for b in bridges}
     required={"B · 钟楼与折返楼梯","B · 钟楼玻璃","library · 入口台阶","b8 · 入口台阶","plazas · 广场铺装"}
+    required.update({"plazas · 校名墙与绿化带","plazas · 正门步道与方形树池"})
+    required.update("teaching · "+r["side"]+" 座架空通道与内院" for r in arcades)
     check(required<={n["name"] for n in nodes},"地标构件不完整")
     layers = {key: set() for key in doors}
     for n in nodes:
@@ -213,6 +224,11 @@ def main():
         if key in doors:
             layers[key].add(layer)
             check(all(doorway_clear(tri, doors[key]) for tri in tris), n["name"]+" 挡住门洞")
+            if key=="teaching" and layer in ("首层墙窗与天花","立面"):
+                for route in arcades:
+                    for aperture in (route["outer"],route["inner"]):
+                        check(all(doorway_clear(tri,aperture) for tri in tris),
+                              n["name"]+" 挡住 "+route["side"]+" 座通道")
             if layer == "首层地坪":
                 datum = doors[key].get("stairs",{}).get("rise",0)
                 check(abs(max(p[2] for t in tris for p in t)-.08-datum)<.001, key+" 地坪标高不符")
@@ -230,7 +246,7 @@ def main():
     check(not decks, "缺少可通行石拱桥网格")
     check(seen == set(kinds), f"缺少场景节点 {set(kinds) - seen}")
     check(checked == {k for k in kinds if kinds[k] in {"building", "bridge"}}, "缺少建筑体块或连廊")
-    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个 OSM 内院和 1 个推定内院，{len(doors)} 个首层门洞。")
+    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个 OSM 内院和 1 个推定内院，{len(doors)} 个玻璃门洞和 {len(arcades)} 条架空通道。")
 
 
 if __name__ == "__main__":

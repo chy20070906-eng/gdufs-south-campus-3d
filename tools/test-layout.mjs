@@ -23,6 +23,42 @@ for (const {id,point,title,text} of inside.exhibits) {
   assert.ok(campus.canStand(...visitor) && room(visitor)===id,title);
   assert.equal(campus.heightAt(...visitor),door.stairs.rise);
 }
+// Exercise the three additional entrances with furnishings and posts enabled.
+assert.deepEqual(walk.arcades.map(a=>a.side),['E','F','G']);
+for (const {side,id,outer,inner,ring,width,planters} of walk.arcades) {
+  const f=features.find(f=>f.id===id);
+  const [x,y]=outer.center,[u,v]=outer.out;
+  const p=(s,d)=>[x-v*s-u*d,y+u*s-v*d];
+  const length=distance(outer.center,inner.center);
+  within(p(0,length),inner.center);
+  assert.ok(length>20 && length<38 && width>5);
+  for (const [wall,{center,edge,out}] of [[f.outer,outer],[f.holes[ring],inner]]) {
+    const a=wall[edge],b=wall[(edge+1)%wall.length];
+    const n=distance(a,b);
+    within(out,[(b[1]-a[1])/n,(a[0]-b[0])/n]);
+    assert.ok(Math.abs(distance(a,center)+distance(center,b)-n)<.0001);
+  }
+  for (const s of [-2,0,2]) {
+    const start=p(s,-10),end=p(s,length+5);
+    assert.ok(!room(start) && room(p(s,9))===id && !room(end));
+    assert.equal(campus.courtyard(...end)?.side,side);
+    within(campus.move(...start,end[0]-start[0],end[1]-start[1]),end);
+    within(campus.move(...end,start[0]-end[0],start[1]-end[1]),start);
+  }
+  for (const t of planters) {
+    assert.equal(campus.courtyard(...t)?.side,side);
+    assert.ok(!campus.canStand(...t));
+  }
+}
+for (const {kind,ring} of walk.front.blocks) {
+  const mid=ring.reduce(([x,y],[a,b])=>[x+a/ring.length,y+b/ring.length],[0,0]);
+  assert.ok(!campus.canStand(...mid),kind+' missing collision');
+}
+assert.ok(!campus.canStand(...walk.swing.center));
+for (const d of [6.5,4,2.6,1.5,1]) {
+  const p=walk.swing.center.map((v,i)=>v+d*walk.swing.out[i]);
+  assert.ok(campus.canStand(...p) && !room(p),'G swing approach');
+}
 for (const block of inside.obstacles) {
   const building=room(block[0]);
   assert.ok(building && block.every(p=>room(p)===building && base.canStand(...p)),

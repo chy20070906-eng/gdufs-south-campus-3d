@@ -4,10 +4,27 @@ import assert from 'node:assert/strict';
 import { layout } from './props.mjs';
 import { createCollision } from '../collision.mjs';
 import { viewpoints } from '../outside.js';
-import { fullView, mapPoint, worldPoint } from '../minimap.js';
+import { fullView, mapPoint, worldPoint, frameMap } from '../minimap.js';
 
 const {features,walk,inside,outside} = layout();
 const campus = createCollision(features,walk,[...inside.obstacles,...outside.obstacles]);
+const centre=[.5,.5];
+for (const anchor of [centre,[0,0],[1,1],[.2,.7],mapPoint(fullView,112,25)]) {
+  const point=worldPoint(fullView,...anchor);
+  for (const zoom of [1.18,2,4,8,20]) {
+    const view=frameMap(fullView,anchor,anchor,zoom);
+    const p=worldPoint(view,...anchor);
+    assert.ok(Math.hypot(p[0]-point[0],p[1]-point[1])<1e-7);
+    assert.equal(view.width,fullView.width/Math.min(8,zoom));
+    assert.deepEqual(frameMap(view,anchor,anchor,.01),fullView);
+  }
+}
+const mid=frameMap(fullView,centre,centre,2);
+const pan=frameMap(mid,centre,[.65,.55],1.5);
+assert.ok(worldPoint(pan,.65,.55).every((v,i)=>Math.abs(v-worldPoint(mid,...centre)[i])<1e-7));
+const corner=frameMap(mid,centre,[-2,2]);
+assert.equal(corner.left,fullView.left+fullView.width/2);
+assert.equal(corner.top,fullView.top);
 function checkPoint(p) {
   const uv = mapPoint(fullView,...p);
   assert.ok(uv.every(u=>u>=0 && u<=1), 'Map clipped at '+p);
@@ -49,4 +66,4 @@ for (const {ring,placeholder} of walk.inferredCourts) {
 }
 assert.ok(campus.canStand(0,200));
 console.log('Map checks passed for '+Object.keys(viewpoints).length+
-  ' viewpoints, round trips, invalid landings and all bridge centres at six display sizes.');
+  ' viewpoints, zoom and pan, invalid landings and all bridge centres at six display sizes.');

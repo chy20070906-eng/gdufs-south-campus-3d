@@ -114,6 +114,8 @@ export function furnish(root, features, doors) {
     room.rotation.y = Math.atan2(nx, -ny);
     root.add(room);
     const classroom = ['A', 'B', 'C', 'D', 'teaching'].includes(id);
+    // Two teaching-room layouts, not observations about specific rooms.
+    const lecture = ['B','D'].includes(id);
     const theatre = id === 'hall' || id === 'b8';
     const library = id === 'library', lab = id === 'lab';
     const [title, heading, text] = cards[id];
@@ -125,10 +127,10 @@ export function furnish(root, features, doors) {
     const batches = new Map();
     // Each collision footprint groups its parts into one editable Blender mesh.
     let partName = '地毯';
-    function box(x, z, y, w, d, h, color, geometry = cube, tilt = 0) {
+    function box(x, z, y, w, d, h, color, geometry = cube, tilt = 0, yaw = 0) {
       part.position.set(x, y, -z);
       part.scale.set(w, h, d);
-      part.rotation.z = tilt;
+      part.rotation.set(0,yaw,tilt);
       part.updateMatrix();
       if (!batches.has(geometry)) batches.set(geometry, []);
       batches.get(geometry).push([part.matrix.clone(), color, partName]);
@@ -155,12 +157,33 @@ export function furnish(root, features, doors) {
       }
     }
     function table(x, z) {
+      if (classroom && !lecture) {
+        // The 2019 procurement notice specifies the 650 mm top width only.
+        for (const side of [-1,1]) {
+          const centre=x+side*.445;
+          block(centre,z-.26,.65,1.23,'单人活动课桌椅');
+          box(centre,z,.754,.65,.481,.046,lightOak);
+          box(centre,z+.19,.59,.59,.034,.27,oak);
+          box(centre,z,.611,.55,.385,.029,0x999b99);
+          for (const s of [-1,1]) {
+            const leg=centre+.258*s;
+            box(leg,z,.382,.04,.084,.719,0x70777a);
+            box(leg,z,.043,.049,.418,.047,0x737d86);
+            for (const k of [-1,1]) box(leg,z+.186*k,.036,.065,.084,.065,ink);
+          }
+          chair(centre,z-.63,0xb9834a);
+          box(centre-.04,z,.789,.25,.32,.023,side<0 ? teal : brick);
+          box(centre-.04,z,.802,.237,.302,.007,paper);
+          box(centre+.124,z,.785,.014,.16,.014,ink);
+        }
+        return;
+      }
       block(x, z-.265, 1.86, 1.28, '桌椅');
       box(x, z, .76, 1.86, .72, .066, lightOak);
       box(x, z+.25, .57, 1.67, .05, .33, oak);
       for (const side of [-1, 1]) {
         const seat = x + side*.445;
-        chair(seat, z-.63, library ? teal : oak);
+        chair(seat, z-.63, library ? teal : lecture ? 0xb2764a : oak);
         box(x + side*.82, z, .37, .057, .48, .74, ink);
         if (lab) {
           box(seat, z+.16, .97, .08, .08, .34, ink);
@@ -172,6 +195,53 @@ export function furnish(root, features, doors) {
           box(seat, z-.008, .832, .225, .27, .014, paper);
           box(seat+.13, z, .804, .017, .185, .018, brass);
         }
+      }
+    }
+    function mediaRoom() {
+      // University renovation photographs show a suspended projector,
+      // side displays, light walls and ceiling fans. Keep the exits clear.
+      const width=[21.7,17.5,13.4,9.8].find(w=>fits(0,7.89,w,.17));
+      if (width) {
+        block(0,7.89,width,.17,'教室前墙');
+        box(0,7.89,1.73,width,.17,3.45,0xeeeae0);
+        box(0,7.79,.54,width,.054,1.08,0xddd6c8);
+        box(0,7.75,.087,width,.06,.17,ink);
+        box(0,7.745,1.08,width,.058,.042,lightOak);
+        for (const s of [-1,1]) {
+          box(2.68*s,7.62,2.073,1.14,.14,1.99,0x1c3e39);
+          box(3.37*s,7.65,2.07,.19,.18,2.0,0x75858b);
+          box(3.87*s,7.645,2.71,.39,.28,.64,ink);
+          box(3.87*s,7.492,2.71,.33,.03,.53,0x1e3037);
+        }
+        box(0,7.45,3.192,7.26,.24,.092,0xdfdfdc);
+        box(0,7.39,3.132,7.04,.085,.04,0xfef4dc);
+      }
+      partName='天花吊扇';
+      for (const side of [-1,1]) {
+        for (const z of [2.28,5.54]) {
+          const x=side*3.95;
+          box(x,z,3.36,.058,.058,.53,0x9ea195,pot);
+          box(x,z,3.11,.25,.25,.153,0x6eafa4,pot);
+          for (let i=0;i<3;i++) {
+            const a=i*Math.PI*2/3+z;
+            box(x+Math.cos(a)*.393,z+Math.sin(a)*.393,3.117,.68,.144,.029,0x68a49a,cube,0,a);
+          }
+        }
+      }
+      if (!lecture) return;
+      partName='投影机与吊屏';
+      box(0,3.76,3.38,.064,.064,.54,0x888889);
+      box(0,3.76,3.069,.50,.37,.17,0xf7f6ed);
+      box(.136,3.94,3.063,.118,.082,.109,ink,leaf);
+      for (const side of [-1,1]) {
+        const x=side*4.69;
+        box(x,5.89,3.32,.052,.052,.56,ink);
+        box(x,5.9,2.584,1.77,.109,1.007,0x273137);
+        box(x,5.84,2.584,1.69,.018,.923,0x2477a2);
+        // Hand-drawn interface shapes. No software screenshots or logos.
+        for (let j=0;j<3;j++) box(x-.45,5.825,2.86-j*.121,.55-j*.097,.009,.036,0xc3e7ee);
+        box(x+.415,5.826,2.573,.45,.009,.39,0x4095b4);
+        box(x,5.826,2.155,1.67,.009,.046,0x5798b1);
       }
     }
     function stack(x, z, seed) {
@@ -203,6 +273,7 @@ export function furnish(root, features, doors) {
     box(0, 3.16, .011, 2.24, 5.18, .01, theatre ? 0x914240 : 0x448280);
     for (const s of [-1, 1]) box(s*1.045, 3.16, .019, .032, 5.03, .005, brass);
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), sign(id, classroom));
+    if (classroom) mediaRoom();
     panel.position.set(0, 2, -7.44);
     room.add(panel);
     block(0, 7.54, 4.18, .65, '展板');

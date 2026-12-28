@@ -218,26 +218,67 @@ def stair_block(f, h, wide=False, lake=False):
     f.box(0,d/2,z-.19,w,d,.22,"Ash")
     f.box(0,d/2,h+.83,w+.09,d+.09,.11,"Tile")
     slit = min(5.1 if lake else 3.12, w*.34)
-    x = -w*.275 if not wide else w*.1
-    f.glass(x,d+.08,z+1.98,slit,h-z-2.53,1.15,4,glass="Reflect")
+    x = -w*.205 if lake else (-w*.275 if not wide else w*.1)
+    if not lake:
+        f.glass(x,d+.08,z+1.98,slit,h-z-2.53,1.15,4,glass="Reflect")
     for side in (-1,1):
-        f.box(x+side*slit/2,d+.14,z+1.96,.19,.41,h-z-2.42,"Tile")
+        if not lake:
+            f.box(x+side*slit/2,d+.14,z+1.96,.19,.41,h-z-2.42,"Tile")
     if wide:
         for t in (-.37,-.235,.29,.39):
             for j in range(1,5):
                 f.glass(w*t,d+.054,j*PITCH+1.17,1.09,1.93,1.1,glass="Dark glass")
         f.box(x,d/2,h+.43,slit+1.55,d+.42,2.0,"Ochre")
     if lake:
-        for j in (1,2,3):
-            f.glass(w*.24,d+.067,j*PITCH+1.52,w*.28,1.69,1.14)
-            f.box(w*.24,d+.24,j*PITCH+3.21,w*.32,.76,.15,"Rim")
-        f.box(w*.45,d-.15,z,.52,.77,h-z+3.46,"Ochre")
+        # In the school album's close view the deep vertical screen is
+        # next to two recessed groups of windows with metal eyebrow shades.
+        # Keep the number of visible apertures separate from the floor bands.
+        top=h-1.45
+        f.panel(x,d+.032,z+.29,slit+2.13,top-z,"Recess")
+        f.glass(x,d+.071,z+.34,slit,top-z-.21,slit/2,3,"Aluminium","Reflect")
+        for t in (-1,1):
+            f.box(x+t*(slit*.5+.66),d+.38,z,1.06,.98,top-z+.31,"Apricot")
+            f.box(x+t*(slit*.5-.04),d+.19,z+.31,.21,.38,top-z-.12,"Aluminium")
+        for k in range(67):
+            f.panel(x,d+.14,z+.48+k*(top-z-.59)/67,slit,.073,"Steel")
+        for k in range(4):
+            f.box(x,d+.23,z+.39+k*(top-z-.31)/3,slit,.39,.23,"Sunshade")
+        f.box(x,d+.24,z+.19,.17,.39,top-z-.02,"Aluminium")
+        f.box(x,d+.41,top+.16,slit+2.46,.86,h-top+.66,"Ochre")
+        for zz in (7.21,14.13):
+            xw=w*.227
+            f.glass(xw,d+.073,zz,w*.279,2.42,.79,1,"Tile","Dark glass")
+            f.panel(xw,d+.16,zz+1.86,w*.279,.088,"Tile")
+            for i in range(3):
+                f.box(xw,d+.48,zz+2.49+i*.071,w*.309,.95,.056,"Rail")
+            for t in (-.122,.122):
+                f.angle(xw+t*w,d+.52,zz+2.50,.03,.29,.85,.066,"Steel")
+        f.box(w*.457,d-.28,z,.59,1.16,h-z+3.46,"Ochre")
+        f.box(w*.442,d+.02,z+1.74,w*.072,.75,h-z-1.51,"Apricot")
     # At grade all piers sit within the existing wall buffer.
     for t in (-.45,.45):
         f.box(t*w,.06,0,.67,.46,z,"Porcelain")
         if lake:
             f.box(t*w,d-.24,.03,.58,.56,z-.03,"Tile")
             collider(f.at(t*w,d-.24),.41,"架空柱")
+
+
+def wing_return(f,h,at_start):
+    """Orange side return at the projecting bays, open balconies behind."""
+    side=-1 if at_start else 1
+    w=min(7.16,f.w-.04)
+    edge=f.offset(side*(f.w-w)/2,0,w)
+    edge.box(0,.05,4.24,w,.62,h-3.43,"Apricot")
+    edge.box(0,.11,4.14,w,.71,.12,"Ash")
+    for z in (7.21,14.13):
+        edge.glass(0,.40,z,w*.62,2.42,.82,1,"Tile","Dark glass")
+        edge.box(0,.62,z+2.49,w*.71,1.12,.14,"Steel")
+        edge.panel(0,.48,z+1.86,w*.62,.08,"Tile")
+    if f.w-w > 1.0:
+        recess=f.offset(-side*w/2,0,f.w-w)
+        gallery(recess,h,depth=1.35)
+        recess.box(side*recess.w*.19,1.47,6.02,3.03,.42,h-5.27,"Apricot")
+        recess.box(side*recess.w*.19,1.53,h,.41,.45,3.45,"Ochre")
 
 
 def flights(f, z, pitch, run, x, d, depth, step_count=12):
@@ -422,6 +463,52 @@ def library_front(f,h):
         f.box(j*2.99,2.64,h-.382,.036,6.15,.031,"Steel")
 
 
+def arts_road_front(f, h):
+    """Road-facing study inferred from the official gate and tree-pit views.
+
+    The building on the right looking at the library matches this OSM edge.
+    The stone jambs carry small square glass-block inserts. The band of
+    louvres across the top returns over the narrow vertical sun screens.
+    """
+    width=f.w
+    frame=width*.75
+    clear=frame-13.2
+    side=(width-frame)*.5
+    for sign in (-1,1):
+        end=f.offset(sign*(width-side)/2,0,side)
+        for i in range(1,5):
+            z=PITCH*i
+            end.box(0,.10,z,side,.43,1.18,"Tile")
+            end.glass(0,.13,z+1.2,side-.83,2.72,1.34,1,"Aluminium","Reflect")
+            end.panel(0,.19,z+3.15,side-.83,.085,"Aluminium")
+            end.box(0,.24,z+1.1,side-.2,.46,.12,"Seam")
+        x=sign*(frame-6.6)/2
+        f.box(x,.08,.03,6.6,.46,h+.18,"Sandstone")
+        f.box(x,.37,SLAB,6.6,.82,h+.21-SLAB,"Sandstone")
+        for row in range(11):
+            z=1.45+row*1.83
+            d=.34 if z<SLAB else .806
+            for j in (-1,0,1):
+                xx=x+j*1.68
+                f.panel(xx,d,z,.63,.63,"Steel")
+                for i in (1,2):
+                    f.panel(xx-.315+i*.21,d+.014,z,.023,.63,"Ash")
+                    f.panel(xx,d+.014,z+i*.21,.63,.023,"Ash")
+    f.box(0,.31,h-1.29,clear,1.03,1.51,"Sandstone")
+    f.glass(0,.11,SLAB,clear-.21,h-SLAB-1.42,1.43,4,"Steel","Reflect")
+    for j in range(1,5):
+        f.box(0,.24,PITCH*j-.19,clear,.55,.38,"Ash")
+    for j in range(16):
+        x=(j/15-.5)*(clear-.46)
+        f.box(x,.57,SLAB,.34,1.30,h-SLAB-1.44,"Porcelain")
+        f.box(x,1.20,SLAB,.36,.15,h-SLAB-1.44,"Sunshade")
+        if abs(x)>5.7:
+            f.box(x,.01,.04,.37,.49,SLAB,"Ash")
+    for j in range(13):
+        f.box(0,.72,h-4.92+.27*j,clear,.66,.106,"Sunshade")
+    f.box(0,1.09,SLAB,clear,2.39,.44,"Ash")
+
+
 def civic(f, key, h, front):
     """Incomplete exterior studies. Names and footprint have stronger evidence."""
     w=f.w
@@ -436,15 +523,27 @@ def civic(f, key, h, front):
                 for i in (-.34,.34):
                     f.glass(i*w,.27,SLAB+1,1.68,4.75,.84,2)
             return
-        f.glass(0,.077,SLAB,w-.94,h-SLAB-.52,1.96,3,"Steel","Teal glass")
+        # Glazed lobby with a pale portal. Dark flank colour is inferred
+        # from the low building at left in the front-gate photograph.
+        centre=22.8
+        cheek=(w-centre)/2
+        f.glass(0,.077,SLAB,centre,h-SLAB-.74,1.96,3,"Steel","Teal glass")
         for s in (-1,1):
-            f.box(s*(w/2-3.81),.52,SLAB,7.63,1.21,h-SLAB+.16,"Sandstone")
-            f.box(s*5.58,.05,0,.95,.48,5.29,"Ash")
-            for i in (10,16,22):
+            x=s*(centre+cheek)/2
+            f.box(x,.15,.02,cheek,.34,SLAB,"Burnt sienna")
+            f.box(x,.47,SLAB,cheek,1.21,h-SLAB+.16,"Burnt sienna")
+            f.panel(x,1.10,SLAB+.06,cheek-2.2,1.35,"Recess")
+            for j in range(6):
+                f.box(x,1.21,SLAB+.15+j*.223,cheek-2.27,.29,.08,"Steel")
+            f.box(s*5.71,.05,0,.94,.48,5.29,"Ash")
+            f.box(s*5.71,.47,SLAB,.94,1.10,1.48,"Ash")
+            for i in (7.9,10.8):
                 f.box(s*i,.18,SLAB,.41,.68,h-SLAB-.34,"Aluminium")
-        f.box(0,.47,3.37,12.23,1.11,1.91,"Ash")
-        f.box(0,2.36,h-.65,w+1.26,5.11,.98,"Sunshade")
-        f.box(0,4.88,h-.68,w+1.31,.21,.31,"Steel")
+            for i in range(6):
+                f.panel(s*(6.8+i*.158),.33,SLAB,.062,3.01,"Teak")
+        f.box(0,.47,3.37,12.34,1.11,1.91,"Ash")
+        f.box(0,2.36,h-.65,centre+2.42,5.11,.98,"Sunshade")
+        f.box(0,4.88,h-.68,centre+2.63,.21,.31,"Steel")
     elif front:
         f.glass(0,.11,SLAB,w-1,h-SLAB-1.12,1.9,4,"Steel","Dark glass")
         for s in (-1,1):
@@ -505,6 +604,8 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
         stair_block(f,h,wide=key in ("B","D"),lake=key=="teaching")
         if key=="teaching":
             roof_frame(roof,h+.83,width=12.6)
+    elif key=="teaching" and any(abs(i-k)==1 for k in ORANGE[key]):
+        wing_return(f,h,i-1 in ORANGE[key])
     elif key=="teaching" and i==19:
         court_windows(f,h)
     elif i in GALLERIES.get(key,()):
@@ -525,11 +626,7 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
         f.glass(0,.07,SLAB+.45,w-.46,h-SLAB-.81,1.26,levels-1)
         f.box(w/2-.14,.21,SLAB,.32,.74,h-SLAB,"Sandstone")
     elif key=="art" and i==3:
-        gallery(f,h,levels,pitch,1.57)
-        for side in (-1,1):
-            bay=f.offset(w*side*.35,0,6.44)
-            bay.box(0,1.02,SLAB,6.44,2.11,h-SLAB+.69,"Sandstone")
-            bay.glass(0,2.10,SLAB+.47,2.74,h-SLAB-.85,1.37,levels-1)
+        arts_road_front(f,h)
     elif key=="C" and i==11:
         classroom(f,h,levels,pitch,"Tile")
         bay=f.offset(2.5,0,7.6)

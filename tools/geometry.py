@@ -25,6 +25,10 @@ ENTRANCE = {"A": 4, "B": 16, "C": 12, "D": 8, "teaching": 16, "lab": 9,
             "library": 8, "hall": 2, "art": 3, "b8": 3}
 FLOOR, CEILING, SLAB = .08, 3.76, 3.80
 DOOR_WIDTH, HEAD = 4.8, 3.33
+# E/F/G front edge, courtyard ring, and the edge facing that front. The
+# courtyards exist in OSM. The ground-floor connections are conjectural.
+WINGS = {"E": (68,2,2), "F": (53,1,4), "G": (33,0,1)}
+OPEN_WIDTH = 6.4
 TAU = math.tau
 Z = Vector((0, 0, 1))
 POSTS = []
@@ -63,6 +67,33 @@ def entrance(key):
     i = ENTRANCE[key]
     a, b = poly[i], poly[(i+1) % len(poly)]
     return (a+b)/2, normal((b-a).normalized())
+
+
+def arcade_plan():
+    f=FEATURES["teaching"]
+    outer=loop(f["outer"])
+    def xy(p):
+        return [round(p.x,6),round(p.y,6)]
+    def opening(a,b,c,edge):
+        if not all((end-c).length>OPEN_WIDTH/2+1 for end in (a,b)):
+            raise ValueError("Opening outside edge")
+        return {"edge":edge,"center":xy(c),"out":xy(normal((b-a).normalized()))}
+    result=[]
+    for side,(edge,index,exit_edge) in WINGS.items():
+        a,b=outer[edge:edge+2]
+        c=(a+b)/2
+        out=normal((b-a).normalized())
+        ring=loop(f["holes"][index])
+        p,q=ring[exit_edge],ring[(exit_edge+1)%len(ring)]
+        facing=normal((q-p).normalized())
+        length=(c-p).dot(facing)/out.dot(facing)
+        if length<=0 or out.dot(facing)>-.95:
+            raise ValueError("Courtyard no longer opposite "+side)
+        result.append({"side":side, "id":"teaching", "width":OPEN_WIDTH,
+                       "outer":opening(a,b,c,edge), "ring":index,
+                       "inner":opening(p,q,c-out*length,exit_edge),
+                       "placeholder":"内院轮廓来自 OSM。临湖架空入口及与内院之间的首层通道为推定占位。"})
+    return result
 
 
 def area(poly):

@@ -37,8 +37,8 @@ def check(browser, url):
     # must leave it open and must not move the player.
     page.keyboard.press("m")
     page.wait_for_selector("#travel[open]")
-    assert page.locator("#atlas-labels button").count()==len(STOPS)
-    assert page.locator("#viewpoints button").count()==7
+    assert page.locator("#atlas-labels button").count()==len(STOPS)+4
+    assert page.locator("#viewpoints button").count()==8
 
     def click_map(x,y):
         rect=page.locator("#atlas").bounding_box()
@@ -79,6 +79,32 @@ def check(browser, url):
 
     action = "(!document.querySelector('#interact').hidden && " \
              "document.querySelector('#interact').textContent.includes('{}'))"
+    for side in "EFG":
+        page.click("#mini")
+        page.click("#atlas-labels [data-site=arcade"+side+"]")
+        page.wait_for_function("document.querySelector('#here').dataset.site==='arcade"+side+"'")
+        forward_until(action.format("座说明"))
+        page.keyboard.press("e")
+        page.wait_for_selector("#reading[open]")
+        assert side+" 座" in page.inner_text("#reading h2")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#reading",state="hidden")
+        forward_until("document.querySelector('#range').textContent.includes('"+side+" 座内院')")
+        page.keyboard.press("f")
+        forward_until("document.querySelector('#range').textContent.includes('距示意通道')")
+        print(side, "covered walk and courtyard round trip OK", flush=True)
+
+    page.click("#mini")
+    page.click("#atlas-labels [data-site=park]")
+    page.wait_for_function("document.querySelector('#here').dataset.site==='park'")
+    forward_until(action.format("坐上秋千"))
+    page.keyboard.press("e")
+    page.wait_for_function(action.format("起身"))
+    page.keyboard.press("e")
+    page.wait_for_function(action.format("坐上秋千"))
+    page.keyboard.press("e")
+    page.wait_for_function(action.format("起身"))
+    print("G garden swing OK",flush=True)
     outside = "document.querySelector('#range').textContent.includes('距示意入口')"
     for index, (name, label) in enumerate(STOPS):
         page.click("#places")

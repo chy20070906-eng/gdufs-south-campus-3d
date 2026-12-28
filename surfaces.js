@@ -9,6 +9,7 @@ const swatches = {
   Stone:[.52,.27,.27,2], Cap:[.69,.47,.17,2], Arch:[.57,.29,.20,2],
   'Brick plaza':[.48,.24,.29,2], Court:[.43,.22,.28,2], Path:[.53,.53,.21,1],
   'Dark paving':[.42,.21,.20,2], Paving:[.52,.26,.31,2], Gravel:[.66,.66,.24,1],
+  'Rose paving':[.38,.21,.34,2], 'Gate stone':[1,1,.48,7], 'Burnt sienna':[.32,.23,.18,1],
   Travertine:[1.5,1.5,.10,1], Aluminium:[1.2,1.63,.18,1], Sunshade:[1.8,1.8,.21,1],
   Asphalt:[1,1,.26,3], Ground:[1,1,.25,4], Bark:[1,1,.23,5],
   'Teal glass':[1.4,2.11,.21,6], Reflect:[1.4,2.11,.14,6], 'Dark glass':[1.4,2.11,.12,6],
@@ -55,6 +56,8 @@ const detail=`
     diffuseColor.rgb*=.62+v+.12*fine*dirt;
   } else if(mode<5.5) {
     diffuseColor.rgb*=.62+.61*field(vec2(28.,3.)*uv)+fine*.26*dirt;
+  } else if(mode>6.5) {
+    diffuseColor.rgb*=.99+fine*pattern.z*dirt+.13*(field(uv*15.)-.5);
   } else {
     vec3 reflected=reflect(normalize(point-cameraPosition),n);
     float skyline=.27*field(reflected.xz*19.)-.22;

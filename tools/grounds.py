@@ -5,9 +5,10 @@ from the school references. All geometry is authored here from the OSM rings,
 with guessed spans and alignment. No map pixels or georeferencing imported.
 """
 import math
+import random
 
 
-from geometry import FEATURES, Mesh, area, edges, loop, normal, entrance, collider
+from geometry import FEATURES, TAU, Z, Mesh, area, edges, loop, normal, entrance, collider, inside
 from architecture import Face
 
 WIDTH=5.8
@@ -102,11 +103,13 @@ def arch_bridge(m,a,b):
             z=top(t)
             f.box(x,d,z-.06,.245,.255,1.20,"Cap")
             f.box(x,d,z+1.12,.31,.31,.115,"Stone")
-            if j in (0,count) or j%4==0:
-                f.column(x,d,z+1.23,.088,.14,"Graphite",8)
-                f.column(x,d,z+1.36,.127,.165,"Steel",6)
-                f.column(x,d,z+1.52,.155,.063,"Graphite",6)
-                f.column(x,d,z+1.57,.047,.085,"Graphite",6)
+            if j in (0,count) or j%3==0:
+                f.column(x,d,z+1.23,.096,.062,"Graphite",8)
+                f.column(x,d,z+1.29,.103,.185,"Lamp",6)
+                f.column(x,d,z+1.475,.149,.065,"Graphite",6)
+                f.column(x,d,z+1.54,.041,.061,"Graphite",6)
+                for k in (-1,1):
+                    f.box(x+k*.097,d,z+1.29,.022,.10,.19,"Graphite")
             if j==count:
                 continue
             dz=top((j+1)/count)-z
@@ -117,6 +120,39 @@ def arch_bridge(m,a,b):
     return rise
 
 
+def bridge_flowers(m,a,b,rise,side):
+    """Small original sprays on the outside of the stone parapets.
+
+    The album shows flowering vines on a bridge. Which span, how many
+    planters and the seasonal distribution are illustrative.
+    """
+    f=Face(m,a,b)
+    rng=random.Random(133+ord(side))
+    for sign in (-1,1):
+        for t in ([.15,.27,.57,.73,.895] if side=="F" else [.24,.71] if side=="E" else []):
+            x=(t-.5)*f.w
+            z=.07+4*rise*t*(1-t)
+            d=sign*(WIDTH/2+.13)
+            f.box(x,d,z+.50,1.33,.43,.29,"Brick")
+            f.box(x,d,z+.78,1.42,.49,.075,"Burnt sienna")
+            for j in range(11):
+                dx=rng.uniform(-1.15,1.15)
+                dz=rng.uniform(.27,1.19) if side=="F" else rng.uniform(.19,.55)
+                f.angle(x,d,z+.84,dx,dz,.033,.031,"Bark")
+                for k in range(7):
+                    fraction=(k+1)/7
+                    origin=f.at(x+dx*fraction,d+rng.uniform(-.20,.20),z+.84+dz*fraction)
+                    for r in range(3):
+                        theta=r*TAU/3+k*2.40
+                        vec=f.u*math.cos(theta)+f.v*math.sin(theta)
+                        edge=normal(vec)*rng.uniform(.049,.086)
+                        tip=vec*rng.uniform(.15,.29)+Z*rng.uniform(-.09,.18)
+                        ridge=origin+tip*.53+Z*.029
+                        color=rng.choice(("Bloom","Pink","Bloom")) if k>3 else rng.choice(("Shrub","Grass"))
+                        points=[origin,ridge+edge,origin+tip,ridge-edge,ridge+Z*.023]
+                        m.add(points,[(0,1,4),(1,2,4),(2,3,4),(3,0,4),(3,2,1,0)],color)
+
+
 def crossings(group):
     bridges=[]
     f=FEATURES["lake"]
@@ -124,7 +160,17 @@ def crossings(group):
         start,a,b,end=crossing_axis(edge,shift)
         m=Mesh()
         rise=arch_bridge(m,a,b)
+        bridge_flowers(m,a,b,rise,label)
         m.beam(start,a,WIDTH,.014,.054,"Path",.25)
+        if shift:
+            # The G bridge lies off axis. Connect to the centre of the
+            # pilotis bay across the dry apron, leaving both rails untouched.
+            ring=loop(FEATURES["teaching"]["outer"])
+            centre=(ring[edge]+ring[edge+1])*.5
+            vector=normal((ring[edge+1]-ring[edge]).normalized())
+            bend=centre+vector*7.1
+            m.beam(centre,bend,WIDTH,.012,.057,"Path",.4)
+            m.beam(bend,a,WIDTH,.014,.052,"Path",.42)
         m.beam(end,b,WIDTH,.014,.054,"Path",.25)
         m.object(group,label+" 侧石拱桥",f,
                  "校方平面图显示三处过湖通道，实景可见五孔拱桥。桥位、桥形、坡度与尺寸均为推定占位。")
@@ -246,3 +292,216 @@ def library_court():
     if area(loop(points))>0:
         points.reverse()
     return {"id":"library","ring":points,"placeholder":"校方楼层索引可见三角形留空。位置、形状与开放程度为推定占位。"}
+
+
+def front_axis(group):
+    """Interpret the view from the main gate looking towards the library.
+
+    Anchor to the OSM carriageways. All offsets, heights and numbers of trees
+    are hypotheses. No coordinates were read from school maps or photographs.
+    """
+    east=loop(FEATURES["r1389981430"]["outer"])
+    west=loop(FEATURES["r1389981431"]["outer"])
+    outward=((east[-1]-east[-2])+(west[0]-west[1])).normalized()
+    across=-normal(outward)
+    origin=(east[-1]+west[0])*.5
+    centre=origin-outward*11.9
+    wall=Mesh()
+    f=Face(wall,centre-across*6,centre+across*6)
+    data={"center":xy(centre),"out":xy(outward),"blocks":[],"paths":[],
+          "placeholder":"正门校名墙与临路铺装参照校方实景。以两条 OSM 校道定位，具体位置、尺寸、树木和灯位为推定占位。"}
+    def rectangle(frame,x,d,w,depth):
+        return [xy(frame.at(x+u*w*.5,d+v*depth*.5)) for u,v in ((-1,1),(1,1),(1,-1),(-1,-1))]
+    def footprint(frame,kind,x,d,w,depth):
+        data["blocks"].append({"kind":kind,"ring":rectangle(frame,x,d,w,depth)})
+    # Eight individual red granite panels over the continuous English plinth.
+    # Neutral system lettering is drawn by the web client, never traced.
+    f.box(0,0,.04,11.59,1.16,.16,"Burnt sienna")
+    f.box(0,0,.20,11.53,1.01,.49,"Gate stone")
+    f.box(0,0,.69,11.55,1.04,.045,"Recess")
+    for i in range(8):
+        x=(i-3.5)*1.439
+        f.box(x,0,.735,1.41,1.12,1.26,"Gate stone")
+        f.box(x,0,1.995,1.39,1.10,.023,"Granite")
+    footprint(f,"校名墙",0,0,11.59,1.16)
+    f.box(0,.57,.012,12.33,4.73,.11,"Grass")
+    for x in (-5.58,-3.26,-.92,1.35,3.81,5.41):
+        f.box(x,1.57,.12,.28,.34,.12,"Graphite")
+        f.box(x,1.59,.24,.24,.22,.19,"Rail")
+        f.box(x,1.59,.43,.21,.20,.025,"Lamp")
+    for x in (-4.52,-1.97,.18,2.55,4.82):
+        f.column(x,2.14,.11,.46,.11,"Tile")
+        f.column(x,2.14,.22,.43,.035,"Soil")
+        for j in range(10):
+            a=j*2.4
+            r=.38*math.sqrt((j+1)/10)
+            xx=x+r*math.cos(a)
+            dd=2.14+r*math.sin(a)
+            top=.256+.058*(1-r)+.015*math.sin(a)
+            f.column(xx,dd,.25,.13,top-.21,"Shrub",5)
+            f.column(xx,dd,top+.037,.092,.054,"Petal" if j%4 else "Coral",5)
+        collider(f.at(x,2.14),.46,"门前花钵")
+    # The grass median tapers towards the fork in front of the library.
+    f.box(0,-30.1,.008,9.22,57.1,.07,"Grass")
+    for sign in (-1,1):
+        f.box(sign*4.6,-30.1,.05,.24,57.1,.16,"Cap")
+        for d in (-15,-28,-61):
+            s=sign*15.5
+            f.column(s,d,.08,.17,.71,"Graphite")
+            f.column(s,d,.77,.084,6.38,"Steel")
+            f.column(s,d,7.14,.15,.13,"Rail")
+            for q in (-1,1):
+                f.angle(s,d,6.98,q*1.24,.51,.115,.115,"Steel")
+                f.box(s+q*1.27,d,7.40,.87,.36,.149,"Steel")
+                f.box(s+q*1.27,d,7.37,.77,.33,.031,"Lamp")
+            collider(f.at(s,d),.18,"校道路灯")
+    wall.object(group,"校名墙与绿化带",{"id":"plazas","kind":"decor"},data["placeholder"])
+
+    entrance_art,_=entrance("art")
+    entrance_hall,_=entrance("b8")
+    road=Mesh()
+    # Red pavers, square stone tree seats and braced, pruned trunks are visible
+    # in the school's photograph of this particular approach to the library.
+    for sign,start,end in ((-1,east[-1],east[-2]),(1,west[0],west[1])):
+        frame=Face(road,end,start)
+        x=frame.w/2-4
+        frame.box(0,sign*6.35,.032,frame.w-1,4.58,.063,"Rose paving")
+        frame.box(0,sign*4.06,.042,frame.w-1,.17,.121,"Cap")
+        frame.box(0,sign*8.73,.02,frame.w-1,.18,.094,"Cap")
+        frame.box(0,sign*3.76,.123,frame.w-1,.12,.008,"Road gold")
+        data["paths"].append(rectangle(frame,0,sign*6.35,frame.w-1,4.58))
+        for j in range(9):
+            t=x-j*8.28
+            d=sign*5.47
+            point=frame.at(t,d)
+            if min((point-entrance_point).length for entrance_point in
+                   [entrance_art,entrance_hall]) < 11:
+                continue
+            frame.box(t,d,.06,1.86,1.86,.39,"Seam")
+            frame.box(t,d,.45,1.96,1.96,.07,"Cap")
+            frame.box(t,d,.52,1.46,1.46,.06,"Soil")
+            footprint(frame,"方形树池",t,d,1.96,1.96)
+            trunk=Face(road,point-across,point+across)
+            trunk.column(0,0,.57,.212,2.76,"Bark",8)
+            trunk.column(0,0,1.68,.223,.14,"Shrub",8)
+            for k in range(5):
+                axis=across*math.cos(TAU*k/5)+outward*math.sin(TAU*k/5)
+                twig=Face(road,point-axis,point+axis)
+                height=.66+.18*((k+j)%3)
+                twig.angle(0,0,2.84,.43,height,.18,.168,"Bark")
+                twig.angle(.405,0,2.82+height,.17,.59,.12,.11,"Bark")
+                twig.angle(.32,0,2.83+height*.75,-.05,.53,.112,.11,"Bark")
+                if k<3:
+                    twig.angle(.67,0,.57,-.48,1.18,.051,.05,"Shrub")
+    road.object(group,"正门步道与方形树池",{"id":"plazas","kind":"decor"},data["placeholder"])
+    reserve=rectangle(f,0,-30,42,83)
+    return data,loop(reserve)
+
+
+def arcade_frame(route,m):
+    c,out,inner=loop([route["outer"]["center"],route["outer"]["out"],route["inner"]["center"]])
+    u=-normal(out)
+    return Face(m,c-u,c+u),(inner-c).length
+
+
+def garden_trees(arcades,front):
+    """Hand placed landscape studies, with no survey claim."""
+    trees=[]
+    for route in arcades:
+        for point in route["planters"]:
+            trees.append((loop([point])[0],3.3))
+    center,out=loop([front["center"],front["out"]])
+    for x,d,r in ((-22,-2,5.1),(-21,-16,4.7),(-21,-26,4.2),(-21,-62,4.9),
+                  (20,-12,3.8),(20,-23,3.3),(20,-60,3.7)):
+        trees.append((center+out*d-normal(out)*x,r))
+    return trees
+
+
+def covered_walk(group,feature,rings,route):
+    """Independent pilotis and tunnel between two real footprint edges.
+
+    The complete walking route is a demonstration. Keep the OSM building
+    and void unchanged, including the geometry of the upper storeys.
+    """
+    m=Mesh()
+    f,depth=arcade_frame(route,m)
+    ring=rings[route["ring"]+1]
+    m.prism([list(reversed(ring))],.006,.064,"Court","Rose paving")
+    # A flush crosswalk and two contrasting stone strips lead into the court.
+    for x,w,color in [(0,4.8,"Path"),(-2.58,.22,"Steel"),(2.58,.22,"Steel")]:
+        f.box(x,-depth/2,.062,w,depth+1.6,.036,color)
+    for i in range(1,5):
+        d=-depth*i/5
+        f.box(0,d,3.395,9.79,.56,.34,"Tile")
+        for s in (-1,1):
+            x=s*4.31
+            f.box(x,d,.08,.64,.59,3.44,"Porcelain")
+            f.box(x,d,.09,.69,.64,.43,"Stone")
+            f.box(s*1.61,d,3.366,1.91,.29,.031,"Lamp")
+            collider(f.at(x,d),.472,"架空通道方柱")
+    f.box(0,1.28,3.34,6.65,.21,.41,"Frame")
+    # Two circular tree seats stay off the route centreline.
+    route["planters"]=[]
+    for x,z in ((10,8.4),(20.5,15.3)):
+        p=f.at(x,-depth-z)
+        assert inside(p,ring),route["side"]+" courtyard planter"
+        f.column(x,-depth-z,.063,1.52,.36,"Seam",12)
+        f.column(x,-depth-z,.423,1.58,.091,"Cap",12)
+        f.column(x,-depth-z,.514,1.14,.025,"Soil",12)
+        collider(p,1.58,"内院树池")
+        route["planters"].append(xy(p))
+    m.object(group,route["side"]+" 座架空通道与内院",feature,route["placeholder"])
+
+
+def pocket_park(group):
+    """A small interactive resting spot south of G, as mentioned in news 920883."""
+    point=loop([(97.,-138.)])[0]
+    u=loop([(-.6,.8)])[0]
+    f=Face(Mesh(),point-u,point+u)
+    site={"id":"plazas","kind":"decor"}
+    note="校方报道指 G 座南侧小公园设有秋千。具体位置、数量、式样、朝向、尺度和铺装均为推定占位。"
+    f.column(0,0,.003,6.12,.026,"Path",36)
+    f.column(0,0,.03,5.65,.018,"Rose paving",36)
+    f.column(0,0,.05,3.75,.013,"Soil",28)
+    f.column(0,0,.064,3.65,.016,"Gravel",28)
+    # Set the editable origin of the moving part on the axle. Three.js can
+    # then animate the actual imported model without re-creating the geometry.
+    top=3.21
+    for side in (-1,1):
+        s=side*1.53
+        a=f.at(s,-1.04)
+        b=f.at(s,1.04)
+        frame=Face(f.m,a,b)
+        for k in (-1,1):
+            frame.box(k,0,.069,.42,.40,.26,"Cap")
+            frame.angle(k,0,.11,-k,top-.11,.185,.20,"Teak")
+            frame.angle(k,0,.11,-k*.083,.26,.206,.23,"Rail")
+            collider(frame.at(k,0),.306,"秋千支架")
+        frame.box(0,0,1.26,1.39,.13,.14,"Frame")
+        f.column(s,0,top-.083,.159,.23,"Rail",8)
+        f.box(side*.85,0,top-.117,.11,.196,.233,"Rail")
+    f.box(0,0,top-.076,3.72,.158,.152,"Teak")
+    f.m.object(group,"G 座南侧小园与秋千架",site,note)
+    seat=Face(Mesh(),point-u,point+u)
+    for j in range(6):
+        seat.box(0,(j-2.5)*.114,.46,1.96,.102,.063,"Teak")
+    for j in range(4):
+        seat.box(0,-.321,.602+j*.127,1.94,.069,.105,"Teak")
+    for side in (-1,1):
+        x=.85*side
+        seat.box(x,.02,.39,.085,.82,.081,"Rail")
+        seat.box(x,-.32,.448,.068,.073,.65,"Rail")
+        seat.box(x,.289,.45,.07,.076,.326,"Rail")
+        seat.box(x,0,.755,.101,.694,.065,"Teak")
+        wire=Face(seat.m,seat.at(x,-1),seat.at(x,1))
+        for j in (-1,1):
+            wire.angle(.355*j,0,.429,-.355*j,top-.429,.032,.032,"Steel")
+    obj=seat.m.object(group,"秋千吊椅",site,note)
+    pivot=f.at(0,0,top)
+    offset=pivot-obj.location
+    for vertex in obj.data.vertices:
+        vertex.co-=offset
+    obj.location=pivot
+    obj["swingSeat"]=True
+    return {"center":xy(point),"out":xy(f.v),"height":top,"placeholder":note,
+            "ring":[xy(f.at(a,b)) for a,b in ((-1,.42),(1,.42),(1,-.42),(-1,-.42))]}

@@ -26,7 +26,18 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
     for (const m of crowns) m.depthWrite=m.colorWrite=active;
   }
   const reflection = makeReflection(scene,renderer,model);
-  const outside = buildOutdoors(group,walk.doors,sites);
+  const outside = buildOutdoors(group,walk.doors,sites,walk.front,walk.arcades);
+  const portals=Object.fromEntries((walk.arcades || []).map(({outer,side,id,inner})=>{
+    const key='arcade'+side;
+    return [key,{...outer,side,id,key,inner,title:side+' 座临湖入口'}];
+  }));
+  const allEntries=[...walk.doors,...Object.values(portals)];
+  const swing=walk.swing;
+  const park={title:'G 座南侧小园',aim:swing.center,
+    point:swing.center.map((v,i)=>v+swing.out[i]*6.5),pitch:-.04};
+  const views={...viewpoints,park};
+  const swingSeat=model.children.find(o=>o.userData.swingSeat);
+  const swingAxis=new THREE.Vector3(-swing.out[1],0,-swing.out[0]).normalize();
   const inside = furnish(group,features,walk.doors);
   const collision = createCollision(features,walk,[...inside.obstacles,...outside.obstacles]);
   const maps = makeMinimap($('#miniature'),features,walk);
@@ -135,16 +146,18 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
   function destination(x,y) {
     // Select an entrance when the hit falls on a building, never spawn inside.
     const site=collision.insideBuilding(x,y);
+    const portal=Object.values(portals).find(d=>DIST([x,y],d.center)<(d.id===site?20:3.1));
+    if (portal) return portal.key;
     if (site) return site;
     const door=walk.doors.find(d=>DIST([x,y],d.center)<=3.1);
     return door?.id || (canStartAt(x,y) ? [x,y] : null);
   }
   const travel=$('#travel'), arrived=$('#arrived');
   let arrivalTimer;
-  const atlas=makeAtlas(travel,maps,sites,viewpoints,destination,id=>{
+  const atlas=makeAtlas(travel,maps,sites,viewpoints,portals,park,destination,id=>{
     travel.close();
     startAt(id);
-    arrived.textContent=typeof id==='string' ? '已到达 · '+(viewpoints[id] || sites.get(id)).title : '已传送至所选地点';
+    arrived.textContent=typeof id==='string' ? '已到达 · '+(views[id] || portals[id] || sites.get(id)).title : '已传送至所选地点';
     arrived.hidden=false;
     clearTimeout(arrivalTimer);
     arrivalTimer=setTimeout(()=>{arrived.hidden=true;},1800);
@@ -161,16 +174,17 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
     resetInput();
     seat=null;
     message='';
-    viewing=typeof id==='string' && viewpoints[id] ? id : null;
+    viewing=typeof id==='string' && views[id] ? id : null;
     if (viewing) {
-      const view=viewpoints[viewing];
+      const view=views[viewing];
       position=view.point.slice();
       yaw=Math.atan2(position[0]-view.aim[0],view.aim[1]-position[1]);
       pitch=view.pitch;
       autoPitch=true;
     } else if (Array.isArray(id)) {
       position=id;
-      const door=walk.doors.reduce((a,b) => DIST(a.center,id)<DIST(b.center,id)?a:b);
+      const court=collision.courtyard(...position);
+      const door=court?.inner || allEntries.reduce((a,b) => DIST(a.center,id)<DIST(b.center,id)?a:b);
       const bridge=collision.onBridge(...position);
       yaw=bridge ? Math.atan2(-bridge.dx,bridge.dy) : Math.atan2(id[0]-door.center[0],door.center[1]-id[1]);
       pitch=bridge ? .1 : .05;
@@ -181,9 +195,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
       pitch = .045;
       autoPitch=false;
     } else {
-      const door = walk.doors.find(d => d.id===id);
+      const door = portals[id] || walk.doors.find(d => d.id===id);
       const [u,v] = door.out;
-      position = approach(door);
+      position = door.side ? [door.center[0]+u*10,door.center[1]+v*10] : approach(door);
       yaw = Math.atan2(u,-v);
       pitch = id==='B' ? .275 : .18;
       autoPitch=true;
@@ -211,7 +225,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
   function faceDoor() {
     if (!nearby) return;
     const [x,y]=seat?.point || position;
-    const [cx,cy]=nearby.center;
+    const [cx,cy]=collision.courtyard(x,y)?.inner.center || nearby.center;
     yaw=Math.atan2(x-cx,cy-y);
     pitch=0;
     autoPitch=false;
@@ -250,13 +264,27 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
 
   function takeSeat(spot) {
     return {title:spot.caption || '坐下休息',run:() => {
-      seat={...spot,previousYaw:yaw,previousPitch:pitch};
+      seat={...spot,previousYaw:yaw,previousPitch:pitch,start:performance.now()};
       yaw=Math.atan2(-seat.dir[0],seat.dir[1]);
       pitch=spot.caption==='坐到课桌前' ? .1 : 0;
       autoPitch=false;
       resetInput();
       wake();
     }};
+  }
+  // Small-angle damped pendulum. Rotate the exported GLB part about its
+  // axle. The seat and the eye share the same arc. Respect reduced motion.
+  function sway(now) {
+    const t=seat?.swing ? (now-seat.start)/1000 : 0;
+    const enabled=seat?.swing && !reduceMotion.matches && t<17;
+    const arm=swing.height-.51;
+    const angle=enabled ? .154*Math.exp(-.28*t)*Math.sin(Math.sqrt(9.81/arm)*t) : 0;
+    if (swingSeat) swingSeat.quaternion.setFromAxisAngle(swingAxis,-angle);
+    if (seat?.swing) {
+      seat.point=swing.center.map((v,i)=>v+swing.out[i]*Math.sin(angle)*arm);
+      seat.rise=arm*(1-Math.cos(angle));
+    }
+    return enabled;
   }
   function getAction(door, distance, indoor) {
     if (seat) return {title:'起身', run:() => {
@@ -277,6 +305,13 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
         openDialog(reading);
       }};
     }
+    if (door.side && distance<5.6) {
+      return {title:'查看 '+door.side+' 座说明', run:()=>{
+        reading.querySelector('h2').textContent='博学楼 '+door.side+' 座 · 临湖面';
+        reading.querySelector('p').textContent='沿这条架空通道直走可以到内院。E、F、G 三座的相对顺序参考校方示意图，内院轮廓来自 OpenStreetMap。橙色挑出体和浅色格架有实景依据，入口、通道及树位是漫游占位。';
+        openDialog(reading);
+      }};
+    }
     if (distance<5.6 && !flying.has(door.id)) {
       const diff = position.map((n,i) => n-door.center[i]);
       const depth = Math.abs(diff[0]*door.out[0]+diff[1]*door.out[1]);
@@ -285,6 +320,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
       if (side<3.55 && (!open || depth>=1.3)) return {
         title:open?'关闭玻璃门':'打开玻璃门',run:() => toggleDoor(door),
       };
+    }
+    if (!indoor && DIST(position,swing.center)<2.65) {
+      return takeSeat({point:swing.center,dir:swing.out,swing:true,caption:'坐上秋千'});
     }
     const bench = outside.benches.find(b => DIST(position,b.point)<2.3);
     if (bench && !indoor) return takeSeat(bench);
@@ -298,10 +336,11 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
 
   function refresh() {
     const indoor = collision.insideBuilding(...position);
+    const court=collision.courtyard(...position);
     let distance = Infinity;
-    for (const d of walk.doors) {
+    for (const d of allEntries) {
       const n = DIST(position,d.center);
-      if (indoor ? indoor===d.id : n<distance) {
+      if (n<distance && (!indoor || indoor===d.id) && (!court || court.side===d.side)) {
         distance=n;
         nearby=d;
       }
@@ -309,21 +348,28 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
     const id = nearby.id;
     const bridge = collision.onBridge(...position);
     const atLake = !!bridge || (!indoor && DIST(position,lakeSpot) < Math.min(17,distance));
-    if (viewing && DIST(position,viewpoints[viewing].point)>5) viewing=null;
-    const label = viewing || (atLake ? 'lake' : id);
+    if (viewing && DIST(position,views[viewing].point)>5) viewing=null;
+    const atPark=viewing==='park' || DIST(position,swing.center)<6.8;
+    const label = atPark ? 'park' : viewing || (atLake ? 'lake' : nearby.key || id);
     if (here.dataset.site!==label) {
-      here.textContent = (viewpoints[label] || sites.get(label)).title;
+      here.textContent = (views[label] || portals[label] || sites.get(label)).title;
       here.dataset.site = label;
       for (const [key,button] of stops) button.setAttribute('aria-current',String(key===label));
     }
     const metres = Math.round(distance)+' m';
-    range.textContent = indoor ? '首层示意 · 距门 '+metres :
+    range.textContent = atPark ? '秋千位置与外形示意' : court ? court.side+' 座内院 · 通道推定' :
+      indoor && nearby.side ? '首层示意 · 距湖侧出口 '+metres :
+      indoor ? '首层示意 · 距门 '+metres :
       bridge ? bridge.side+' 座侧桥 · 桥位推定' : viewing ? '地标视角 · 切换地点' :
+      nearby.side ? '距示意通道 '+metres :
       atLake ? '湖畔 · 切换地点' : '距示意入口 '+metres;
     action=getAction(nearby,distance,indoor);
     let tip = message;
     if (!tip && !action) {
-      if (flying.has(id)) tip = flying.get(id).opening ? '正在开门…' : '正在关门…';
+      if (atPark) tip='走近秋千，互动坐下';
+      else if (nearby.side) {
+        if (!indoor && !court && !viewing && !atLake && distance<14) tip='沿架空通道进入内院 · 通道为示意';
+      } else if (flying.has(id)) tip = flying.get(id).opening ? '正在开门…' : '正在关门…';
       else if (distance<1.8 && states.get(id)) tip='门已打开，可以通行';
       else if (!indoor && distance<22 && !states.get(id)) {
         const facing=(position[0]-nearby.center[0])*Math.sin(yaw)+(nearby.center[1]-position[1])*Math.cos(yaw);
@@ -364,7 +410,12 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
     if (moving) clearTimeout(restoreTimer);
     const full=Math.min(devicePixelRatio,1.5);
     // Constrain the draw distance if the device struggles for multiple frames.
-    const limit=slowFrames>=4 ? 102 : slowFrames<1 ? 222 : fog.far;
+    const gateDistance=DIST(position,viewpoints.gate.point);
+    const vista=clamp(1-(gateDistance-9)/45,0,1);
+    // Keep the far end of the entrance avenue in view from the school name
+    // wall. Shorten visibility only during movement on slow hardware.
+    const limit=moving && slowFrames>=4 ? 102 : 222+Math.round(vista*238);
+    fog.near=limit>222 ? 32+vista*86 : 32;
     if (limit!==fog.far) {
       fog.far=limit;
       previousDetail.x=Infinity;
@@ -391,16 +442,25 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
     yaw+=dt*turning*1.95;
     const moving=move(dt);
     animateDoors(now);
+    const swinging=sway(now);
     const p=seat?.point || position;
     const bob = moving && !reduceMotion.matches ? Math.sin(step)*.022 : 0;
-    camera.position.set(p[0],(seat?1.24:eyeHeight+bob)+collision.heightAt(...p),-p[1]);
+    camera.position.set(p[0],(seat?1.24+(seat.rise||0):eyeHeight+bob)+collision.heightAt(...p),-p[1]);
     camera.rotation.set(pitch,yaw,0,'YXZ');
+    // Frame the gate and its sightline to the library. Return to the walk
+    // lens over the first few metres, without changing the user's direction.
+    const zoom=viewing==='gate' && camera.aspect>1.2 ?
+      1+.94*clamp(1-DIST(p,viewpoints.gate.point)/4,0,1) : 1;
+    if (camera.zoom!==zoom) {
+      camera.zoom=zoom;
+      camera.updateProjectionMatrix();
+    }
     sky.position.copy(camera.position);
+    const held=[...keys].some(key=> !key.startsWith('Shift'));
+    const running=swinging || flying.size || turning || (!seat && (held || joystick.lengthSq()>.001));
+    adaptResolution(elapsed, running || look?.travel>4);
     updateLighting();
     refresh();
-    const held=[...keys].some(key=> !key.startsWith('Shift'));
-    const running=flying.size || turning || (!seat && (held || joystick.lengthSq()>.001));
-    adaptResolution(elapsed, running || look?.travel>4);
     reflection(camera,running || look?.travel>4);
     renderer.render(scene,camera);
     if (running) wake();
@@ -541,7 +601,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model}
 
   places.onclick=() => { resetInput(); showPlaces(destinations.hidden); };
   $('#face-door').onclick=faceDoor;
-  $('#reset-walk').onclick=() => startAt(nearby?.id || 'B');
+  $('#reset-walk').onclick=() => startAt(nearby?.key || nearby?.id || 'B');
   $('#instructions').onclick=() => openDialog($('#help'));
   $('#about').onclick=() => openDialog($('#credits'));
   interact.onclick=use;

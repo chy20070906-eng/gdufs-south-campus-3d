@@ -2,6 +2,21 @@
 export const fullView = {left:-278,top:397,width:646};
 export const mapPoint = (view,x,y) => [(x-view.left)/view.width,(view.top-y)/view.width];
 export const worldPoint = (view,u,v) => [view.left+u*view.width,view.top-v*view.width];
+const minWidth=fullView.width/8;
+const centre=[.5,.5];
+
+// Keep a world point under the cursor or the midpoint of two fingers, even
+// when dragging while pinching. Always clip the view to the full square.
+export function frameMap(view,from,to=from,scale=1) {
+  const [x,y]=worldPoint(view,...from);
+  const width=Math.min(fullView.width,Math.max(minWidth,view.width/scale));
+  const slack=fullView.width-width;
+  return {
+    width,
+    left:Math.max(fullView.left,Math.min(fullView.left+slack,x-to[0]*width)),
+    top:Math.min(fullView.top,Math.max(fullView.top-slack,y+to[1]*width)),
+  };
+}
 
 function basemap(features,walk) {
   const map=document.createElement('canvas'), unit=3;
@@ -51,6 +66,8 @@ function basemap(features,walk) {
     line(axis,'#ac967d',bridge.width+1.3);
     line(axis,'#f7eddd',bridge.width);
   }
+  for (const path of walk.front?.paths || []) area(path,'#e5c6af');
+  for (const {ring} of walk.front?.blocks || []) area(ring,'#985b44');
   for (const f of features.filter(f=>f.kind==='building')) {
     g.save();
     g.translate(1.9,-2.2);
@@ -68,6 +85,22 @@ function basemap(features,walk) {
     g.stroke();
     g.setLineDash([]);
   }
+  for (const {outer,inner,width,planters} of walk.arcades || []) {
+    line([outer.center,inner.center],'#fff6dd',width);
+    for (const [x,y] of planters) {
+      g.beginPath();
+      g.arc(x,y,3.1,0,Math.PI*2);
+      g.fillStyle='#8ab481';
+      g.fill();
+    }
+  }
+  if (walk.swing) {
+    const [x,y]=walk.swing.center;
+    g.beginPath();
+    g.arc(x,y,6.2,0,Math.PI*2);
+    g.fillStyle='#dfa88e';
+    g.fill();
+  }
   return {map,unit,east,north};
 }
 
@@ -81,7 +114,7 @@ export function makeMinimap(canvas,features,walk) {
     ctx.fillStyle='#f6f7ef';
     ctx.fillRect(0,0,size,size);
     ctx.drawImage(map,(left-east)*unit,(north-top)*unit,width*unit,width*unit,0,0,size,size);
-    for (const door of walk.doors) {
+    for (const door of [...walk.doors,...(walk.arcades || []).map(a=>({...a.outer,id:a.side}))]) {
       const [u,v]=door.center;
       ctx.beginPath();
       ctx.arc(...point(u,v),full ? 9.7 : 9,0,Math.PI*2);
@@ -128,7 +161,7 @@ export function makeMinimap(canvas,features,walk) {
   }
   return {
     paint(x,y,yaw) { draw(canvas,{left:x-82.5,top:y+82.5,width:165},x,y,yaw,false); },
-    atlas(target,x,y,yaw) { draw(target,fullView,x,y,yaw,true); },
+    atlas(target,view,x,y,yaw) { draw(target,view,x,y,yaw,true); },
   };
 }
 
@@ -136,13 +169,19 @@ export function makeMinimap(canvas,features,walk) {
 // Labels are editorial positions. Only the landing points use walk geometry.
 const labels=[
   ['A','A',29,-152],['B','B',-33,-85],['C','C',-83,-40],['D','D',-140,20],
-  ['teaching','E–G',28,-19],['library','图书馆',-126,126],
+  ['teaching','E–G',18,-30],['library','图书馆',-126,126],
   ['lab','实验楼',174,65],['art','艺术楼',24,303],
   ['hall','大会堂',-93,268],['b8','B8',79,203],
 ];
-export function makeAtlas(dialog,maps,sites,viewpoints,destination,jump) {
+export function makeAtlas(dialog,maps,sites,viewpoints,portals,park,destination,jump) {
   const canvas=dialog.querySelector('#atlas');
   const status=dialog.querySelector('#travel-status');
+  const wrap=dialog.querySelector('#atlas-wrap');
+  const more=dialog.querySelector('#atlas-in'), less=dialog.querySelector('#atlas-out');
+  const reset=dialog.querySelector('#atlas-reset');
+  const pins=[], pointers=new Map();
+  const instructions=status.textContent;
+  let view=fullView, visitor, dragged=false, anchor;
   for (const [id,{title}] of Object.entries(viewpoints)) {
     const b=document.createElement('button');
     b.type='button';
@@ -151,35 +190,112 @@ export function makeAtlas(dialog,maps,sites,viewpoints,destination,jump) {
     b.onclick=()=>jump(id);
     dialog.querySelector('#viewpoints').append(b);
   }
-  for (const [id,label,x,y] of labels) {
+  const entrances=Object.entries(portals).map(([id,{side,center:[x,y],out:[u,v]}])=>
+    [id,side,x-10*u,y-10*v]);
+  entrances.push(['park','秋千',...park.aim]);
+  for (const [id,label,x,y] of [...labels,...entrances]) {
     const button=document.createElement('button');
     button.type='button';
     button.dataset.site=id;
     button.textContent=label;
-    button.setAttribute('aria-label','传送到'+sites.get(id).title);
-    const [u,v]=mapPoint(fullView,x,y);
-    button.style.left=u*100+'%';
-    button.style.top=v*100+'%';
+    button.setAttribute('aria-label','传送到'+(id==='park'?park:portals[id] || sites.get(id)).title);
+    pins.push({button,x,y});
     button.onclick=()=>jump(id);
     dialog.querySelector('#atlas-labels').append(button);
   }
-  canvas.onclick=e=>{
+  function paint(next) {
+    view=next;
+    more.disabled=view.width===minWidth;
+    less.disabled=reset.disabled=view.width===fullView.width;
+    status.classList.remove('invalid');
+    status.textContent=less.disabled ? instructions : '拖动地图，点楼栋、道路或桥面传送';
+    for (const {button,x,y} of pins) {
+      const [u,v]=mapPoint(view,x,y);
+      button.hidden=u<0 || u>1 || v<0 || v>1;
+      button.style.left=u*100+'%';
+      button.style.top=v*100+'%';
+    }
+    maps.atlas(canvas,view,...visitor);
+  }
+  function relative(e) {
     const r=canvas.getBoundingClientRect();
-    const p=worldPoint(fullView,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+    return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+  }
+  more.onclick=()=>paint(frameMap(view,centre,centre,2));
+  less.onclick=()=>paint(frameMap(view,centre,centre,.5));
+  reset.onclick=()=>paint(fullView);
+  wrap.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const at=relative(e);
+    const delta=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?400:1);
+    paint(frameMap(view,at,at,Math.exp(-delta*.0028)));
+  },{passive:false});
+  canvas.onkeydown=e=>{
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const by={ArrowLeft:[.67,.5],ArrowRight:[.33,.5],ArrowUp:[.5,.67],ArrowDown:[.5,.33]};
+    if (Object.hasOwn(by,e.key)) paint(frameMap(view,centre,by[e.key]));
+    else if (e.key==='+' || e.key==='=') more.click();
+    else if (e.key==='-') less.click();
+    else if (e.key==='Home') reset.click();
+    else return;
+    e.preventDefault();
+  };
+  function gesture() {
+    const [a,b]=pointers.values();
+    if (!b) return {at:a,span:1};
+    return {at:[(a[0]+b[0])/2,(a[1]+b[1])/2],
+      span:Math.max(.02,Math.hypot(b[0]-a[0],b[1]-a[1]))};
+  }
+  wrap.onpointerdown=e=>{
+    if (e.button!==0) return;
+    dragged=pointers.size>0;
+    pointers.set(e.pointerId,relative(e));
+    anchor={...gesture(),view};
+    (e.target.closest('button') || e.target).setPointerCapture(e.pointerId);
+  };
+  wrap.onpointermove=e=>{
+    if (!pointers.has(e.pointerId)) return;
+    const p=relative(e);
+    if (!dragged && Math.hypot(p[0]-anchor.at[0],p[1]-anchor.at[1])*canvas.clientWidth<5) return;
+    dragged=true;
+    wrap.classList.add('dragging');
+    pointers.set(e.pointerId,p);
+    const next=gesture();
+    paint(frameMap(anchor.view,anchor.at,next.at,next.span/anchor.span));
+  };
+  wrap.onpointerup=wrap.onpointercancel=wrap.onlostpointercapture=e=>{
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size) anchor={...gesture(),view};
+    else wrap.classList.remove('dragging');
+    if (dragged || e.type!=='pointerup' || e.pointerType!=='touch') return;
+    // Some touch browsers omit the synthetic click right after a pinch.
+    // Use the original, sub-pixel pointer location for narrow bridge decks.
+    if (e.target===canvas) land(e);
+    else e.target.closest('button')?.click();
+  };
+  // Keep keyboard clicks and suppress clicks following touch or a pan.
+  wrap.addEventListener('click',e=>{
+    if (e.detail && (dragged || e.pointerType==='touch' || e.sourceCapabilities?.firesTouchEvents)) e.stopPropagation();
+  },true);
+  function land(e) {
+    const p=worldPoint(view,...relative(e));
     const target=destination(...p);
     if (target) jump(target);
     else {
       status.textContent='这里无法站立，请点楼栋、道路或空地';
       status.classList.add('invalid');
     }
-  };
+  }
+  canvas.onclick=land;
   dialog.addEventListener('click',e=>{
     const r=dialog.getBoundingClientRect();
     if (e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dialog.close();
   });
   return {show(x,y,yaw) {
-    status.classList.remove('invalid');
-    status.textContent='点楼栋到入口，点道路或空地直接前往';
-    maps.atlas(canvas,x,y,yaw);
+    pointers.clear();
+    dragged=false;
+    wrap.classList.remove('dragging');
+    visitor=[x,y,yaw];
+    paint(fullView);
   }};
 }

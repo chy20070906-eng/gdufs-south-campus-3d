@@ -86,16 +86,17 @@ export function createCollision(features, walk, obstacles = []) {
       Math.min(x, u) - r, Math.min(y, v) - r, Math.max(x, u) + r, Math.max(y, v) + r);
   }
 
-  function wall(ring, radius, door, toggle) {
+  function wall(ring, radius, door, toggle, passages=[]) {
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length];
-      if (i !== door?.edge) return segment(a, b, radius, toggle);
-      const [x, y] = door.center;
+      const opening=passages.find(p=>p.edge===i);
+      if (!opening && i !== door?.edge) return segment(a, b, radius, toggle);
+      const [x, y] = (opening || door).center;
       const dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = HALF_DOOR / Math.hypot(dx, dy);
+      const t = (opening ? opening.width/2 : HALF_DOOR) / Math.hypot(dx, dy);
       const left = [x - dx * t, y - dy * t], right = [x + dx * t, y + dy * t];
       segment(a, left, radius);
-      segment(left, right, radius, door);
+      if (!opening) segment(left, right, radius, door);
       segment(right, b, radius);
     });
   }
@@ -109,9 +110,19 @@ export function createCollision(features, walk, obstacles = []) {
   }
 
   wall(walk.boundary, PLAYER);
+  const courts=[];
   for (const building of buildings) {
-    wall(building.outer, WALL, doors.get(building.id));
-    for (const hole of building.holes ?? []) solid(hole, WALL);
+    const passages=(walk.arcades || []).filter(r=>r.id===building.id);
+    const outer=passages.map(r=>({...r.outer,width:r.width}));
+    wall(building.outer, WALL, doors.get(building.id),null,outer);
+    for (const [index,hole] of (building.holes ?? []).entries()) {
+      const route=passages.find(r=>r.ring===index);
+      if (!route) solid(hole, WALL);
+      else {
+        wall(hole,WALL,null,null,[{...route.inner,width:route.width}]);
+        courts.push({hole,route});
+      }
+    }
   }
   for (const f of features) {
     if (f.kind === 'water') solid(f.outer, PLAYER + 0.47, f.holes, water);
@@ -130,6 +141,8 @@ export function createCollision(features, walk, obstacles = []) {
     }
   }
   for (const footprint of obstacles) solid(footprint, PLAYER);
+  for (const {ring} of walk.front?.blocks ?? []) solid(ring,PLAYER);
+  if (walk.swing) solid(walk.swing.ring,PLAYER);
   for (const {center,radius} of walk.posts ?? []) segment(center,center,PLAYER+radius);
   const trunk=.35; // widest part of the trunk in timber()
   for (const tree of walk.trees) segment(tree, tree, PLAYER+trunk, trees);
@@ -153,6 +166,10 @@ export function createCollision(features, walk, obstacles = []) {
 
   function insideBuilding(x, y) {
     return buildings.find(f => inArea(f, x, y))?.id ?? null;
+  }
+
+  function courtyard(x,y) {
+    return courts.find(({hole})=>contains(hole,x,y))?.route ?? null;
   }
 
   function canStand(x, y) {
@@ -201,5 +218,5 @@ export function createCollision(features, walk, obstacles = []) {
     trees.active = enabled;
   }
 
-  return { canStand, move, setDoor, setTrees, insideBuilding, onBridge, heightAt };
+  return { canStand, move, setDoor, setTrees, insideBuilding, courtyard, onBridge, heightAt };
 }

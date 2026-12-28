@@ -133,11 +133,16 @@
       <h2 id="travel-title"><svg><use href="#plan"/></svg>地图传送</h2>
       <form method="dialog"><button aria-label="关闭地图"><svg><use href="#close"/></svg></button></form>
     </div>
-    <p id="travel-status" role="status">点楼栋到入口，点道路或空地直接前往</p>
+    <p id="travel-status" role="status">点楼栋到入口，点空地或桥面直接前往</p>
     <div id="atlas-wrap">
-      <canvas id="atlas" width="1440" height="1440" aria-label="教学区传送地图，点击楼栋、道路或空地"></canvas>
+      <canvas id="atlas" width="1440" height="1440" tabindex="0" aria-label="教学区传送地图。点楼栋、道路或空地，滚轮或双指缩放，拖动或方向键平移。"></canvas>
       <div id="atlas-labels"></div>
       <span id="map-north">↑ N</span>
+      <div id="atlas-tools" role="group" aria-label="地图缩放">
+        <button type="button" id="atlas-in" aria-label="放大传送地图" title="放大"><svg><use href="#plus"/></svg></button>
+        <button type="button" id="atlas-out" aria-label="缩小传送地图" title="缩小"><svg><use href="#minus"/></svg></button>
+        <button type="button" id="atlas-reset" title="恢复全图">全图</button>
+      </div>
     </div>
     <nav id="viewpoints" aria-label="地标视角"><strong>地标视角</strong></nav>
     <div class="travel-legend"><span>当前位置</span><span>示意入口</span><span>桥位近似</span></div>
@@ -159,8 +164,9 @@
     <h2>步行漫游</h2>
     <p>用 WASD 或 ↑ ↓ 行走，按住 Shift 加速。拖动鼠标转头，← → 转向。双击画面尝试锁定鼠标，按 Esc 解除。按 F 或点右下角准星，原地面向最近入口或本楼出口。</p>
     <p>手机用左下摇杆行走，在画面上滑动转头。靠近玻璃门时，轻触操作按钮或按 E 开门。进门后沿地毯走近讲台或展台可阅读内容。部分课桌、观众席和长椅可以坐下，再次互动可起身。</p>
-    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。点右上角小地图或按 M 打开地图传送。点楼栋前往入口，点空地、桥面或道路直接落地。地图还提供钟楼前庭、语心广场和临湖立面的取景点。北向上，橙点为示意入口。俯视图也能用「地图传送」选点。右下角回转箭头可回到最近的入口外。</p>
-    <p>10 处建筑均可从玻璃门走入首层。入口、室内、家具与交互内容为占位设计，不可作实地导航。</p>
+    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。点右上角小地图或按 M 打开地图传送。滚轮、双指或加减按钮缩放，放大后可拖动地图。点楼栋前往入口，点空地、桥面或道路直接落地。地图还提供钟楼前庭、语心广场和临湖立面的取景点。北向上，橙点为示意入口。俯视图也能用「地图传送」选点。右下角回转箭头可回到最近的入口外。</p>
+    <p>10 处建筑均可从玻璃门走入首层。地图上的 E、F、G 各自通往临湖架空入口，直走可入内院，E–G 通往组合楼的示意教室。点「秋千」前往 G 座南侧小园，走近后互动可坐下或起身。</p>
+    <p>入口、穿行路线、室内、设备布置和秋千位置均为推定占位，不可作实地导航。</p>
   </dialog>
   <dialog id="reading">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
