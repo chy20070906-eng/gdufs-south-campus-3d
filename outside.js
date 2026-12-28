@@ -6,52 +6,97 @@ export function localPoint({center:[x,y], out:[u,v]}, side, depth) {
 }
 
 // Chosen for a clear view of each entrance, not real access points.
-export const lakeSpot = [42,87];
+export const lakeSpot = [84,22];
+// Composition points in the model, chosen for sight lines, not surveyed POIs.
+export const viewpoints = {
+  tower: {title:'钟楼前庭', point:[33,-64], aim:[-9,-69], pitch:.31},
+  plaza: {title:'语心广场', point:[-54,189], aim:[-109,145], pitch:.15},
+  shore: {title:'湖畔望桥', point:lakeSpot, aim:[56,95], pitch:.045},
+  facade: {title:'实验楼外廊', point:[98,15], aim:[142,65], pitch:.16},
+  wingE: {title:'E 座临湖面', point:[61,104], aim:[21,72], pitch:.115},
+  wingF: {title:'F 座临湖面', point:[109,23], aim:[78,-1], pitch:.19},
+  wingG: {title:'G 座临湖面', point:[162,-36], aim:[129,-72], pitch:.14},
+};
 export function approach(door) {
   const distance = {lab:7,art:7,b8:10,library:18,B:21.25}[door.id] ?? 15.5;
   return localPoint(door,0,distance);
 }
 
-function sign(text, caption) {
-  if (typeof document==='undefined') {
-    return new THREE.Mesh(new THREE.PlaneGeometry(7.8,.9),new THREE.MeshBasicMaterial({color:0x11574e}));
-  }
-  const c = document.createElement('canvas');
-  c.width = 1536;
-  c.height = 176;
-  const g = c.getContext('2d');
-  g.fillStyle = '#11574e';
+// Neutral system type only. No imported logo, lettering or font files.
+function plaque(text,caption) {
+  const size=new THREE.PlaneGeometry(6.45,.58);
+  if (typeof document==='undefined') return new THREE.Mesh(size,new THREE.MeshBasicMaterial({color:0x4b5559}));
+  const c=document.createElement('canvas');
+  c.width=1536;
+  c.height=144;
+  const g=c.getContext('2d');
+  g.fillStyle='#445057';
   g.fillRect(0,0,c.width,c.height);
-  g.fillStyle = '#d6b774';
-  g.fillRect(0,167,1536,9);
-  g.fillRect(46,43,10,87);
-  g.textBaseline = 'middle';
-  g.fillStyle = '#fffdf4';
-  g.font = 'bold 88px "Noto Sans CJK SC", sans-serif';
-  g.fillText(text, 100, 78, 750);
-  g.textAlign = 'right';
-  g.font = 'bold 49px system-ui';
-  g.fillStyle = '#c5e6da';
-  g.fillText(caption, 1470, 87, 565);
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return new THREE.Mesh(new THREE.PlaneGeometry(7.8,.9),
-    new THREE.MeshBasicMaterial({map:texture}));
+  g.textBaseline='middle';
+  g.fillStyle='#f7f3e9';
+  g.font='bold 82px "Noto Sans CJK SC",sans-serif';
+  g.fillText(text,76,69,780);
+  g.textAlign='right';
+  g.font='500 52px system-ui';
+  g.fillStyle='#ece3cd';
+  g.fillText(caption,1460,72,572);
+  const texture=new THREE.CanvasTexture(c);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=4;
+  return new THREE.Mesh(size,new THREE.MeshBasicMaterial({map:texture}));
+}
+
+function letters(parent,label,x,y,d,w,h,color='#efcb78',vertical=false) {
+  const c=document.createElement('canvas');
+  const symbols=Array.from(label);
+  c.width=vertical?148:1536;
+  c.height=vertical?148*symbols.length:192;
+  const g=c.getContext('2d');
+  g.textBaseline='middle';
+  g.textAlign='center';
+  g.font='bold '+(vertical?117:146)+'px system-ui, sans-serif';
+  for (const [i,s] of symbols.entries()) {
+    const px=vertical?74:1536*(i+.5)/symbols.length;
+    const py=vertical?148*(i+.5):94;
+    g.fillStyle='#37261caa';
+    g.fillText(s,px+5,py+6,(vertical?145:1536/symbols.length)*.95);
+    g.fillStyle=color;
+    g.fillText(s,px,py,(vertical?145:1536/symbols.length)*.95);
+  }
+  const texture=new THREE.CanvasTexture(c);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=4;
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
+  plate.position.set(x,y,d);
+  parent.add(plate);
+}
+
+function inscriptions(group,id) {
+  if (typeof document==='undefined') return;
+  if (id==='library') {
+    letters(group,'图书馆',0,10.1,2.10,16,2.28);
+    letters(group,'LIBRARY',0,4.43,1.27,5.96,1.04);
+    letters(group,'明德尚行 学贯中西',-25.7,14.72,1.43,1.05,10.11,'#ece1c6',true);
+  } else if (id==='b8') {
+    letters(group,'语心报告厅',0,4.68,1.05,5.99,.95);
+    letters(group,'Yuxin Lecture Hall',0,4.03,1.05,4.66,.41);
+  }
 }
 
 function addDoor(parent, title, caption) {
-  const plaque = sign(title,caption);
-  plaque.position.set(0,3.715,3.53);
-  parent.add(plaque);
-  const exit=sign('出 口','EXIT');
-  exit.scale.set(.59,.49,1);
+  const board = plaque(title,caption);
+  const lab=parent.userData.entrance==='lab';
+  board.position.set(0,lab?3.39:3.61,lab?3.44:2.57);
+  parent.add(board);
+  const exit=plaque('出 口','EXIT');
+  exit.scale.set(.67,.66,1);
   exit.rotation.y=Math.PI;
   exit.position.set(0,3.555,-.275);
   parent.add(exit);
   const glass = new THREE.MeshStandardMaterial({color:0x76b2bd, transparent:true,
     opacity:.38, depthWrite:false, roughness:.3, side:THREE.DoubleSide});
-  const metal = new THREE.MeshStandardMaterial({color:0x264850});
+  const metal = new THREE.MeshStandardMaterial({color:0x52626a});
   const strip = new THREE.MeshBasicMaterial({color:0xfdeed6});
   const leaf = new THREE.Group();
   function bar(x,y,z,w,h,d,material) {
@@ -71,7 +116,7 @@ function addDoor(parent, title, caption) {
   for (const h of [1.04,1.16]) bar(0,h,0,2.29,.035,.018,strip);
   const other = leaf.clone();
   other.rotation.y = Math.PI;
-  plaque.name='入口标识';
+  board.name='入口标识';
   exit.name='出口标识';
   leaf.name='左门扇';
   other.name='右门扇';
@@ -107,7 +152,12 @@ export function buildOutdoors(root, doors, sites) {
     const instances = new Map();
     group.userData.entrance=door.id;
     root.add(group);
-    const slide = addDoor(group,sites.get(door.id).title,captions[door.id]);
+    const doorway=new THREE.Group();
+    doorway.position.y=door.stairs?.rise || 0;
+    doorway.userData.entrance=door.id;
+    group.add(doorway);
+    const slide = addDoor(doorway,sites.get(door.id).title,captions[door.id]);
+    inscriptions(doorway,door.id);
     slide(0);
     motions.set(door.id,slide);
 
@@ -139,7 +189,7 @@ export function buildOutdoors(root, doors, sites) {
       piece(s*3.8,.057,length/2,.36,.055,length,0x988574);
       piece(s*3.57,.078,length/2,.08,.023,length,0xe2c28e);
       // Low stone planters, shrubs and small flowers.
-      for (const z of (length>14 ? [3.6,11.7] : [3.3])) {
+      for (const z of (length>14 && !["hall","library","B"].includes(door.id) ? [11.7] : [])) {
         const x = s*4.5;
         block(x,z,1.26,3.05,'花池');
         piece(x,.25,z,1.16,.5,3,0xcdbfab);
@@ -170,18 +220,6 @@ export function buildOutdoors(root, doors, sites) {
       piece(lx,2.38,15,.126,4.72,.126,0x3b5459,pole);
       piece(lx,4.54,15,.39,.55,.39,0xfff7d2,pole);
       piece(lx,4.84,15,.62,.105,.62,0x2d4945,pole);
-      // Garden trees flank the approach, well clear of the door and road.
-      for (const z of [6,14]) {
-        const x = s*7.8;
-        block(x,z,.64,.64,'门前树');
-        piece(x,2.1,z,.5,4.2,.5,0x765344,pole);
-        for (let j=0;j<8;j++) {
-          const a = Math.PI*j/4;
-          const r = 1.56+random()*.61;
-          piece(x+Math.sin(a)*1.57,4.9+random()*1.55,z+Math.cos(a)*1.44,
-            r,r*.94,r, [0x58a070,0x6a9c5a,0x8ebb69,0x53936b][j%4],bush,a);
-        }
-      }
     }
     for (const [geometry,batch] of instances) {
       const mesh = new THREE.InstancedMesh(geometry,new THREE.MeshLambertMaterial(),batch.length);
@@ -210,10 +248,25 @@ export function makeSky(root) {
       }`,
     fragmentShader:`
       varying vec3 direction;
+      float hash(vec2 p) {
+        vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float cloud(vec2 p) {
+        vec2 u=fract(p);
+        u=u*u*(3.-2.*u);
+        vec2 a=floor(p);
+        return mix(mix(hash(a),hash(a+vec2(1,0)),u.x),
+                   mix(hash(a+vec2(0,1)),hash(a+vec2(1)),u.x),u.y);
+      }
       void main(){
         vec3 p=normalize(direction);
-        vec3 c=mix(vec3(.92,.965,.935),vec3(.19,.58,.95),smoothstep(.0,.63,p.y));
-        float sun=max(dot(normalize(vec3(.7,.55,-.3)),p),0.);
+        vec3 c=mix(vec3(.88,.928,.948),vec3(.125,.42,.78),smoothstep(-.03,.62,p.y));
+        vec2 q=p.xz*2.18/max(p.y,.053);
+        float f=cloud(q)*.56+cloud(q*2.32)*.267+cloud(q*4.81)*.129+cloud(q*9.71)*.074;
+        c=mix(c,vec3(1.,.988,.967),.82*smoothstep(.53,.79,f)*smoothstep(.022,.23,p.y));
+        float sun=max(dot(normalize(vec3(.62,1.,.70)),p),0.);
         c+=vec3(.98,.81,.52)*(.3*pow(sun,20.)+.88*pow(sun,900.));
         gl_FragColor = vec4(c,1.);
         #include <colorspace_fragment>

@@ -29,7 +29,11 @@ def verify():
             points = [obj.matrix_world @ pt.co for pt in obj.data.vertices]
             offsets = [side * ((pt.y-y)*u - (pt.x-x)*v) for pt in points]
             assert min(offsets) >= 2.39 and max(offsets) <= 4.83, obj.name
+            floor=.08+door.get("stairs",{}).get("rise",0)
+            assert abs(min(pt.z for pt in points)-floor)<.001, obj.name+" 门扇和地面高差不符"
         assert any(o.name.startswith(key + " · 展板 ") for o in scene.objects), key
+    for label in ("总服务台","存包柜","自助借还机"):
+        assert any(o.name.startswith("library · "+label+" ") for o in scene.objects), label
     print(f"Blender 验证通过，{len(scene.objects)} 个网格，其中含 {sum(counts.values())} 个可编辑陈设。")
 
 

@@ -20,6 +20,7 @@ def check(browser, url):
     page = context.new_page()
     page.set_default_timeout(120_000)
     page.on("pageerror", lambda error: errors.append(str(error)[:500]))
+    page.on("console", lambda msg: errors.append(msg.text[:500]) if msg.type=="error" else None)
     page.on("request", lambda req: requests.append(req.url[:160]))
     if url:
         page.goto(url)
@@ -29,8 +30,43 @@ def check(browser, url):
             page.set_content(archive.read("campus-walk.html").decode("utf-8"))
     page.wait_for_selector("#loading", state="hidden")
     page.wait_for_selector("main.walking #places")
-    assert page.locator("#here").get_attribute("data-site") == "B"
+    page.wait_for_function("document.querySelector('#here').dataset.site === 'tower'")
     assert page.locator("#stops button").count() == len(STOPS) + 1
+
+    # The map modal works over the current first-person view. Invalid clicks
+    # must leave it open and must not move the player.
+    page.keyboard.press("m")
+    page.wait_for_selector("#travel[open]")
+    assert page.locator("#atlas-labels button").count()==len(STOPS)
+    assert page.locator("#viewpoints button").count()==7
+
+    def click_map(x,y):
+        rect=page.locator("#atlas").bounding_box()
+        page.mouse.click(rect["x"]+(x+278)*rect["width"]/646,
+                         rect["y"]+(397-y)*rect["height"]/646)
+
+    click_map(100,30)
+    page.wait_for_selector("#travel-status.invalid")
+    assert page.locator("#here").get_attribute("data-site")=="tower"
+    click_map(112,25)
+    page.wait_for_function("document.querySelector('#range').innerText.includes('F 座侧桥')")
+    page.click("#mini")
+    page.click("#viewpoints [data-view=plaza]")
+    page.wait_for_function("document.querySelector('#here').dataset.site === 'plaza'")
+    page.click("#mini")
+    page.click("#atlas-labels [data-site=library]")
+    page.wait_for_function("document.querySelector('#here').dataset.site === 'library'")
+    page.keyboard.press("m")
+    page.wait_for_selector("#travel[open]")
+    click_map(0,200)
+    page.wait_for_selector("#travel",state="hidden")
+    assert '所选地点' in page.inner_text("#arrived")
+    page.keyboard.press("m")
+    page.wait_for_selector("#travel[open]")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#travel",state="hidden")
+    assert not errors,errors
+    print("Map teleport, invalid water, bridge, viewpoint, building, ground and cancel OK",flush=True)
 
     def forward_until(condition):
         page.keyboard.down("Shift")
@@ -66,6 +102,9 @@ def check(browser, url):
 
     page.click("#oblique")
     page.click("#expand")
+    for alias in ("博学楼B座","博学楼F座","崇实楼","凤鸣会堂","德馨楼","语心报告厅"):
+        page.fill("input",alias)
+        assert page.locator("#list button:visible").count()==1, alias
     page.fill("input", "图书馆")
     page.click("#list button:visible")
     page.click("#walk-here")

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createWalk } from './walk.js';
+import { finishMaterial } from './surfaces.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -23,17 +24,27 @@ const [asset, data, walk] = await Promise.all([
 
 // Display names and editorial notes are separate from the OSM snapshot.
 const notes = {
-  lake: '水面边界来自 OSM。校方相册可见湖上拱桥，因缺少开放的桥位数据，首版暂未建模。',
-  A: '靠近中环路入口，与 B 栋之间标有连廊。连廊实际连通的楼层待核实。',
-  B: '内院轮廓来自 OSM。浅色端墙、橙褐格架与灰蓝窗带参考 Mengyeyue 的照片 Guangwai.jpg，具体位置和尺寸为示意。',
-  C: '位于 B 栋与 D 栋之间。北侧有通往 D 栋的楼间连接体，架空高度待核实。',
-  D: '位于图书馆以南。模型保留内院，并呈现与 C 栋之间的连廊。',
-  teaching: '校方示意图标出 E、F、G 座。OSM 仅提供一个带三个内院的整体轮廓，分座边界及层数待核实。',
-  lab: '隔语心湖与教学楼相望。保留整体轮廓和三个内院，分区边界、层数及临湖立面细部待核实。',
-  library: '校图书馆开放时间表列有主楼及侧翼五楼。总层数待核实，陶红色墙面和竖向窗格参考校方图集。',
-  hall: '位于图书馆以北。名称与外轮廓来自 OSM，建筑内部、层数和屋顶形态待核实。',
-  art: '位于教学区北部，校考试中心示意图可核对楼名。转角轮廓来自 OSM，层数待核实。',
-  b8: '名称和轮廓采用 OSM 标注。现名、出入口、层数与外观待核实。',
+  lake: '校方返校图显示三条过湖通道。照片可见五孔拱桥、浅石栏杆和灯柱。三处都套用该桥型，桥位、桥宽、拱高与坡度为推定占位。',
+  A: '博学楼 A 座。OSM 可核对五层和 A–B 连廊。校方报道确认中庭升旗，方砖与旗杆参照照片。位置、窗格和外廊未逐面核实。',
+  B: '博学楼 B 座。照片可见浅色端墙、橙色顶架和蓝灰窗带。钟楼的玻璃楼梯、方形钟面参考校方实景，塔位按庭院关系推定。表针为装饰。',
+  C: '博学楼 C 座。保留折线端部和 C–D 连廊。橙红挑出体、竖窗和浅色墙面参照钟楼前庭照片，楼面对应关系及尺寸待核实。',
+  D: '博学楼 D 座。保留内院及通往 C 座的连廊。瓷砖端墙、格架和蓝灰窗带借用 B 座可见特征，属于同组推定。',
+  teaching: '博学楼 E、F、G 座。保留三个内院，临湖橙色挑出体、浅色翼楼、灰蓝窗带及外廊参考校方相册。分座边界未核实，共用一个示意入口。',
+  lab: '崇实楼 A–E 座。校方相册可见临湖暖色体块、白色通檐、外廊、露天折返梯及顶部百叶。按一组带三个内院的轮廓建模，各座宽度与位置推定。',
+  library: '校图书馆索引列出 1F 至 6F，可见三角形留空。圆柱和竖向遮阳板参考实景。内院边界、楼高及首层服务台、自助借还和存包位置为推定占位。',
+  hall: '校方返校图称凤鸣会堂。轮廓与大会堂对应，广场和演出照片仅能核对部分特征。外墙、舞台塔和屋面是低置信度占位。',
+  art: '校方返校图称德馨楼，对应艺术楼。可确认折角轮廓与一楼展览活动，现有照片不足以确认外墙。窗带、外廊和屋顶是低置信度占位。',
+  b8: '校方返校图称语心报告厅，对应 B8 学术报告厅。浅色入口框、玻璃前厅与金色字参考新闻照片。其余立面和屋顶为低置信度占位。',
+};
+const newNames = { A:'博学楼 A 座', B:'博学楼 B 座', C:'博学楼 C 座', D:'博学楼 D 座',
+  teaching:'博学楼 E–G 座', lab:'崇实楼 A–E 座', hall:'凤鸣会堂', art:'德馨楼', b8:'语心报告厅' };
+const gallery='https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq';
+const news='https://news.gdufs.edu.cn/info/';
+const homecoming=new URL('1002/100045.htm',news).href;
+const references={
+  A:news+'1002/49791.htm',B:news+'1002/921373.htm',C:gallery+'/3.htm',D:homecoming,
+  teaching:gallery+'/2.htm',lab:gallery+'/1.htm',library:'https://lib.gdufs.edu.cn/gybg/lczy.htm',lake:gallery+'.htm',
+  hall:news+'1003/79241.htm',art:news+'1003/79502.htm',b8:news+'1002/99873.htm',
 };
 const symbols = { teaching:'layers', lab:'lab', library:'book', hall:'hall', art:'art', b8:'hall' };
 const buildings = data.features.filter(f => f.kind === 'building');
@@ -92,7 +103,7 @@ asset.scene.traverse(node => {
   const materials = new Map();
   node.traverse(child => {
     if (!child.isMesh) return;
-    child.castShadow = !['road','water'].includes(kind) && !child.material.transparent;
+    child.castShadow = kind!=='road' && (kind!=='water' || node.name.includes('石拱桥')) && !child.material.transparent;
     child.receiveShadow = true;
     // The architectural palette is matte. Share a lighter shader for each swatch.
     if (!materials.has(child.material)) {
@@ -102,6 +113,7 @@ asset.scene.traverse(node => {
         emissiveIntensity:source.emissiveIntensity, transparent:source.transparent,
         opacity:source.opacity, depthWrite:!source.transparent,
       }));
+      finishMaterial(materials.get(source));
     }
     child.material = materials.get(child.material);
     if (f) {
@@ -126,10 +138,10 @@ const ground = new THREE.Plane(worldUp,0);
 
 function placing(active) {
   pressed(drop,active);
-  drop.querySelector('span').textContent = active ? '取消选点' : '选点步行';
+  drop.querySelector('span').textContent = active ? '取消选点' : '地图传送';
   main.classList.toggle('placing',active);
   tip.hidden = !active;
-  tip.textContent = '点击室外空地开始步行';
+  tip.textContent = '点楼栋到入口，点道路或空地直接前往';
 }
 drop.onclick = () => placing(!toggled(drop));
 visitor.onclick = () => startWalk();
@@ -269,8 +281,10 @@ function select(f, smooth=true) {
     for (const m of f.materials) m.emissive.setHex(0x321508);
     $('#detail-title').textContent = f.title;
     $('#evidence').textContent = notes[f.id];
-    $('#status').textContent = f.kind==='water' ? 'OSM 水面 · 水位及岸线细节占位' :
-      (f.levels ? 'OSM 标注 '+f.levels+' 层' : 'OSM 轮廓')+' · 高度及立面占位';
+    $('#status').textContent = f.kind==='water' ? '桥位推定' : f.id==='library' ? '楼层指引 1–6F' :
+      ['hall','art','b8'].includes(f.id) ? '外观占位' :
+      (f.levels ? 'OSM '+f.levels+' 层' : 'OSM 轮廓')+' · 细节推定';
+    $('#reference').href = references[f.id];
     $('#source').href = 'https://www.openstreetmap.org/'+f.osm;
   }
   fit(smooth);
@@ -287,7 +301,14 @@ for (const f of buildings) {
     badge.textContent = f.id;
     badge.setAttribute('aria-hidden','true');
   }
-  btn.append(badge, document.createTextNode(f.title));
+  const name=document.createElement('span');
+  name.textContent=f.title;
+  if (newNames[f.id]) {
+    const alias=document.createElement('small');
+    alias.textContent=newNames[f.id];
+    name.append(alias);
+  }
+  btn.append(badge,name);
   btn.insertAdjacentHTML('beforeend',icon('chevron'));
   btn.onclick = () => select(f);
   $('#list').append(btn);
@@ -319,7 +340,9 @@ $('input').oninput = e => {
   const query = e.target.value.trim().replace(/\s/g,'').toUpperCase();
   let count = 0;
   for (const f of buildings) {
-    const extra = f.id === 'teaching' ? '教学楼E栋教学楼F栋教学楼G栋EFG' : '';
+    const extra = (newNames[f.id] || '') + (f.id==='teaching' ?
+      '教学楼E栋教学楼F栋教学楼G栋EFG博学楼E座博学楼F座博学楼G座' :
+      f.id==='lab' ? '实验楼ABCDE座崇实楼A座崇实楼B座崇实楼C座崇实楼D座崇实楼E座' : '');
     f.button.hidden = !(f.title+f.name+extra).replace(/\s/g,'').toUpperCase().includes(query);
     if (!f.button.hidden) count++;
   }
@@ -429,7 +452,8 @@ canvas.addEventListener('pointerup',e => {
   ray.setFromCamera(new THREE.Vector2((e.clientX-box.left)/box.width*2-1,1-(e.clientY-box.top)/box.height*2),camera);
   if (toggled(drop)) {
     const p=ray.ray.intersectPlane(ground,vec);
-    if (p && walker.canStartAt(p.x,-p.z)) startWalk([p.x,-p.z]);
+    const target = p && walker.destination(p.x,-p.z);
+    if (target) startWalk(target);
     else tip.textContent='这里无法站立，请选室外空地';
     return;
   }

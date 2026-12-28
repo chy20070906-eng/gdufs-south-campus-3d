@@ -16,7 +16,7 @@ function near([x, y], [a, b]) {
 // ring and oblique walls. Check the centre and both sides of the opening.
 const buildings = features.filter(f => f.kind === 'building');
 assert.deepEqual(walk.doors.map(d => d.id).sort(), buildings.map(f => f.id).sort());
-for (const { id, edge, center: [x, y], out: [nx, ny] } of walk.doors) {
+for (const { id, edge, center: [x, y], out: [nx, ny], stairs } of walk.doors) {
   const { outer } = buildings.find(f => f.id === id);
   const a = outer[edge], b = outer[(edge + 1) % outer.length];
   near([x, y], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
@@ -26,6 +26,16 @@ for (const { id, edge, center: [x, y], out: [nx, ny] } of walk.doors) {
   assert.equal(campus.insideBuilding(...point(-3)), id);
   assert.ok(!campus.canStand(x, y), id);
   near(cross(3), point(0.66));
+  if (stairs) {
+    const {rise,landing,run,width}=stairs;
+    for (let i=0;i<=10;i++) {
+      const h=campus.heightAt(...point(landing+run*i/10));
+      assert.ok(Math.abs(h-rise*(1-i/10))<1e-5,id+' stairs');
+    }
+    assert.ok(campus.canStand(...point(landing)));
+    assert.ok(!campus.canStand(...point(landing,width/2-.24)));
+    assert.ok(Math.abs(campus.heightAt(...point(-3))-rise)<1e-5);
+  }
   campus.setDoor(id, true);
   assert.ok(campus.canStand(x, y), id);
   for (const side of [-1.5, 0, 1.5]) {
@@ -40,7 +50,9 @@ for (const { id, edge, center: [x, y], out: [nx, ny] } of walk.doors) {
 
 for (const f of features) {
   if (f.kind === 'water') {
-    for (const p of f.outer) assert.ok(!campus.canStand(...p));
+    for (const p of f.outer) {
+      if (campus.canStand(...p)) assert.ok(campus.onBridge(...p),'Unprotected shore '+p);
+    }
   } else if (f.kind === 'bridge') {
     const centre = f.outer.reduce(([x, y], [u, v]) => [x + u, y + v], [0, 0])
       .map(n => n / f.outer.length);
@@ -48,10 +60,40 @@ for (const f of features) {
     assert.equal(campus.insideBuilding(...centre), null);
   }
 }
+assert.deepEqual(walk.bridges.map(b=>b.side),['E','F','G']);
+const noDecks=createCollision(features,{...walk,bridges:[]});
+for (const {a,b,width,side,rise} of walk.bridges) {
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const u=(b[0]-a[0])/length, v=(b[1]-a[1])/length;
+  const at=(s,t=0)=>[a[0]+u*s-v*t,a[1]+v*s+u*t];
+  const mid=at(length/2);
+  assert.equal(campus.onBridge(...mid)?.side,side);
+  assert.ok(!noDecks.canStand(...mid));
+  assert.ok(Math.abs(campus.heightAt(...mid)-rise)<1e-5);
+  for (const direction of [-1,1]) {
+    for (const offset of [-1.85,0,1.85]) {
+      const from=at(direction===1?-3:length+3,offset);
+      const to=at(direction===1?length+3:-3,offset);
+      assert.ok(noDecks.canStand(...from) && noDecks.canStand(...to));
+      near(campus.move(...from,to[0]-from[0],to[1]-from[1]),to);
+    }
+    const edge=at(length/2,direction*(width/2-.13-.52));
+    near(campus.move(...mid,-v*direction*50,u*direction*50),edge);
+    assert.ok(!campus.canStand(...at(length/2,direction*(width/2+1))));
+  }
+  for (let i=0;i<100;i++) {
+    const p=at(i*length/100);
+    assert.ok(campus.canStand(...p) && Math.abs(campus.heightAt(...p)-4*rise*(i/100)*(1-i/100))<.0001);
+  }
+}
 for (const p of walk.boundary) assert.ok(!campus.canStand(...p));
 for (const enabled of [true, false, true]) {
   campus.setTrees(enabled);
-  for (const p of walk.trees) assert.equal(campus.canStand(...p), !enabled);
+  for (const p of walk.trees) {
+    const blocked = walk.posts.some(({center,radius})=>Math.hypot(center[0]-p[0],center[1]-p[1])<radius+.36);
+    assert.equal(campus.canStand(...p), !enabled && !blocked);
+  }
+  for (const {center} of walk.posts) assert.ok(!campus.canStand(...center));
 }
 
 // Closed rooms must retain the player even after long oblique movements.
@@ -88,7 +130,7 @@ near(scene.move(25, 25, 50, 50), [29.64, 29.64]); // plinth corner
 near(scene.move(25, 3, -11, 8), [20.66, 11]); // slide along a wall
 near(scene.move(5, 5, -9, -8), [0.66, 0.66]); // slide past the prop into a corner
 near(scene.move(-20, -5, 6, -6), [-17.5 - 0.36 / Math.SQRT2, -7.5 + 0.36 / Math.SQRT2]);
-near(scene.move(0, -25, 0, 50), [0, -10.36 - 0.34 * Math.SQRT2]);
+near(scene.move(0, -25, 0, 50), [0, -10.36 - 0.35]);
 scene.setTrees(false);
 near(scene.move(0, -25, 0, 20), [0, -5]);
-console.log(`Walk checks passed for ${walk.doors.length} entrances, ${walk.trees.length} trees and obstacle fixtures.`);
+console.log(`Walk checks passed for ${walk.doors.length} entrances, ${walk.bridges.length} bridges, ${walk.trees.length} trees and obstacle fixtures.`);

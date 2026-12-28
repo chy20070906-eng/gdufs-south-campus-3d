@@ -1,0 +1,52 @@
+// The utility is shared by click, pointer and touch input. Validate the actual
+// opening scale and the minimum phone size without launching a browser.
+import assert from 'node:assert/strict';
+import { layout } from './props.mjs';
+import { createCollision } from '../collision.mjs';
+import { viewpoints } from '../outside.js';
+import { fullView, mapPoint, worldPoint } from '../minimap.js';
+
+const {features,walk,inside,outside} = layout();
+const campus = createCollision(features,walk,[...inside.obstacles,...outside.obstacles]);
+function checkPoint(p) {
+  const uv = mapPoint(fullView,...p);
+  assert.ok(uv.every(u=>u>=0 && u<=1), 'Map clipped at '+p);
+  const [x,y] = worldPoint(fullView,...uv);
+  assert.ok(Math.hypot(x-p[0],y-p[1])<.00001);
+}
+for (const p of walk.boundary) checkPoint(p);
+for (const {id,center} of walk.doors) {
+  checkPoint(center);
+  assert.ok(!campus.canStand(...center),id+' closed door');
+}
+for (const [name,{point,aim,pitch}] of Object.entries(viewpoints)) {
+  checkPoint(point);
+  const [x,y] = point;
+  assert.ok(campus.canStand(x,y) && !campus.insideBuilding(x,y),name);
+  assert.ok(Math.hypot(aim[0]-x,aim[1]-y)>10 && Math.abs(pitch)<1,name);
+  const side = name.startsWith('wing') ? name.slice(-1) : name==='facade' ? 'F' : undefined;
+  assert.equal(campus.onBridge(x,y)?.side,side,name);
+}
+for (const {side,a,b} of walk.bridges) {
+  for (const t of [.25,.5,.75]) {
+    const mid=a.map((v,i)=>v+(b[i]-v)*t);
+    checkPoint(mid);
+    for (const size of [250,315,348,615,660,1440]) {
+      const uv=mapPoint(fullView,...mid).map(n=>Math.round(n*size)/size);
+      const p=worldPoint(fullView,...uv);
+      assert.ok(campus.canStand(...p) && campus.onBridge(...p)?.side===side,side+' bridge at '+size);
+    }
+  }
+}
+for (const p of [[100,30],[107,38],[94,44],[-180,325]]) {
+  assert.equal(campus.insideBuilding(...p),null);
+  assert.ok(!campus.canStand(...p),'Invalid landing '+p);
+}
+for (const {ring,placeholder} of walk.inferredCourts) {
+  assert.ok(placeholder.includes('占位'));
+  const centroid = ring.reduce(([a,b],[x,y])=>[a+x/ring.length,b+y/ring.length],[0,0]);
+  assert.ok(!campus.canStand(...centroid) && !campus.insideBuilding(...centroid));
+}
+assert.ok(campus.canStand(0,200));
+console.log('Map checks passed for '+Object.keys(viewpoints).length+
+  ' viewpoints, round trips, invalid landings and all bridge centres at six display sizes.');

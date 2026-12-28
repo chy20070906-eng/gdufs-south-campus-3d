@@ -31,7 +31,7 @@ diff -u data/campus.json check.json
 ## 学校公开资料
 
 - [广东外语外贸大学考试中心《广外考点交通指南》](https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm) 的大学城校区示意图标出教学楼 A 至 G 座。中环路入口附近有 A 座，沿西侧依次为 B、C、D，湖边另一列从图书馆一端依次为 E、F、G，实验楼隔湖相对。仅核实楼名及相对顺序。考试中心声明版权所有，底图另有搜狗地图署名，未见开放许可，未复制或描摹。
-- [大学城校区图书馆开放时间](https://lib.gdufs.edu.cn/fwzn/fwqykfsj/dxcxqtsgkfsj.htm)（2026-09-09）列出主楼五楼期刊阅览区及侧翼五楼外文图书借阅区，可确认图书馆至少有五层。总层数、屋顶高度仍待核实。按[图书馆版权声明](https://lib.gdufs.edu.cn/gybg/bqsm.htm)，不转载表格和图片。
+- [大学城校区图书馆开放时间](https://lib.gdufs.edu.cn/fwzn/fwqykfsj/dxcxqtsgkfsj.htm)（2026-09-09）列出主楼五楼期刊阅览区及侧翼五楼外文图书借阅区，可确认主楼及侧翼均有五楼。下文楼层指引进一步列至六楼，屋顶高度未核实。按[图书馆版权声明](https://lib.gdufs.edu.cn/gybg/bqsm.htm)，不转载表格和图片。
 
 ## 公开照片
 
@@ -43,6 +43,34 @@ diff -u data/campus.json check.json
 | 广外校园风光 · 大学城校区 [《教学楼》](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/2.htm)、[《图书馆》](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/4.htm) | 同上 | 教学楼可见橙色格架和浅色墙体。图书馆可见陶红色墙面、竖向分格和宽挑檐。 |
 
 照片仅供观察，不能据此推算整栋尺寸或认定所有立面一致。未核实的高度、窗格、材质、屋顶构造与道路宽度均为示意占位。若后续引入开放许可照片，请逐文件保留作者、原始链接、许可链接和修改说明，改编作品按相应许可要求共享。校徽、题字等标识需另行核查权利。
+
+## 教学区逐项核查
+
+以下学校相册、新闻、返校指引、图书馆索引由广东外语外贸大学或相应机构发布，部分新闻另署摄影者或原媒体。未查到允许把图像、索引图或插画收入本仓库的开放许可。仅用它们确认楼名、楼层、相对关系和照片可观察到的事实。所有三维构件、纹理算法和标牌样式由项目独立编写。未从这些资料提取墙线、像素、测量尺寸或纹理。旧图和新图有时间差，不能由其中一张照片断定各面现状。
+
+### 名称、范围和相对位置
+
+[广外 60 周年校庆公告（第四号）校友返校指引](https://news.gdufs.edu.cn/info/1002/100045.htm) 中有大学城校区平面图及停车示意。图例 4 至 11 依次为博学楼 A–D 座、博学楼 E–G 座、崇实楼 A–E 座、图书馆、凤鸣会堂、德馨楼、语心报告厅、语心广场。结合考试中心示意、OSM 名称和相对位置建立对照。网页保留原有搜索名，新旧名称都可搜索。平面图未转成矢量数据。
+
+| 对象 | 可复核资料 | 采用与限制 |
+| --- | --- | --- |
+| 教学楼 A 座与中庭 | [校方升旗活动报道](https://news.gdufs.edu.cn/info/1002/49791.htm) | 报道明确活动在 A 座中庭，照片可见方砖、树列、旗杆及钟楼一侧。采用砖铺、浅色分带、金属杆和基座。杆位和各立面对应关系推定。 |
+| B 座、钟楼 | 上表的 Guangwai.jpg、[校方校园风光](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/2.htm)、[校新闻网刊发的钟楼实景](https://news.gdufs.edu.cn/info/1002/921373.htm) | 端墙、上层单窗、下方灰蓝窗带、橙色屋顶格架有照片依据。钟楼可见浅色塔身、橙色侧边、方形钟面、挑檐和玻璃后的折返楼梯。根据中庭建筑相对关系试放在 B 座东北角，具体位置、四面表盘、尺寸和指针时间为推定。 |
+| C、D 座 | [庭院和立面照片](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/3.htm)、[校方走访 C、D 座等工程](https://news.gdufs.edu.cn/info/1002/8709.htm)、[D 座活动报道](https://news.gdufs.edu.cn/info/1003/91250.htm) | C 座折角使用庭院可见的橙红色凸出体和竖窗。D 座保留内院，窗带和格架参考同组 B 座。照片不足以逐面指认，尤其不能据这些文字确认 D 座立面。 |
+| E–G 与临湖端部 | [校方教学楼与桥景](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/2.htm)、[校园基建改造](https://news.gdufs.edu.cn/info/1003/97395.htm)、[E–G 修缮记录](https://news.gdufs.edu.cn/info/1002/92091.htm) | 橙色端部、浅色翼楼、灰蓝窗带、顶架和白色外廊可观察。三座按同组处理，开窗节奏、分座细节和实际通道待核。 |
+| 崇实楼，实验楼 | [实验楼图集](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/1.htm)、[临湖视角](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/3.htm)、[暑期更新](https://news.gdufs.edu.cn/info/1002/99562.htm) | 临湖面可见暖色墙面、分组窗户、顶部百叶、通长白色挑檐、圆柱、外廊和折返楼梯。按五段推定分布，未认定为各座实测边界。 |
+| 语心湖与桥 | 返校指引、[校方石桥照片](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq.htm)、[拱桥倒影](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/1.htm) | 示意图显示三处连通，照片中清楚的一座为五孔，浅色石栏杆带柱头。三桥暂共用五孔形式，不能证明实桥构造完全相同。代码从 E、F、G 侧向实验楼方向求开放水面交点，生成桥轴与坡面，未量取校方地图。 |
+| 图书馆 | [大学城校区楼层指引](https://lib.gdufs.edu.cn/gybg/lczy.htm) 页面第二份 PDF《南馆楼层索引图》、[外墙近景](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/4.htm)、[门口实景](https://news.gdufs.edu.cn/info/1002/935383.htm)、[广场向图书馆视角](https://news.gdufs.edu.cn/info/1002/940013.htm) | 索引逐页列出 1F 至 6F。可确认首层有总服务台、自助借还和存包等功能。照片可见银灰圆柱、石材分区、金色字、竖向遮阳板、门前台阶和挑檐。按系统字体显示普通文字。楼高、台阶、室内排布和屋顶细节推定。 |
+| 图书馆三角形留空 | 同一份六页索引、返校图 | 两类资料均能看出内侧留空，OSM 无内环。按内院表达，是否完全露天、各层封闭程度待核。用 OSM 三段外墙向内作平行线并求交的办法构造近似三角形，偏移量为设计参数。仅写入 `walk.json` 的 `inferredCourts`，保留 `campus.json` 不变。 |
+| 会堂与语心广场 | [教职工健身活动](https://news.gdufs.edu.cn/info/1003/79241.htm)、[凤鸣会堂报道](https://news.gdufs.edu.cn/info/1003/940643.htm)、[南校区毕业典礼](https://news.gdufs.edu.cn/info/1002/93728.htm)、[广场调研](https://news.gdufs.edu.cn/info/1002/922823.htm) | 可核对会堂名称、演出功能、观众席和活动广场的砖铺、树池。未能确认各面窗墙或舞台塔细节，会堂外形除平面轮廓外仍为低置信度占位。广场实际边界待核。 |
+| 德馨楼，艺术楼 | [一楼展览报道](https://news.gdufs.edu.cn/info/1003/79502.htm)、[德馨楼及语心报告厅活动](https://news.gdufs.edu.cn/info/1002/99873.htm) | 一楼大厅曾举办展览，可见浅色柱梁。保留 OSM 转折及弧段，入口、外廊、玻璃转角与屋面使用低置信度占位构件。 |
+| 语心报告厅，B8 | [正面入口照片](https://news.gdufs.edu.cn/info/1002/99873.htm)、[开幕式及会场](https://news.gdufs.edu.cn/info/1002/928143.htm) | 浅色入口框、玻璃前厅、门头字和台阶参考照片，门位和尺寸推定。三面墙体、上部体量和屋顶仍为低置信度占位。 |
+
+### 怎样追溯到模型
+
+- [geometry.py](../tools/geometry.py) 区分 OSM 层数、图书馆 `listedLevels` 和无层数依据时使用的 `BANDS`。建筑保留 `siteId`、`source`、`placeholder`。OSM 网址只标识相应底层地物，不给钟楼、桥梁或推定立面背书。
+- [architecture.py](../tools/architecture.py) 的 `facade_layers` 按外轮廓边号分派构造。可单独修改 `clock`、`lab_front`、`library_front` 等。边号依赖当前 OSM 快照。上游改变顶点顺序后要重新核对。
+- [grounds.py](../tools/grounds.py) 控制拱桥、广场、旗杆、台阶及三角形留空。桥面和台阶参数同时用于 Blender 与网页碰撞。地图上的 E、F、G 是桥头参照方向，未声称这是官方桥名。
 
 ## 首层与交互模型的依据
 

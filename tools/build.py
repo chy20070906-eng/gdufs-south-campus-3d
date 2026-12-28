@@ -8,35 +8,34 @@ import sys
 
 import bpy
 from mathutils import Matrix, Vector
-from mathutils.geometry import tessellate_polygon
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA = json.loads((ROOT / "data/campus.json").read_text(encoding="utf-8"))
-FEATURES = {f["id"]: f for f in DATA["features"]}
-CREDIT = "© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0"
-# Rendering parameters in scene units. These are NOT measurements.
-# Level counts preserve OSM tags for A-D. Other facade rhythms are symbolic.
-BANDS = {"teaching": 5, "lab": 5, "library": 5, "art": 5, "hall": 3, "b8": 2}
-PITCH = 4.2
-ROAD_WIDTH = 8.0
-# Design choices for the walkable mock-ups, NOT surveyed entrances or interiors.
-# Edges are zero-based in each outer ring; the last edge wraps to vertex 0.
-ENTRANCE = {"A": 4, "B": 16, "C": 12, "D": 8, "teaching": 16, "lab": 9,
-            "library": 8, "hall": 2, "art": 3, "b8": 3}
-FLOOR, CEILING, SLAB = .08, 3.76, 3.80
-DOOR_WIDTH, HEAD = 4.8, 3.33
+from geometry import (ROOT, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU, Z, FLOOR, CEILING, SLAB,
+                      HEAD, DOOR_WIDTH, PITCH, BANDS, LISTED, ROAD_WIDTH, Mesh, collection,
+                      edges, loop, normal, entrance, inside)
+import grounds
+from architecture import facade_layers, architectural_roof, end_wall, clock, Face
+
+
 RNG = random.Random(178)
-TAU = math.tau
-Z = Vector((0, 0, 1))
 PALETTE = {
-    "Porcelain": "fff5de", "Brick": "d77d55", "Ochre": "e69a59",
+    "Porcelain": "f4eee0", "Brick": "c2694d", "Ochre": "e69c64",
+    "Aluminium": "b9c7cc", "Steel": "70838b", "Rail": "416579",
+    "Teal glass": "476879", "Dark glass": "243e4d", "Reflect": "7899aa",
+    "Powder blue": "8ba4ba", "Tile": "e6e1d5", "Recess": "4f5557",
+    "Ash": "dedcd6", "Granite": "cd9889", "Sandstone": "d9b194",
+    "Burnt sienna": "ab543a", "Stone": "b3b2a8", "Cap": "dbd9cc",
+    "Apricot": "eb995f", "Sunshade": "ccd3d4", "Arch": "8c918a",
+    "Clock": "f6f0df", "Graphite": "273639", "Brick plaza": "ae806c",
+    "Court": "b08876", "Dark paving": "806960", "Path": "e1ccb3",
+    "Soil": "594537", "Grass": "6b934b", "Shrub": "4c7237",
     "Library red": "bc5645", "Roof": "e1ded1", "Rim": "fffaf0",
     "Glass": "477185", "Sky": "84a9b4", "Shade": "395769", "Trim": "acbfc1",
-    "Ground": "d3e4c4", "Base": "f6f4ea", "Edge": "b2c9ae", "Gravel": "ebe4d3",
-    "Paving": "f6f0e2", "Asphalt": "a5b2b3", "Stripe": "f6f4df",
-    "Water": "62bdc6", "Ripple": "bce6de", "Bank": "e6e8d4",
-    "Bark": "946b4e", "Leaf1": "559974", "Leaf2": "7caf67", "Leaf3": "488b71",
-    "Leaf4": "a6bd63", "Leaf5": "6aa882", "Seam": "c8c8bc",
+    "Ground": "92ac70", "Base": "f6f4ea", "Edge": "b2c9ae", "Gravel": "c6bcaa",
+    "Paving": "f6f0e2", "Asphalt": "7d878b", "Stripe": "f6f4df",
+    "Water": "518b82", "Ripple": "91b6a0", "Bank": "a8a58b",
+    "Bark": "735544", "Leaf1": "3a683d", "Leaf2": "54843b", "Leaf3": "335e3d",
+    "Leaf4": "83a14c", "Leaf5": "548a51", "Seam": "c8c8bc",
     "Travertine": "efdfc5", "Grout": "b9aa95", "Teak": "aa6941",
     "Copper": "bb8949", "Frame": "275460", "Lobby glass": "84b9c0",
     "Plaster": "fff9f0", "Lamp": "fff4d4",
@@ -78,32 +77,7 @@ def setup():
             region.view_distance = 635
 
 
-def collection(name):
-    c = bpy.data.collections.new(name)
-    bpy.context.scene.collection.children.link(c)
-    return c
-
-
-def loop(points):
-    return [Vector((x, y, 0)) for x, y in points]
-
-
-def edges(poly):
-    return zip(poly, poly[1:] + poly[:1])
-
-
-def normal(u):
-    return Vector((u.y, -u.x, 0))
-
-
-def entrance(key):
-    poly = loop(FEATURES[key]["outer"])
-    i = ENTRANCE[key]
-    a, b = poly[i], poly[(i+1) % len(poly)]
-    return (a+b)/2, normal((b-a).normalized())
-
-
-def write_walk(outline, trees):
+def write_walk(outline, trees, bridges, plazas, courts):
     def xy(v):
         return [round(v.x, 7), round(v.y, 7)]
 
@@ -111,132 +85,28 @@ def write_walk(outline, trees):
     for key, edge in ENTRANCE.items():
         c, out = entrance(key)
         doors.append({"id": key, "center": xy(c), "out": xy(out), "edge": edge})
+        if key in STEPS:
+            doors[-1]["stairs"]=STEPS[key]
     data = {"credit": CREDIT, "source": "campus.json", "license": "ODbL-1.0",
-            "placeholder": "首层、门位、绿化及底板边界为演示占位，不可用于实地导航。",
-            "doors": doors, "boundary": list(map(xy, outline)), "trees": list(map(xy, trees))}
+            "placeholder": "首层、门位、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
+            "doors": doors, "bridges": bridges, "plazas": plazas, "posts": POSTS,
+            "inferredCourts": courts,
+            "boundary": list(map(xy, outline)), "trees": [xy(p) for p,r in trees],
+            "treeRadii": [round(r,3) for p,r in trees]}
     (ROOT / "data/walk.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def area(poly):
-    return sum(a.x*b.y-a.y*b.x for a, b in edges(poly)) * .5
-
-
-def inside(p, poly):
-    return sum((a.y > p.y) != (b.y > p.y) and
-               p.x < a.x + (p.y-a.y)*(b.x-a.x)/(b.y-a.y)
-               for a, b in edges(poly)) % 2 == 1
-
-
-class Mesh:
-    """Batch related parts, retaining one selectable object per editing layer."""
-    def __init__(self):
-        self.vertices, self.faces, self.slots, self.colors = [], [], [], {}
-
-    def face(self, ids, color):
-        self.faces.append(ids)
-        self.slots.append(self.colors.setdefault(color, len(self.colors)))
-
-    def add(self, vertices, faces, color):
-        offset = len(self.vertices)
-        self.vertices.extend(vertices)
-        for face in faces:
-            self.face([offset+i for i in face], color)
-
-    def box(self, point, axis, length, width, bottom, height, color):
-        dx, dy = axis * (length/2), -normal(axis) * (width/2)
-        pts = [point-dx-dy, point+dx-dy, point+dx+dy, point-dx+dy]
-        self.add([p+Z*z for z in (bottom, bottom+height) for p in pts],
-                 [(3,2,1,0), (4,5,6,7), (0,1,5,4), (1,2,6,5), (2,3,7,6), (3,0,4,7)], color)
-
-    def beam(self, a, b, width, bottom, height, color, extension=0):
-        self.box((a+b)*.5, (b-a).normalized(), (b-a).length+extension,
-                 width, bottom, height, color)
-
-    def strip(self, a, b, width, z, color, down=False):
-        # A single coplanar ribbon, e.g. a tile joint or the face of a luminaire.
-        d = normal((b-a).normalized()) * (width/2)
-        self.add([p+Z*z for p in (a+d, b+d, b-d, a-d)],
-                 [(3,2,1,0) if down else (0,1,2,3)], color)
-
-    def prism(self, rings, low, high, side, top=None):
-        # Validate cap area so no courtyard gets filled by triangulation.
-        refs = [p for poly in rings for p in poly]
-        n = len(refs)
-        start = len(self.vertices)
-        self.vertices.extend(p+Z*z for z in (low, high) for p in refs)
-        check = 0
-        for i, j, k in tessellate_polygon(rings):
-            a, b, c = refs[i], refs[j], refs[k]
-            cross = (b-a).cross(c-a).z
-            if cross < 0:
-                j, k = k, j
-            check += abs(cross) / 2
-            self.face([start+n+i, start+n+j, start+n+k], top or side)
-            self.face([start+k, start+j, start+i], side)
-        target = sum(area(poly) for poly in rings)
-        if abs(check-target) > .05:
-            raise ValueError(f"Cap area mismatch: {check} vs {target}")
-        for poly in rings:
-            for i in range(len(poly)):
-                a, b = start+i, start+(i+1) % len(poly)
-                self.face([a, b, b+n, a+n], side)
-            start += len(poly)
-
-    def object(self, group, part, feature, note):
-        if not self.faces:
-            return
-        name = feature['id'] + ' · ' + part
-        data = bpy.data.meshes.new(name)
-        data.from_pydata(self.vertices, [], self.faces)
-        for key in self.colors:
-            data.materials.append(bpy.data.materials[key])
-        data.polygons.foreach_set('material_index', self.slots)
-        data.update()
-        if data.validate(verbose=True):
-            raise ValueError(name + " mesh failed validation")
-        obj = bpy.data.objects.new(name, data)
-        group.objects.link(obj)
-        obj["siteId"] = feature["id"]
-        obj["kind"] = feature["kind"]
-        obj["placeholder"] = note
-        obj["credit"] = CREDIT
-        if feature.get("levels"):
-            obj["osmLevels"] = feature["levels"]
-        if "osm" in feature:
-            obj["source"] = f"https://www.openstreetmap.org/{feature['osm']}"
-        # Local pivot near the object, preserving the common site datum.
-        pivot = sum((Vector(x) for x in obj.bound_box), Vector()) / 8
-        pivot.z = 0
-        for v in data.vertices:
-            v.co -= pivot
-        obj.location = pivot
-        return obj
-
-
-def pergola(mesh, a, b, z):
-    """Open ochre beams inspired by the B facade. Placement is illustrative."""
+def roof_seams(mesh, rings, z):
+    """Symbolic standing seams on large roofs, clipped to all rings."""
+    a,b = max(edges(rings[0]), key=lambda pair:(pair[1]-pair[0]).length)
     u = (b-a).normalized()
     v = -normal(u)
-    c = a + u*min(8.5, (b-a).length/2) + v*.6
-    for d in (0, 4):
-        mesh.box(c+v*d, u, 12.5, .48, z+2.6, .62, "Ochre")
-        for x in (-6, 0, 6):
-            mesh.box(c+u*x+v*d, u, .5, .5, z, 2.65, "Ochre")
-    for i in range(7):
-        mesh.box(c+v*2+u*(i-3)*2, v, 4, .32, z+2.7, .45, "Brick")
-
-
-def roof_seams(mesh, ring, z):
-    """Symbolic standing seams on large roofs, clipped to the exterior."""
-    a,b = max(edges(ring), key=lambda pair:(pair[1]-pair[0]).length)
-    u = (b-a).normalized()
-    v = -normal(u)
-    uv = [(p.dot(u),p.dot(v)) for p in ring]
-    xs = [x for x,y in uv]
+    uv = [[(p.dot(u),p.dot(v)) for p in ring] for ring in rings]
+    xs = [x for x,y in uv[0]]
     for k in range(math.ceil(min(xs)/4), math.ceil(max(xs)/4)):
         t = k*4
-        cuts = sorted(y+(t-x)*(w-y)/(r-x) for (x,y),(r,w) in edges(uv)
+        cuts = sorted(y+(t-x)*(w-y)/(r-x) for poly in uv for (x,y),(r,w) in edges(poly)
                       if (x <= t < r) or (r <= t < x))
         for lo,hi in zip(cuts[::2],cuts[1::2]):
             if hi-lo > 3:
@@ -279,16 +149,19 @@ def lobby_wall(m, a, b, base):
         return
     m.box(mid, u, length, .34, 0, .85, base)
     m.box(mid, u, length, .38, .07, .17, "Frame")
-    m.box(mid, u, length, .48, .85, .09, "Teak")
+    m.box(mid, u, length, .48, .85, .09, "Stone")
     m.box(mid, u, length, .36, 3.27, SLAB-3.27, "Plaster")
-    m.box(mid, u, length, .39, 3.18, .09, "Frame")
+    m.box(mid, u, length, .39, 3.18, .09, "Steel")
     m.box(mid, u, length-.3, .032, .94, 2.24, "Lobby glass")
-    m.box(mid, u, length, .13, 2.67, .064, "Frame")
-    bays = max(1, round(length/4.5))
+    m.box(mid, u, length, .13, 2.67, .064, "Steel")
+    bays = max(1, round(length/5.3))
     for i in range(bays):
         if i:
-            m.box(a+u*(length*i/bays), u, .36, .46, 0, SLAB, "Plaster")
-        m.box(a+u*(length*(i+.5)/bays), u, .065, .14, .94, 2.24, "Frame")
+            pier = 1.34 if base in ("Apricot","Porcelain","Tile") else .62
+            m.box(a+u*(length*i/bays), u, pier, .49, 0, SLAB, base)
+        center = a+u*(length*(i+.5)/bays)
+        for t in (-.19,0,.19):
+            m.box(center+u*(length/bays*t), u, .057, .14, .94, 2.24, "Aluminium")
 
 
 def portal(m, c, u, out):
@@ -300,17 +173,13 @@ def portal(m, c, u, out):
         m.box(p, u, .095, .54, FLOOR, HEAD-FLOOR, "Copper")
     m.box(c, u, DOOR_WIDTH, .50, HEAD, SLAB-HEAD, "Frame")
     m.box(c, u, DOOR_WIDTH, .72, .05, FLOOR-.05, "Travertine")
-    # Suspended canopy, with a front fascia ending exactly 3.5 m outside the wall.
-    m.box(c+out*1.8, u, 8, 3.3, 3.54, .56, "Frame")
-    m.box(c+out*3.405, u, 8, .19, 3.25, .93, "Frame")
-    m.box(c+out*3.49, u, 7.94, .024, 3.27, .035, "Copper")
-    m.box(c+out*1.78, u, 7.72, 3.04, 3.48, .07, "Teak")
-    for i in range(-13,14):
-        m.box(c+out*1.78+u*i*.28, out, 3.02, .046, 3.436, .048, "Copper")
+    # An understated metal canopy, flush with the first overhead slab.
+    m.box(c+out*1.22, u, 7.82, 2.52, 3.68, .18, "Steel")
+    m.box(c+out*2.49, u, 7.93, .12, 3.51, .39, "Aluminium")
+    m.box(c+out*1.22, u, 7.69, 2.47, 3.65, .05, "Ash")
     for i in (-1,1):
-        p = c+out*1.76+u*(i*1.96)
-        m.box(p, u, 1.5, .23, 3.40, .075, "Frame")
-        m.strip(p-u*.68, p+u*.68, .16, 3.396, "Lamp", down=True)
+        p = c+out*1.36+u*(i*1.83)
+        m.strip(p-u*.68, p+u*.68, .16, 3.644, "Lamp", down=True)
 
 
 def lobby(group, f, rings, base):
@@ -324,7 +193,9 @@ def lobby(group, f, rings, base):
     for r, poly in enumerate(rings):
         for i, (a,b) in enumerate(edges(poly)):
             walls.box(a, (b-a).normalized(), .42, .44, 0, SLAB, "Plaster")
-            if r == 0 and i == ENTRANCE[key]:
+            if r == 0 and end_wall(key,i):
+                walls.box((a+b)*.5,(b-a).normalized(),(b-a).length,.36,0,SLAB,base)
+            elif r == 0 and i == ENTRANCE[key]:
                 offset = u*(DOOR_WIDTH/2+.31)
                 lobby_wall(walls, a, c-offset, base)
                 lobby_wall(walls, c+offset, b, base)
@@ -338,66 +209,43 @@ def lobby(group, f, rings, base):
 
 def building(f, rings):
     key = f["id"]
-    group = collection(key + " · " + f["name"] + " · 高度与立面占位")
+    group = collection(key + " · " + f["name"] + " · 外观研究与细节占位")
     body, facade, roof, apron = Mesh(), Mesh(), Mesh(), Mesh()
-    levels = f["levels"] or BANDS[key]
-    pitch = {"library": 5.1, "hall": 6.0, "b8": 5.2}.get(key, PITCH)
+    levels = f["levels"] or LISTED.get(key) or BANDS[key]
+    pitch = {"library": 4.36, "hall": 6.0, "b8": 5.2}.get(key, PITCH)
     h = levels*pitch + .65
-    base = {"library": "Library red", "lab": "Ochre", "art": "Brick",
-            "teaching": "Ochre", "hall": "Porcelain", "b8": "Brick"}.get(key, "Porcelain")
+    base = {"library": "Granite", "lab": "Apricot", "art": "Tile",
+            "teaching": "Porcelain", "hall": "Sandstone", "b8": "Ash"}.get(key, "Porcelain")
     body.prism(rings, SLAB, h, base, "Roof")
     lobby(group, f, rings, base)
     roof.prism(rings, h, h+.38, "Rim", "Roof")
     if key in ("library", "hall", "b8", "art"):
-        roof_seams(roof, rings[0], h+.38)
-    # Flat roof parapets, pilasters, windows and recessed blue spandrels.
+        roof_seams(roof, rings, h+.38)
+    architectural_roof(roof,key,rings[0],h)
     for r, poly in enumerate(rings):
-        for i, (a, b) in enumerate(edges(poly)):
+        for i, (a,b) in enumerate(edges(poly)):
             length = (b-a).length
-            axis = (b-a).normalized()
-            out = normal(axis)
-            mid = (a+b)/2
             if length < .2:
                 continue
-            apron.beam(a, b, 4.8, .008, .045, "Gravel", 2.7)
-            roof.beam(a, b, .54, h+.34, .64, "Rim", .26)
-            overhang = 2.4 if key in ("lab", "hall", "library") else .95
-            roof.beam(a, b, overhang, h-.14, .46, "Rim", overhang*.6)
-            if length < 7.5:
-                continue
-            is_glass = (key == "library" and length > 60) or (key == "hall" and length > 32)
-            if is_glass:
-                width = length * .76
-                facade.box(mid+out*.13, axis, width, .42, SLAB, h-SLAB-.64, "Glass")
-                n = round(width/3.0)
-                for j in range(n+1):
-                    facade.box(mid+out*.55+axis*width*(j/n-.5), axis, .48, .86,
-                               SLAB, h-SLAB-.52, "Trim" if j % 4 else "Rim")
-                for j in range(1, levels):
-                    facade.box(mid+out*.4, axis, width, .18, j*pitch, .20, "Shade")
-                continue
-            bays = max(1, round((length-2)/5.2))
-            span = (length-2)/bays
-            for j in range(1, levels):
-                z = j*pitch+1.4
-                facade.box(mid+out*.11, axis, length-1.75, .25, z,
-                           pitch*.51, "Glass" if j % 3 else "Sky")
-                facade.box(mid+out*.19, axis, length-1.5, .39, z-.3, .32, "Shade")
-                if length > 19:
-                    facade.box(mid+out*.20, axis, length-.9, .70, z+pitch*.5, .21, "Porcelain")
-            for j in range(bays+1):
-                point = a+axis*(1+j*span)
-                major = j % 4 == 0 or j == bays
-                facade.box(point+out*.21, axis, .85 if major else .39,
-                           .60 if major else .20, SLAB, h-SLAB-.25, "Porcelain" if major else base)
-            if r == 0 and base == "Porcelain" and length > 18:
-                facade.box(a+axis*1.4+out*.22, axis, 2.8, .70, SLAB, h-SLAB-.07, "Ochre")
-    if key in ("A", "B", "C", "D", "teaching"):
-        edge = max(edges(rings[0]), key=lambda pair:(pair[1]-pair[0]).length)
-        pergola(roof, *edge, h+.38)
-    note = "OSM 轮廓 · 高度、立面、屋面和铺地均为占位"
+            apron.beam(a,b,4.8,.008,.045,"Gravel",2.7)
+            roof.beam(a,b,.38,h+.35,.49,"Tile",.15)
+            overhang = 2.35 if key in ("lab","hall","library") else .75
+            roof.beam(a,b,overhang,h-.14,.46,"Sunshade" if key=="library" else "Rim",overhang*.53)
+            facade_layers(Face(facade,a,b),Face(roof,a,b),key,r,i,h,pitch,levels,base)
+    note = "OSM 轮廓 · 结合公开照片的外观研究，尺寸、不可见立面、屋顶及铺地均为推定占位"
+    if key == "library":
+        note = "OSM 外轮廓 · 校方索引列六层及三角形留空。内院、层高、幕墙和屋顶细节为推定占位"
+    if key in ("art","hall","b8"):
+        note = "OSM 轮廓 · 外立面证据有限，造型、屋面与高度为低置信度占位"
     for mesh, part in [(body, "体块"), (roof, "屋面"), (facade, "立面"), (apron, "铺地")]:
         mesh.object(group, part, f, note)
+    if key == "B":
+        clock(group,f,rings[0])
+    if key in STEPS:
+        for part in group.objects:
+            if not part.name.endswith("铺地"):
+                part.location.z += STEPS[key]["rise"]
+        grounds.entry_stairs(group,f,rings,STEPS[key])
 
 
 def bridge(group, f, rings):
@@ -407,10 +255,14 @@ def bridge(group, f, rings):
         m.prism(rings, z, z+.37, "Porcelain")
         for a, b in edges(rings[0]):
             if (b-a).length > 7:
-                m.beam(a, b, .25, z+.37, 1.1, "Trim")
-                m.beam(a, b, .28, z+1.47, .12, "Shade")
+                bay=Face(m,a,b)
+                bay.box(0,0,z+.35,bay.w,.19,.58,"Tile")
+                bay.rail(z+.92,.02,"Steel",.56,1.39)
+                for j in range(1,4):
+                    bay.box((j/4-.5)*bay.w,-.14,z+.36,.29,.29,PITCH-.34,"Tile")
     m.prism(rings, f['levels']*PITCH, f['levels']*PITCH+.5, "Rim", "Roof")
     m.object(group, "连廊", f, "OSM 平面和层数 · 架空、分层与栏杆占位")
+
 
 
 def road(group, f):
@@ -440,11 +292,6 @@ def lake(group, f, rings):
     m.prism(rings, .01, .11, "Bank", "Water")
     for a, b in edges(rings[0]):
         m.beam(a, b, .94, .07, .13, "Bank", .3)
-    for _ in range(260):
-        p = Vector((RNG.uniform(-45,185), RNG.uniform(-157,130), 0))
-        d = Vector((1.9, 0, 0))
-        if inside(p-d, rings[0]) and inside(p+d, rings[0]):
-            m.box(p, Vector((1,0,0)), 3.5, .36, .12, .02, "Ripple")
     m.object(group, "语心湖", f, "OSM 水域 · 水位、岸线细节占位")
 
 
@@ -466,13 +313,13 @@ def ground(group, outline):
 
 
 def crown(m, p, r, h, color):
-    n = 7
+    n = 5
     angle = RNG.uniform(0, TAU)
     pts = []
     for k, (z, radius) in enumerate([(-.87, .52), (-.26, 1), (.47, .81), (.88, .44)]):
         for i in range(n):
             t = i*TAU/n+angle+k*.37
-            rr = radius*r*RNG.uniform(.91, 1.09)
+            rr = radius*r*RNG.uniform(.79, 1.14)
             pts.append(p + Vector((rr*math.cos(t), rr*math.sin(t), h*(z+RNG.uniform(-.06,.06)))))
     faces = [tuple(reversed(range(n))), tuple(range(3*n, 4*n))]
     for k in range(3):
@@ -480,6 +327,42 @@ def crown(m, p, r, h, color):
             a, b = k*n+i, k*n+(i+1)%n
             faces.extend([(a,b,b+n), (b+n,a+n,a)])
     m.add(pts, faces, color)
+
+
+def timber(m, p, r):
+    """Broadleaf tree with a tapering trunk and several asymmetrical leaders."""
+    h=2.62+r*.88
+    x=Vector((1,0,0))
+    stem=Face(m,p-x,p+x)
+    stem.column(0,0,.01,.265,h-.78,"Bark",8)
+    stem.column(0,0,.01,.35,.41,"Bark",8)
+    phase=RNG.uniform(0,TAU)
+    main=RNG.choice((1,2,3,5))
+    crown(m,p+Z*(h+.29*r),r*.77,r*.77,"Leaf"+str(main))
+    for i in range(4):
+        angle=phase+i*TAU/4
+        u=Vector((math.sin(angle),math.cos(angle),0))
+        d=r*RNG.uniform(.45,.63)
+        spread=r*RNG.uniform(.42,.60)
+        z=h+RNG.uniform(-.23,.21)*r
+        branch=Face(m,p-u,p+u)
+        branch.angle(0,0,h*.46,d,z-h*.46,.18,.19,"Bark")
+        color=RNG.choice((1,2,main,main,5))
+        crown(m,p+u*d+Z*z,spread,spread*.92,"Leaf"+str(color))
+
+
+# Designed sight lines to the clock and library are open. Rows of trees and
+# paving recall the southern plaza photographs. None are survey positions.
+PUBLIC_GARDEN = [
+    (10,-99,5.65), (6,-116,4.5), (-23,-121,4.8), (19,-92,4.1),
+    (10,-79,5.75), (1,-79,4.55), (2,-90,4.3), (-17,-48,4.23),
+    (41,-51,4.05), (21,-53,4.38), (44,-91,4.62), (15,-110,4.6),
+    (32,-111,5.2), (47,-82,4.23), (47,-106,4.81), (8,-129,4.5),
+    (4,-53,5.25), (-81,141,4.03), (-99,186,4.46), (-86,185,4.24),
+    (-53,143,4.49), (-36,176,4.59), (-38,197,4.24), (17,189,4.24),
+    (27,188,4.36), (7,164,4.54), (-51,210,4.39), (-78,187,4.26),
+    (79,17,3.75), (54,71,3.8),
+]
 
 
 def landscape(group, outline, polygons, lines):
@@ -496,7 +379,7 @@ def landscape(group, outline, polygons, lines):
             constraints.append((min(a.x,b.x)-margin-6, max(a.x,b.x)+margin+6,
                                 min(a.y,b.y)-margin-6, max(a.y,b.y)+margin+6,
                                 a, axis, (b-a).length, margin))
-    trees = []
+    trees = [(Vector((x,y,0)),r) for x,y,r in PUBLIC_GARDEN]
     entries = [entrance(key) for key in ENTRANCE]
 
     def plant(p, r):
@@ -514,11 +397,6 @@ def landscape(group, outline, polygons, lines):
         if any((p-q).length < .84*(r+s) for q,s in trees):
             return
         trees.append((p,r))
-        h = r*RNG.uniform(1, 1.6)
-        m.box(p, Vector((1,0,0)), .68, .68, .01, h+1.8, "Bark")
-        crown(m, p+Z*(h+2.15), r, h, "Leaf"+str(RNG.randint(1,5)))
-        if r > 4.3:
-            crown(m, p+Vector((.7*r,-.22*r,h)), r*.62, h*.61, "Leaf"+str(RNG.randint(1,5)))
 
     for a,b in lines:
         for side in (-1, 1):
@@ -530,8 +408,10 @@ def landscape(group, outline, polygons, lines):
         for _ in range(RNG.randrange(2,7)):
             p = center+Vector((RNG.gauss(0, 11), RNG.gauss(0, 11), 0))
             plant(p, RNG.uniform(2.85, 5.85))
+    for p,r in trees:
+        timber(m,p,r)
     m.object(group, "示意绿化", {"kind":"decor", "id":"trees"}, "程序化占位树木 · 无实测树位")
-    return [p for p, _ in trees]
+    return trees
 
 
 def preview_objects():
@@ -572,12 +452,14 @@ def preview_objects():
 
 def main():
     setup()
+    POSTS.clear()
     outline = soften(soften(BORDER))
     site = collection("场地 · 底板与绿化占位")
     roads = collection("道路 · 宽度占位")
     crossings = collection("连廊 · 架空占位")
     ground(site, outline)
     polygons, lines = [], []
+    courts=[grounds.library_court()]
     for f in FEATURES.values():
         if f["kind"] == "road":
             road(roads, f)
@@ -585,6 +467,9 @@ def main():
             lines.extend(zip(line, line[1:]))
             continue
         rings = [loop(p) for p in [f["outer"], *f["holes"]]]
+        for court in courts:
+            if court["id"] == f["id"]:
+                rings.append(loop(court["ring"]))
         polygons.append(rings[0])
         if f["kind"] == "building":
             building(f, rings)
@@ -592,8 +477,15 @@ def main():
             bridge(crossings, f, rings)
         else:
             lake(site, f, rings)
-    trees = landscape(site, outline, polygons, lines)
-    write_walk(outline, trees)
+    bridges = grounds.crossings(crossings)
+    plazas = grounds.plaza(site)
+    reserve = [loop(p) for p in plazas]
+    for bridge_data in bridges:
+        a,b=loop(bridge_data["approach"])
+        v=normal((b-a).normalized())*7.5
+        reserve.append([a+v,b+v,b-v,a-v])
+    trees = landscape(site, outline, polygons+reserve, lines)
+    write_walk(outline, trees, bridges, plazas, courts)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out / "campus.glb"), export_format='GLB',

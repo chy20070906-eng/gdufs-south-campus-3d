@@ -60,8 +60,8 @@
       <div id="pins">
         <button id="visitor" hidden title="回到当前步行位置" aria-label="回到当前步行位置"><svg><use href="#walker"/></svg></button>
       </div>
-      <button id="place-walker" hidden class="card" aria-pressed="false"><svg><use href="#walker"/></svg><span>选点步行</span></button>
-      <div id="place-tip" hidden role="status">点击室外空地开始步行</div>
+      <button id="place-walker" hidden class="card" aria-pressed="false"><svg><use href="#walker"/></svg><span>地图传送</span></button>
+      <div id="place-tip" hidden role="status">点击楼栋到入口，或选择室外空地</div>
       <div id="loading" role="status">正在进入教学区…</div>
       <div id="gesture"><svg><use href="#mouse"/></svg><span>拖动旋转</span><i></i>滚轮缩放<i></i>右键平移</div>
       <section id="detail" class="card" aria-live="polite" hidden>
@@ -69,7 +69,7 @@
         <h2 id="detail-title"></h2>
         <p id="evidence"></p>
         <button id="walk-here"><svg><use href="#walker"/></svg>到这里步行</button>
-        <div class="meta"><span id="status"></span><a target="_blank" rel="noopener" id="source">OSM 来源 <svg><use href="#arrow"/></svg></a></div>
+        <div class="meta"><span id="status"></span><a target="_blank" rel="noopener" id="reference">校方资料 <svg><use href="#arrow"/></svg></a><a target="_blank" rel="noopener" id="source">OSM 来源 <svg><use href="#arrow"/></svg></a></div>
       </section>
     </div>
     <button id="expand" class="card" aria-label="展开建筑索引" title="展开建筑索引"><svg><use href="#layers"/></svg></button>
@@ -80,7 +80,7 @@
       </div>
       <label><svg><use href="#search"/></svg><input type="search" placeholder="搜索建筑" aria-label="搜索建筑"></label>
       <div id="list"></div>
-      <div id="note"><svg><use href="#info"/></svg><span>建筑高度、立面、路宽与绿化均为占位示意。</span></div>
+      <div id="note"><svg><use href="#info"/></svg><span>点击建筑可查实景依据与占位部分。</span></div>
     </aside>
     <button class="card" id="compass" title="朝向正北" aria-label="朝向正北">
       <span>N</span>
@@ -107,10 +107,11 @@
         <h2>前往示意入口</h2>
         <div id="stops"></div>
       </div>
-      <button id="mini" title="展开或收起小地图" aria-label="展开或收起小地图" aria-expanded="false">
+      <button id="mini" title="地图传送 (M)" aria-label="打开地图传送" aria-haspopup="dialog" aria-controls="travel">
         <canvas id="miniature" width="480" height="480"></canvas>
-        <span>↑ N</span>
+        <span>↑ N</span><b><svg><use href="#pin"/></svg>地图传送 <kbd>M</kbd></b>
       </button>
+      <div id="arrived" role="status" hidden></div>
       <div id="aim"></div>
       <div id="pad" aria-label="拖动摇杆行走"><div id="stick"></div></div>
       <div id="guide"><kbd>W A S D</kbd> 行走 <i></i><kbd>Shift</kbd> 快走 <i></i><svg><use href="#mouse"/></svg> 拖动转头 <i></i><kbd>E</kbd> 互动</div>
@@ -125,15 +126,30 @@
         <button id="fullscreen" aria-label="切换全屏" title="切换全屏"><svg><use href="#expandScreen"/></svg></button>
       </div>
     </section>
-    <footer><span>非官方 · 门位、首层与外观为占位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+    <footer><span>非官方 · 外观近似，门位与室内占位</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
   </main>
+  <dialog id="travel" aria-labelledby="travel-title">
+    <div class="travel-head">
+      <h2 id="travel-title"><svg><use href="#plan"/></svg>地图传送</h2>
+      <form method="dialog"><button aria-label="关闭地图"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <p id="travel-status" role="status">点楼栋到入口，点道路或空地直接前往</p>
+    <div id="atlas-wrap">
+      <canvas id="atlas" width="1440" height="1440" aria-label="教学区传送地图，点击楼栋、道路或空地"></canvas>
+      <div id="atlas-labels"></div>
+      <span id="map-north">↑ N</span>
+    </div>
+    <nav id="viewpoints" aria-label="地标视角"><strong>地标视角</strong></nav>
+    <div class="travel-legend"><span>当前位置</span><span>示意入口</span><span>桥位近似</span></div>
+    <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </dialog>
   <dialog id="credits">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2>资料与许可</h2>
-    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。本版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路和语心湖。生活区未建模。</p>
+    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。本版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路、语心湖和 3 座推定石桥。生活区未建模。</p>
     <h3>哪些信息有依据？</h3>
     <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">平面数据</a>与<a href="./data/walk.json" target="_blank" rel="noopener">漫游数据</a>按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
-    <p>入口、首层空间、室内陈设、建筑高度、窗格和屋顶细节，以及路宽、标线、树木与底板均为占位。底板不代表校界，模型不可用于导航。切换鸟瞰后点选建筑可查单项来源。</p>
+    <p>钟楼、临湖立面、图书馆和石桥参考校方相册。新楼名与过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。钟楼与桥位、楼高、不可见立面、门位、室内和绿化均为推定占位。底板不代表校界，模型不可用于导航。切换鸟瞰后点建筑可查单项来源。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
     <a class="more" href="https://github.com/chy20070906-eng/gdufs-south-campus-3d/blob/main/docs/sources.md" target="_blank" rel="noopener">查看完整资料与授权记录 <svg><use href="#arrow"/></svg></a>
@@ -143,7 +159,7 @@
     <h2>步行漫游</h2>
     <p>用 WASD 或 ↑ ↓ 行走，按住 Shift 加速。拖动鼠标转头，← → 转向。双击画面尝试锁定鼠标，按 Esc 解除。按 F 或点右下角准星，原地面向最近入口或本楼出口。</p>
     <p>手机用左下摇杆行走，在画面上滑动转头。靠近玻璃门时，轻触操作按钮或按 E 开门。进门后沿地毯走近讲台或展台可阅读内容。部分课桌、观众席和长椅可以坐下，再次互动可起身。</p>
-    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。俯视图还可用「选点步行」选择室外空地。小地图上方为北，橙点为示意入口。右下角回转箭头可回到最近的入口外。</p>
+    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。点右上角小地图或按 M 打开地图传送。点楼栋前往入口，点空地、桥面或道路直接落地。地图还提供钟楼前庭、语心广场和临湖立面的取景点。北向上，橙点为示意入口。俯视图也能用「地图传送」选点。右下角回转箭头可回到最近的入口外。</p>
     <p>10 处建筑均可从玻璃门走入首层。入口、室内、家具与交互内容为占位设计，不可作实地导航。</p>
   </dialog>
   <dialog id="reading">

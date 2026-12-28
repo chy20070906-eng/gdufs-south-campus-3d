@@ -16,7 +16,8 @@ MODULES = {
     "three/addons/loaders/GLTFLoader.js": ADDONS + "loaders/GLTFLoader.js",
     "three/addons/utils/BufferGeometryUtils.js": ADDONS + "utils/BufferGeometryUtils.js",
     **{"campus/" + name: name for name in (
-        "viewer.js", "walk.js", "collision.mjs", "outside.js", "furnishings.js", "minimap.js"
+        "viewer.js", "walk.js", "collision.mjs", "outside.js", "furnishings.js", "minimap.js",
+        "surfaces.js"
     )},
 }
 INPUTS = {
@@ -30,11 +31,12 @@ QUICK_START = """广外三维校园 · 大学城校区（南校区）教学区
 解压后双击 campus-walk.html，用支持 WebGL 2 与 import maps 的现代桌面浏览器打开。
 漫游本身无需联网。点击网页中的资料来源或 GitHub 等外部链接时才需要网络。
 
-在 B 栋入口前按住 W，靠近玻璃门按 E。等门滑开后继续前进，进教室后按 E 查看黑板。
+默认在钟楼前庭。按 M 或点右上地图，点 B 栋到入口，点道路、桥面或空地直接传送。
+在门前按住 W，靠近玻璃门按 E。等门滑开后继续前进，进教室后按 E 查看黑板。
 WASD 行走，按住 Shift 快走，拖动转头。坐下后再按 E 起身。右下角问号可查看帮助。
 左上角切换地点，顶部可进入鸟瞰与俯视模式。手机浏览器若限制本地文件，请使用静态网页版本。
 
-非官方模型。入口、首层布局、家具、高度、外观、绿化均为占位，不能用于导航。
+非官方模型。各楼外观近似，门位、室内、建筑高度、桥位、内院推定和绿化等含占位，不能用于导航。
 项目 https://github.com/chy20070906-eng/gdufs-south-campus-3d
 平面数据 © OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0
 原创模型与渲染 CC BY 4.0 · 代码 MIT · 完整署名和许可见 NOTICE.md

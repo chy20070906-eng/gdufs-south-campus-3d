@@ -102,6 +102,8 @@ def inside(x, y, boundary):
 
 def doorway_clear(tri, door):
     """Clip a triangle to the open part of the entrance (metres in the door frame)."""
+    datum = door.get("stairs",{}).get("rise",0)
+    tri = [(x,y,z-datum) for x,y,z in tri]
     if min(p[2] for p in tri) > 3.18 or max(p[2] for p in tri) < .12:
         return True
     x, y = door["center"]
@@ -143,7 +145,17 @@ def walk_data(features, boundary):
         normal = [(b[1]-a[1])/math.dist(a,b), (a[0]-b[0])/math.dist(a,b)]
         check(math.dist(c,d["center"]) < .0001 and math.dist(normal,d["out"]) < .0001,
               key+" 门中心或朝向与选中墙段不符")
-    return doors
+    courts = walk["inferredCourts"]
+    check(len(courts)==1 and courts[0]["id"]=="library" and "占位" in courts[0]["placeholder"],
+          "推定内院需保留单独来源说明")
+    ring = list(map(tuple,courts[0]["ring"]))
+    library = list(map(tuple,features["library"]["outer"]))
+    check(len(ring)==3 and area(ring)<0 and all(inside(x,y,edges(library)) for x,y in ring),
+          "图书馆内院推定范围越界")
+    check(len(walk["trees"])==len(walk["treeRadii"]), "缺少树冠尺度")
+    check({b["side"] for b in walk["bridges"]}=={"E","F","G"} and len(walk["bridges"])==3,
+          "三处过湖通道数据不完整")
+    return doors, ring, walk["bridges"]
 
 
 def main():
@@ -155,11 +167,14 @@ def main():
           and "占位" in scene["extras"]["notice"], "GLB 缺少署名或占位说明")
     nodes = [doc["nodes"][i] for i in scene["nodes"]]
     kinds = {k: f["kind"] for k, f in features.items()}
-    kinds.update(base="base", trees="decor")
+    kinds.update(base="base", trees="decor", plazas="decor")
     seen, checked = set(), set()
     base = next(n for n in nodes if n["extras"]["siteId"] == "base")
     boundary, _ = cap(list(triangles(doc, buf, base)))
-    doors = walk_data(features, boundary)
+    doors, inferred, bridges = walk_data(features, boundary)
+    decks={b["side"]:b for b in bridges}
+    required={"B · 钟楼与折返楼梯","B · 钟楼玻璃","library · 入口台阶","b8 · 入口台阶","plazas · 广场铺装"}
+    check(required<={n["name"] for n in nodes},"地标构件不完整")
     layers = {key: set() for key in doors}
     for n in nodes:
         meta = n["extras"]
@@ -174,17 +189,37 @@ def main():
         f = features[key]
         check(meta["source"] == OSM + f["osm"], n["name"] + " 来源链接不符")
         check(meta.get("osmLevels") == f["levels"], n["name"] + " GLB 层数标签不符")
+        if key == "library":
+            check(meta.get("listedLevels") == 6 and meta.get("floorGuide") ==
+                  "https://lib.gdufs.edu.cn/gybg/lczy.htm", "图书馆应单独注明六层索引来源")
         check("占位" in meta["placeholder"], n["name"] + " 缺少占位说明")
         if f["kind"] == "road":
             check(all(inside(x, y, boundary) for t in tris for x, y, _ in t), key + " 道路越出展示底板")
         layer = n["name"].split(" · ")[-1]
+        if key=="lake" and layer.endswith("侧石拱桥"):
+            spec=decks.pop(layer[0])
+            a,b=spec["a"],spec["b"]
+            length=math.dist(a,b)
+            ux,uy=(b[0]-a[0])/length,(b[1]-a[1])/length
+            # Check the physical deck against the curve used for walking, at
+            # both banks and at the centre. Rail caps cannot satisfy this test.
+            for t in (0,.5,1):
+                h=.07+4*spec["rise"]*t*(1-t)
+                for side in (-1,1):
+                    x=a[0]+ux*t*length+side*uy*spec["width"]/2
+                    y=a[1]+uy*t*length-side*ux*spec["width"]/2
+                    check(any(math.dist(v,(x,y,h))<.015 for tri in tris for v in tri),
+                          "桥面与漫游数据不符 "+layer)
         if key in doors:
             layers[key].add(layer)
             check(all(doorway_clear(tri, doors[key]) for tri in tris), n["name"]+" 挡住门洞")
             if layer == "首层地坪":
-                check(abs(max(p[2] for t in tris for p in t)-.08)<.001, key+" 地坪标高不符")
+                datum = doors[key].get("stairs",{}).get("rise",0)
+                check(abs(max(p[2] for t in tris for p in t)-.08-datum)<.001, key+" 地坪标高不符")
         if f["kind"] == "bridge" or layer in ("体块", "首层地坪"):
             rings = [list(map(tuple, r)) for r in [f["outer"], *f["holes"]]]
+            if key=="library":
+                rings.append(inferred)
             boundary_xy, actual = cap(tris)
             expected = {tuple(sorted(e)) for r in rings for e in edges(r)}
             check(boundary_xy == expected, key + " 轮廓或内院边界不符")
@@ -192,9 +227,10 @@ def main():
             checked.add(key)
     for key, layers_seen in layers.items():
         check({"首层地坪", "首层墙窗与天花", "入口与雨棚", "体块"} <= layers_seen, key+" 缺失首层网格")
+    check(not decks, "缺少可通行石拱桥网格")
     check(seen == set(kinds), f"缺少场景节点 {set(kinds) - seen}")
     check(checked == {k for k in kinds if kinds[k] in {"building", "bridge"}}, "缺少建筑体块或连廊")
-    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个内院，{len(doors)} 个首层门洞。")
+    print(f"通过：{len(features)} 个来源要素，{len(nodes)} 个场景节点，{len(checked)} 个轮廓，8 个 OSM 内院和 1 个推定内院，{len(doors)} 个首层门洞。")
 
 
 if __name__ == "__main__":

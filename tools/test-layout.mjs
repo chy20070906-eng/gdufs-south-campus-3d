@@ -15,6 +15,14 @@ const within=(p,q)=>assert.ok(distance(p,q)<.0001,JSON.stringify([p,q]));
 
 assert.ok(campus.canStand(...lakeSpot) && !room(lakeSpot));
 assert.equal(inside.actions.length,walk.doors.length);
+assert.equal(inside.exhibits.length,2);
+for (const {id,point,title,text} of inside.exhibits) {
+  assert.ok(title && text && id==='library');
+  const door=walk.doors.find(d=>d.id===id);
+  const visitor=[point[0]+door.out[0],point[1]+door.out[1]];
+  assert.ok(campus.canStand(...visitor) && room(visitor)===id,title);
+  assert.equal(campus.heightAt(...visitor),door.stairs.rise);
+}
 for (const block of inside.obstacles) {
   const building=room(block[0]);
   assert.ok(building && block.every(p=>room(p)===building && base.canStand(...p)),
@@ -42,6 +50,8 @@ for (const door of walk.doors) {
   within(closed,localPoint(door,0,.66));
   const entry=entrances.children.find(o=>o.userData.entrance===id);
   const left=entry.getObjectByName('左门扇'), right=entry.getObjectByName('右门扇');
+  assert.equal(left.parent.position.y,door.stairs?.rise || 0,id+' door datum');
+  assert.equal(scene.rooms.children.find(o=>o.userData.entrance===id).position.y,.08+(door.stairs?.rise||0));
   for (const t of [0,.5,1]) {
     outside.motions.get(id)(t);
     assert.ok(Math.abs(left.position.x+1.2+2.41*t)<1e-6 && right.position.x===-left.position.x);

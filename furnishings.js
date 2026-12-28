@@ -8,7 +8,7 @@ const cards = {
   D: ['查看黑板', 'A courtyard', '从上方看，D 栋的轮廓围出了一个内院。英语里，courtyard 指被建筑物或围墙部分或全部围合的露天空间。', 'Courtyard', 'An open-air space'],
   teaching: ['查看黑板', '一栋还是三座？', '校方示意图标有 E、F、G 座。开放数据把它们合在一个带三个内院的轮廓里。试试回到俯视图，找出这三处留白。', 'E     F     G', 'Three courtyards'],
   lab: ['查看演示', '一张地图如何站起来', '校园的平面坐标以东和北为正。这里把东放在 X 轴，把高度放在 Y 轴。若往北走 5 米，场景中的 Z 坐标就会减少 5。', 'XYZ', '空间坐标实验'],
-  library: ['翻开书页', '窗边的读者', '一阵风掠过水面，窗格的倒影晃了晃。你按住书页，在书签上写下一句今天学到的新词。合上书，窗外的影子已经挪过半张桌子。', 'Reading room', '窗边的读者'],
+  library: ['翻开书页', '窗边的读者', '一阵风掠过水面，窗格的倒影晃了晃。你按住书页，在书签上写下一句今天学到的新词。合上书，窗外的影子已经挪过半张桌子。', 'Library', '总服务台   /   1F'],
   hall: ['阅读海报', '说给最后一排听', '想象你要向新同学介绍校园。试着用三句话描述从图书馆到这里的方向，每句话只讲一个地标，让最后一排的听众也能跟上。', 'Open stage', '校园演讲练习'],
   art: ['阅读展签', '湖岸色卡', '画里的蓝绿取自想象中的湖水，橙红让人想到晴天的砖墙。退后几步，看看哪种颜色先吸引了你的目光。', 'Lake study', '湖岸色彩练习'],
   b8: ['阅读海报', '模型里的证据', '哪些细节能从平面图上读出来？外轮廓可用开放地图核对，讲台、座椅和门的位置都是为漫游设计的示例。', 'Model study', '三维建模分享'],
@@ -96,12 +96,12 @@ function usableArea(feature, local) {
 }
 
 export function furnish(root, features, doors) {
-  const actions = [], obstacles = [], seats = [];
+  const actions = [], exhibits = [], obstacles = [], seats = [];
   const cube = new THREE.BoxGeometry(), leaf = new THREE.SphereGeometry(.5, 7, 5);
   const pot = new THREE.CylinderGeometry(.5, .35, 1, 12);
   const matte = new THREE.MeshLambertMaterial();
   const part = new THREE.Object3D();
-  for (const { id, center: [cx, cy], out: [nx, ny] } of doors) {
+  for (const { id, center: [cx, cy], out: [nx, ny], stairs } of doors) {
     const f = features.find(item => item.id === id);
     if (!cards[id] || !f) continue;
     const world = (x, z) => [cx - ny * x - nx * z, cy + nx * x - ny * z];
@@ -110,7 +110,7 @@ export function furnish(root, features, doors) {
     const room = new THREE.Group();
     room.name = '室内示意 · ' + f.name;
     room.userData.entrance=id;
-    room.position.set(cx, floor, -cy);
+    room.position.set(cx, floor+(stairs?.rise || 0), -cy);
     room.rotation.y = Math.atan2(nx, -ny);
     root.add(room);
     const classroom = ['A', 'B', 'C', 'D', 'teaching'].includes(id);
@@ -224,12 +224,53 @@ export function furnish(root, features, doors) {
       box(-.19, 6.2, 1.445, .35, .35, .35, brass, leaf);
     } else {
       const width = library ? 3.6 : theatre ? .91 : 1.64;
-      block(0, 6.18, width, .78, '讲台');
+      block(0, 6.18, width, .78, library?'总服务台':'讲台');
       box(0, 6.18, .51, width-.1, .68, 1.02, oak);
       box(0, 6.18, 1.036, width, .76, .076, lightOak);
       box(0, 5.83, .64, width-.23, .025, .53, ink);
       box(0, 5.81, .66, width*.44, .025, .045, brass);
+      if (library) {
+        for (const s of [-1,1]) {
+          box(s*1.1,6.18,1.195,.069,.06,.27,ink);
+          box(s*1.1,6.18,1.432,.68,.083,.40,ink);
+          box(s*1.1,6.23,1.43,.62,.015,.35,0x568187);
+        }
+      }
       for (const s of [-1, 1]) box(s*.123, 6.18, 1.103, .23, .31, .055, paper);
+    }
+    // The university guide confirms these services, not their exact positions.
+    if (library) {
+      for (const s of [-1,1]) {
+        // Accessible freestanding self-check terminals with a reading shelf.
+        const x=s*2.65;
+        block(x,4.15,.97,.87,'自助借还机');
+        box(x,4.15,.07,.89,.79,.14,ink);
+        box(x,4.28,.72,.72,.44,1.27,0xe5e3d7);
+        box(x,4.11,1.01,.96,.82,.08,teal);
+        box(x,4.24,1.47,.86,.245,.86,paper);
+        box(x,4.11,1.56,.72,.034,.43,ink);
+        box(x,4.088,1.56,.665,.01,.375,0x4a91ad);
+        for (let i=0;i<4;i++) box(x-.103,4.079,1.68-i*.05,.32,.008,.017,paper);
+        box(x,4.07,1.218,.34,.10,.048,ink);
+        box(x,4.01,1.218,.22,.016,.021,0x95dc98);
+        // Banks of individual lockers, outside the central circulation aisle.
+        const k=s*10.02;
+        block(k,5.79,2.88,.61,'存包柜');
+        box(k,5.79,1.055,2.88,.61,2.11,0x535e60);
+        for (let col=0;col<7;col++) {
+          for (let row=0;row<5;row++) {
+            const xx=k+(col-3)*.405, hh=.29+.397*row;
+            box(xx,5.477,hh,.384,.045,.377,(col+row)%3?0xd7ddd7:0xbacdcc);
+            box(xx-.105,5.441,hh+.034,.082,.026,.082,ink);
+            box(xx+.10,5.447,hh+.121,.11,.02,.041,paper);
+          }
+        }
+      }
+      // Two information stations stay clear of the main reading action.
+      exhibits.push({id,point:world(-2.65,4.15),title:'查看楼层索引',heading:'大学城校区图书馆',
+        text:'校图书馆的楼层指引列出 1F 至 6F。首层设总服务台、存包和自助借还等服务，二层有自修区，三至五层有借阅区，六层列有过刊阅览区及校史馆。本模型仅开放首层，陈设位置是示意。'});
+      exhibits.push({id,point:world(2.65,4.15),title:'体验自助借还',heading:'自助借还演示',
+        text:'将书放在台面上，按屏幕提示办理借书或还书，再核对书目。这里演示设备的用途，未连接校方系统，不需要读者证。'});
     }
     for (const s of [-1, 1]) {
       if (classroom || lab) {
@@ -292,5 +333,5 @@ export function furnish(root, features, doors) {
       room.add(mesh);
     }
   }
-  return { obstacles, actions, seats };
+  return { obstacles, actions, exhibits, seats };
 }

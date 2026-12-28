@@ -49,6 +49,9 @@ input::placeholder { color:#809189 }
 #list button:focus-visible { outline-offset:-3px }
 #list button[aria-pressed=true] { color:var(--pine); background:var(--wash) }
 #list button>svg { margin-left:auto; color:#91a099; width:15px }
+#list button small { display:block; color:#677870; font-size:11px; line-height:1.35; font-weight:400 }
+.meta { flex-wrap:wrap }
+.meta svg { width:13px; height:13px }
 .badge { width:28px; height:28px; display:grid; place-items:center; font:600 14px system-ui; border-radius:8px; color:#a25535; background:#faeee5 }
 .badge svg { width:17px; height:17px }
 .other .badge { background:#edf3ef; color:#3a705f }
