@@ -13,13 +13,13 @@ export const viewpoints = {
   gate: {title:'正门校名墙', point:[104,275.55], aim:[92.45,266.61], pitch:.053},
   plaza: {title:'语心广场', point:[-54,189], aim:[-109,145], pitch:.15},
   shore: {title:'湖畔望桥', point:lakeSpot, aim:[56,95], pitch:.045},
-  facade: {title:'实验楼外廊', point:[98,15], aim:[142,65], pitch:.16},
+  facade: {title:'实验楼外廊', point:[111.76,25.29], aim:[145.37,51.58], pitch:.13},
   wingE: {title:'E 座临湖面', point:[61,104], aim:[21,72], pitch:.115},
   wingF: {title:'F 座临湖面', point:[109,23], aim:[78,-1], pitch:.19},
   wingG: {title:'G 座临湖面', point:[162,-36], aim:[129,-72], pitch:.14},
 };
 export function approach(door) {
-  const distance = {lab:7,art:7,b8:10,library:18,B:21.25}[door.id] ?? 15.5;
+  const distance = {lab:20.8,art:7,b8:10,library:18,B:21.25}[door.id] ?? 15.5;
   return localPoint(door,0,distance);
 }
 
@@ -88,7 +88,7 @@ function inscriptions(group,id) {
 function addDoor(parent, title, caption) {
   const board = plaque(title,caption);
   const lab=parent.userData.entrance==='lab';
-  board.position.set(0,lab?3.39:3.61,lab?3.44:2.57);
+  board.position.set(0,lab?3.39:3.61,lab?4.88:2.57);
   parent.add(board);
   const exit=plaque('出 口','EXIT');
   exit.scale.set(.67,.66,1);
@@ -196,7 +196,7 @@ export function buildOutdoors(root, doors, sites, front, arcades) {
       obstacles.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) =>
         localPoint(door,x+a*w/2,z+b*d/2)));
     }
-    const length = ({library:21,lab:8,art:8,b8:12,B:22})[door.id] || 18;
+    const length = ({library:21,lab:9,art:8,b8:12,B:22})[door.id] || 18;
     // Fine paving joints and contrasting border bands.
     piece(0,.036,length/2,8,.072,length,0xb4b4a7);
     for (let i=0; i<length; i++) {

@@ -221,8 +221,7 @@ def stair_block(f, h, wide=False, lake=False):
     x = -w*.205 if lake else (-w*.275 if not wide else w*.1)
     if not lake:
         f.glass(x,d+.08,z+1.98,slit,h-z-2.53,1.15,4,glass="Reflect")
-    for side in (-1,1):
-        if not lake:
+        for side in (-1,1):
             f.box(x+side*slit/2,d+.14,z+1.96,.19,.41,h-z-2.42,"Tile")
     if wide:
         for t in (-.37,-.235,.29,.39):
@@ -354,64 +353,141 @@ def clock(group, feature, ring):
     glass.object(group,"钟楼玻璃",feature,note)
 
 
-def lab_front(f,h):
-    """Alternating apricot volumes and open circulation bays under one wide eave."""
-    w=f.w
-    # Number of wings follows the grouped labels A–E. Their widths are inferred.
-    stride=w/5
-    block=stride*.646
-    gap=stride-block
-    for i in range(5):
-        x=(i-2)*stride
-        wing=f.offset(x,0,block)
-        wing.box(0,1.33,SLAB,block,2.71,13.39,"Apricot")
-        wing.box(0,1.36,16.98,block,2.84,.31,"Tile")
-        for j in range(1,4):
-            z=j*PITCH
-            for t in (-.234,.234):
-                width=block*.37
-                wing.glass(t*block,2.72,z+1.10,width,1.91,1.35,glass="Reflect")
-                wing.panel(t*block,2.77,z+2.44,width,.075,"Aluminium")
-                wing.box(t*block,2.82,z+3.02,width+.53,.85,.18,"Tile")
-                wing.box(t*block,2.79,z+.99,width+.33,.54,.15,"Ash")
-                for k in (-.25,0,.25):
-                    wing.box(t*block+k*width,2.81,z+1.04,.093,.26,1.94,"Ash")
-        wing.box(0,1.15,17.27,block,2.37,3.69,"Recess")
-        wing.glass(0,2.37,17.36,block-.24,3.55,1.47,2,trim="Steel",glass="Teal glass")
-        for j in range(7):
-            wing.box(0,2.60,17.48+j*.51,block+.08,.53,.081,"Steel")
-        for j in range(1,9):
-            wing.box((j/9-.5)*block,2.75,17.31,.095,.39,3.79,"Rail")
-        wing.box(0,1.58,3.66,block+.66,3.49,.23,"Powder blue")
-        for side in (-1,1):
-            wing.box(side*(block/2-.17),1.34,17.28,.35,2.71,3.64,"Tile")
-        if i == 4:
-            continue
-        bay=f.offset(x+stride*.5,0,gap)
-        # The stairs and the open edge of each balcony are modelled in depth.
-        bay.panel(0,.04,SLAB,gap,h-SLAB,"Recess")
+def lab_wing(f, h, broad, index):
+    """Paired ribbon windows, with an additional screened bay on wide blocks."""
+    w, d = f.w, 4.64
+    f.box(0,d/2,SLAB,w,d,17.10-SLAB,"Apricot")
+    f.box(0,d/2,17.10,w,d,.15,"Porcelain")
+    # A contrasting blue fascia wraps the cantilever at the first landing.
+    f.box(0,d/2,3.61,w+.21,d+.42,.61,"Powder blue")
+    f.box(0,d+.21,4.16,w+.21,.14,.085,"Steel")
+    if broad:
+        centres=(-w*.359, .053*w, .337*w)
+        screen=-w*.16
+        f.panel(screen,d+.024,4.22,2.84,16.92,"Recess")
+        for j in range(9):
+            f.box(screen+(j-4)*.32,d+.19,4.22,.074,.34,h-4.7,"Steel")
+        for j in range(26):
+            f.box(screen,d+.25,4.41+j*.644,2.91,.38,.078,"Aluminium")
+    else:
+        centres=(-.236*w,.236*w)
+    # A mix of light curtains and unobscured panes is visible from the lake.
+    for col,x in enumerate(centres):
+        width=4.20 if broad and col==0 else 6.13
+        for row in range(3):
+            z=5.26+row*PITCH
+            f.glass(x,d+.025,z,width,2.31,1.03,glass="Reflect",shade=False)
+            for k in range(6 if width>5 else 4):
+                if (row*11+col*5+index*7+k*3)%8<2:
+                    continue
+                u=x+(k-(2.5 if width>5 else 1.5))*width/(6 if width>5 else 4)
+                cm="Curtain" if (row+k+index)%4 else "Sky"
+                f.panel(u,d+.044,z+.08,.935,1.66,cm)
+            f.box(x,d+.13,z+1.68,width,.21,.107,"Tile")
+            f.box(x,d+.16,z+2.31,width+.22,.46,.13,"Tile")
+            f.box(x,d+.12,z-.095,width+.22,.33,.12,"Ash")
+            for s in (-1,1):
+                f.box(x+s*width/2,d+.11,z,.114,.26,2.32,"Tile")
+    f.box(0,(d-.32)/2,17.24,w,d-.32,h-17.58,"Recess")
+    f.glass(0,d-.28,17.30,w-.09,h-17.73,1.68,2,"Aluminium","Sky",False)
+    for j in range(4):
+        f.box(0,d-.034,17.39+j*.94,w+.08,.56,.074,"Steel")
+    n=round(w/2.89)
+    for j in range(n+1):
+        f.box((j/n-.5)*(w-.12),d-.05,17.29,.077,.54,h-17.64,"Steel")
+    # The side walls of the orange block are visible from the bridge approaches.
+    for side in (-1,1):
         for j in range(1,5):
-            z=j*PITCH
-            bay.glass(0,.11,z+.42,gap-.32,2.89,1.17,1,glass="Dark glass")
-            bay.box(0,1.39,z-.35,gap,2.82,.40,"Porcelain")
-            bay.rail(z,2.77,"Steel",1,1.5,True)
-            if j<4:
-                flights(bay,z,PITCH,6.1,(-1)**i*.88,2.0,1.15)
-        for side in (-1,1):
-            bay.column(side*(gap/2-.60),2.86,0,.39,h,"Porcelain")
-            collider(bay.at(side*(gap/2-.60),2.86),.39,"实验楼圆柱")
-            bay.column(side*(gap/2-1.28),2.86,SLAB,.22,h-SLAB,"Porcelain")
-        # The projecting concrete eave has real skylight slots.
-        bay.box(0,1.1,h-.4,gap,2.28,.66,"Rim")
-        for k in range(5):
-            bay.box((k/4-.5)*gap,3.23,h-.4,.40,2.10,.66,"Rim")
-        bay.box(0,4.36,h-.4,gap+.04,.48,.66,"Rim")
-    for sign in (-1,1):
-        gallery(f.offset(sign*(w/2-gap/4),0,gap/2),h,depth=2.59,round_piers=True)
+            f.box(side*(w/2-.045),d*.46,PITCH*j-.23,.12,d*.95,.23,"Ash")
+
+
+def lab_gallery(f,h,double):
+    """An upper exterior gallery, inset behind the exposed stairs and piers."""
+    w=f.w
+    # The rear of the stair appears light or shaded according to its direction.
+    # Its depth and the allocation of single/twin flights remain illustrative.
+    f.panel(0,.021,SLAB,w,h-SLAB,"Recess")
+    for j in range(1,5):
+        z=j*PITCH
+        f.glass(0,.061,z+.69,w-.19,2.54,1.32,1,"Aluminium","Dark glass")
+        f.box(0,1.065,z-.37,w,2.20,.37,"Porcelain")
+        f.box(0,2.03,z,w,.16,.64,"Tile")
+        f.offset(0,0,w-.02).rail(z+.63,2.03,"Steel",.46,1.52)
+    groups=2 if double else 1
+    for k in range(groups):
+        x=(k-.5*(groups-1))*w*.445
+        run=min(7.86,w*.337)
+        for level in range(1,5):
+            z=level*PITCH
+            # Full-height white landings, slab ends and metal rails.
+            for side in (-1,1):
+                mid=x+side*(run*.5+.72)
+                f.box(mid,3.24,z-.43,1.49,2.61,.43,"Porcelain")
+                f.offset(mid,0,1.49).rail(z,4.51,"Steel",1.04,1.1,True)
+            if level==4:
+                continue
+            start=x-run*.5
+            # A full flight crosses an entire storey. Top and bottom landings
+            # connect to the return walk against the recessed window line.
+            f.angle(start,3.37,z-.21,run,PITCH,1.92,.32,"Ash")
+            f.angle(start,4.34,z-.15,run,PITCH,.195,.45,"Porcelain")
+            for step in range(24):
+                f.box(start+(step+.5)*run/24,3.37,z+step*PITCH/24-.076,
+                      run/24+.022,1.79,.17,"Tile")
+            for rise in (.30,.58,1.0):
+                f.angle(start,4.32,z+rise,run,PITCH,.053,.057,"Steel")
+            for post in range(9):
+                f.box(start+run*post/8,4.32,z+PITCH*post/8,.073,.077,1.02,"Steel")
+    if not double:
+        for s in (-1,1):
+            width=(w-run-2.88)*.5
+            sub=f.offset(s*(w-width)/2,0,width)
+            for l in range(1,5):
+                z=l*PITCH
+                sub.box(0,3.24,z-.46,width,2.61,.46,"Porcelain")
+                sub.rail(z,4.49,"Steel",1.05,1.41,True)
+
+
+def lab_front(group,feature,a,b,h):
+    """Model the changing widths in the 57th anniversary album's lake views."""
+    wall,walks,roof=Mesh(),Mesh(),Mesh()
+    f,g,r=Face(wall,a,b),Face(walks,a,b),Face(roof,a,b)
+    stride=f.w/5
+    modules=[]
     for i in range(5):
-        f.box((i-2)*stride,2.09,h-.4,block+.04,5.01,.66,"Rim")
-    f.box(0,4.61,h-.38,w+1.1,.27,.65,"Sunshade")
-    f.box(0,4.78,h+.21,w+1.1,.075,.12,"Steel")
+        centre=(i-2)*stride
+        width=stride*(.56 if i%2 else .394)
+        modules.append((centre-width*.5,centre+width*.5))
+        lab_wing(f.offset(centre,0,width),h,i%2,i)
+        r.box(centre,3.04,h-.41,width+.11,6.19,.70,"Rim")
+    for i,(left,right) in enumerate(zip(modules,modules[1:])):
+        x=(left[1]+right[0])*.5
+        gap=right[0]-left[1]
+        lab_gallery(g.offset(x,0,gap),h,i in (1,2))
+        canopy=r.offset(x,0,gap)
+        canopy.box(0,1.12,h-.41,gap,2.32,.70,"Rim")
+        canopy.box(0,5.41,h-.41,gap,1.56,.70,"Rim")
+        for k in range(7):
+            canopy.box((k/6-.5)*gap,3.46,h-.41,.58,2.51,.70,"Rim")
+        # Stand the piers clear of the model approaches to the bridges.
+        for k in range(5):
+            t=(k-2)*gap*.166-(2.42 if i==0 else 0)
+            canopy.column(t,5.29,.02,.375,h-.37,"Porcelain",14)
+            canopy.column(t,5.29,.03,.402,.26,"Stone",14)
+            collider(canopy.at(t,5.29),.403,"实验楼圆柱")
+    for sign in (-1,1):
+        width=modules[0][0]+f.w/2
+        centre=sign*(f.w-width)/2
+        gallery(g.offset(centre,0,width),h,depth=3.92,round_piers=True)
+        r.box(centre,3.05,h-.41,width+.18,6.22,.70,"Rim")
+        # At each end the oversail runs beyond the last white column.
+        r.column(centre,5.29,0,.38,h-.37,"Porcelain",14)
+        collider(r.at(centre,5.29),.38,"实验楼圆柱")
+    r.box(0,6.17,h-.375,f.w+1.09,.33,.74,"Sunshade")
+    r.box(0,6.34,h+.32,f.w+1.10,.09,.085,"Steel")
+    note="校方实验楼照片与 57 周年图集可见橙色墙体、宽窄不同的窗组、开敞外梯、圆柱与通檐。分段位置、层高与梯段数量为推定占位。"
+    for mesh,title in ((wall,"临湖窗组与百叶"),(walks,"临湖外廊与楼梯"),(roof,"临湖圆柱与挑檐")):
+        mesh.object(group,title,feature,note)
 
 
 def library_front(f,h):
@@ -616,8 +692,6 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
             gallery(f.offset(3.66,0,w-7.32),h,levels,pitch)
         else:
             gallery(f,h,levels,pitch,portico=i in (4,12,16,18,19))
-    elif key=="lab" and i==9:
-        lab_front(f,h)
     elif key=="library" and i==8:
         library_front(f,h)
     elif key in ("hall","b8"):

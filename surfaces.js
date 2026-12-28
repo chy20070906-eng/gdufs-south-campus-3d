@@ -14,6 +14,7 @@ const swatches = {
   Asphalt:[1,1,.26,3], Ground:[1,1,.25,4], Bark:[1,1,.23,5],
   'Teal glass':[1.4,2.11,.21,6], Reflect:[1.4,2.11,.14,6], 'Dark glass':[1.4,2.11,.12,6],
   'Powder blue':[.6,.36,.11,1], Bank:[.6,.4,.25,2],
+  Curtain:[.14,2.10,.24,8],
 };
 
 const hash=`
@@ -56,6 +57,10 @@ const detail=`
     diffuseColor.rgb*=.62+v+.12*fine*dirt;
   } else if(mode<5.5) {
     diffuseColor.rgb*=.62+.61*field(vec2(28.,3.)*uv)+fine*.26*dirt;
+  } else if(mode>7.5) {
+    float fold=sin(uv.x*43.3+field(uv*.6)*1.6);
+    float blend=1.-smoothstep(.25,1.,fwidth(uv.x)*7.);
+    diffuseColor.rgb*=.95+blend*.18*fold+.064*field(uv*2.);
   } else if(mode>6.5) {
     diffuseColor.rgb*=.99+fine*pattern.z*dirt+.13*(field(uv*15.)-.5);
   } else {

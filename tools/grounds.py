@@ -7,7 +7,6 @@ with guessed spans and alignment. No map pixels or georeferencing imported.
 import math
 import random
 
-
 from geometry import FEATURES, TAU, Z, Mesh, area, edges, loop, normal, entrance, collider, inside
 from architecture import Face
 
@@ -371,7 +370,8 @@ def front_axis(group):
         frame.box(0,sign*3.76,.123,frame.w-1,.12,.008,"Road gold")
         data["paths"].append(rectangle(frame,0,sign*6.35,frame.w-1,4.58))
         for j in range(9):
-            t=x-j*8.28
+            # Keep the first raised seat out of the intersecting road.
+            t=x-j*8.28-(2.9 if j==0 else 0)
             d=sign*5.47
             point=frame.at(t,d)
             if min((point-entrance_point).length for entrance_point in
@@ -402,6 +402,82 @@ def arcade_frame(route,m):
     c,out,inner=loop([route["outer"]["center"],route["outer"]["out"],route["inner"]["center"]])
     u=-normal(out)
     return Face(m,c-u,c+u),(inner-c).length
+
+
+def lab_garden(group,bridges):
+    """Soft bank, pedestrian strip and rows of shrubs seen in the lake photos.
+
+    Place geometry relative to the lab edge. The offsets, plant types and
+    arrangement are illustrative, and no photographic pixels are used.
+    """
+    rng=random.Random(94365)
+    a,b=loop(FEATURES["lab"]["outer"])[9:11]
+    m=Mesh()
+    f=Face(m,a,b)
+    trees=[]
+    exits=[(loop([item["approach"][1]])[0]-a).dot(f.u) for item in bridges]
+    def clear(x,radius):
+        return all(abs(x-stop)>4.1+radius for stop in exits) and abs(x-f.w/2)>5.2+radius
+    # Way 1389981432 runs parallel to this wall. Put the paving on the
+    # building side and the planting on the water side of both sidewalks.
+    f.box(0,3.87,.009,f.w,3.32,.031,"Gravel")
+    f.box(0,6.53,.013,f.w,2.25,.041,"Path")
+    for d in (5.42,7.64):
+        f.box(0,d,.011,f.w,.22,.052,"Stone")
+    for i in range(1,31):
+        f.box((i/31-.5)*f.w,6.53,.046,.13,2.13,.011,"Gravel")
+    for i in range(1,23):
+        x=i*f.w/23+rng.uniform(-.65,.65)
+        if clear(x,2.47):
+            trees.append((f.at(x-f.w/2,rng.uniform(20.32,20.74)),rng.uniform(2.39,3.37)))
+    # Pale T-headed lamp posts are separate from the smaller bridge lights.
+    for u in (15,46,83,104,135,168,199,217):
+        x=u-f.w/2
+        d=20.17
+        f.column(x,d,.02,.095,3.16,"Powder blue",8)
+        f.column(x,d,.02,.16,.51,"Aluminium",8)
+        f.box(x,d,3.17,.61,.43,.119,"Ash")
+        f.box(x,d,3.27,.42,.29,.35,"Lamp")
+        f.box(x,d,3.62,.61,.41,.07,"Aluminium")
+        collider(f.at(x,d),.165,"湖岸庭灯")
+    # Clusters of differently sized clipped shrubs. Preserve the open
+    # approaches and publish the large shrub footprints as collision posts.
+    for i in range(33):
+        u=(i+.69)*f.w/33
+        if not clear(u,2.1):
+            continue
+        d=rng.uniform(22.07,22.30 if u<40 else 23.72)
+        for j in range(rng.randint(2,4)):
+            x=u+(j-1.5)*1.16-f.w/2
+            y=d+rng.uniform(-.69,.69)
+            radius=rng.uniform(.57,1.08)
+            height=rng.uniform(.42,.86)*radius
+            centre=f.at(x,y)
+            if any((centre-tree).length<radius+.4 for tree,_ in trees):
+                continue
+            collider(centre,radius*.91,"湖岸灌木")
+            mat=rng.choice(("Shrub","Grass","Boxwood"))
+            for k in range(4):
+                angle=k*TAU/4+rng.uniform(-.29,.29)
+                offset=(math.cos(angle)*f.u+math.sin(angle)*f.v)*(.39*radius)
+                line=centre+offset
+                z=height*rng.uniform(.92,1.36)
+                color=mat if k<3 else "Shrub"
+                pts=[]
+                for r,h in ((.56,.013),(.65,z*.54),(.44,z*.86)):
+                    for t in range(6):
+                        theta=t*TAU/6+angle
+                        delta=math.cos(theta)*f.u-math.sin(theta)*f.v
+                        pts.append(line+delta*(r*radius*rng.uniform(.89,1.10))+Z*h)
+                pts.append(line+Z*z)
+                faces=[(12+l,12+(l+1)%6,18) for l in range(6)]
+                for l in range(12):
+                    other=l+1 if l%6<5 else l-5
+                    faces.append((l,other,other+6,l+6))
+                m.add(pts,faces,color)
+    m.object(group,"实验楼临湖步道与绿化",{"kind":"decor","id":"plazas"},
+             "校方湖畔照片可见草地、树列、园灯和修剪的灌木。步道宽度、植物及灯位为推定占位。")
+    return trees
 
 
 def garden_trees(arcades,front):

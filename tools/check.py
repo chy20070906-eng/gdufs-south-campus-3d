@@ -184,6 +184,8 @@ def main():
     decks={b["side"]:b for b in bridges}
     required={"B · 钟楼与折返楼梯","B · 钟楼玻璃","library · 入口台阶","b8 · 入口台阶","plazas · 广场铺装"}
     required.update({"plazas · 校名墙与绿化带","plazas · 正门步道与方形树池"})
+    required.update({"lab · 临湖窗组与百叶","lab · 临湖外廊与楼梯","lab · 临湖圆柱与挑檐"})
+    required.add("plazas · 实验楼临湖步道与绿化")
     required.update("teaching · "+r["side"]+" 座架空通道与内院" for r in arcades)
     check(required<={n["name"] for n in nodes},"地标构件不完整")
     layers = {key: set() for key in doors}

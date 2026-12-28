@@ -15,7 +15,7 @@ from geometry import (ROOT, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU, Z, FL
                       HEAD, DOOR_WIDTH, PITCH, BANDS, LISTED, ROAD_WIDTH, Mesh, collection,
                       edges, loop, normal, entrance, inside)
 import grounds
-from architecture import facade_layers, architectural_roof, end_wall, clock, Face
+from architecture import facade_layers, architectural_roof, end_wall, clock, lab_front, Face
 
 
 RNG = random.Random(178)
@@ -23,13 +23,13 @@ PALETTE = {
     "Porcelain": "f4eee0", "Brick": "c2694d", "Ochre": "e69c64",
     "Aluminium": "b9c7cc", "Steel": "70838b", "Rail": "416579",
     "Teal glass": "476879", "Dark glass": "243e4d", "Reflect": "7899aa",
-    "Powder blue": "8ba4ba", "Tile": "e6e1d5", "Recess": "4f5557",
+    "Powder blue": "8ba4ba", "Tile": "e6e1d5", "Recess": "4f5557", "Curtain": "cad6d3",
     "Ash": "dedcd6", "Granite": "cd9889", "Sandstone": "d9b194",
     "Burnt sienna": "ab543a", "Stone": "b3b2a8", "Cap": "dbd9cc",
     "Apricot": "eb995f", "Sunshade": "ccd3d4", "Arch": "8c918a",
     "Clock": "f6f0df", "Graphite": "273639", "Brick plaza": "ae806c",
     "Court": "b08876", "Dark paving": "806960", "Path": "e1ccb3",
-    "Soil": "594537", "Grass": "6b934b", "Shrub": "4c7237",
+    "Soil": "594537", "Grass": "6b934b", "Shrub": "4c7237", "Boxwood": "799646",
     "Library red": "bc5645", "Roof": "e1ded1", "Rim": "fffaf0",
     "Glass": "477185", "Sky": "84a9b4", "Shade": "395769", "Trim": "acbfc1",
     "Ground": "92ac70", "Base": "f6f4ea", "Edge": "b2c9ae", "Gravel": "c6bcaa",
@@ -245,6 +245,9 @@ def building(f, rings, arcades):
                 continue
             apron.beam(a,b,4.8,.008,.045,"Gravel",2.7)
             roof.beam(a,b,.38,h+.35,.49,"Tile",.15)
+            if key=="lab" and r==0 and i==9:
+                lab_front(group,f,a,b,h)
+                continue
             overhang = 2.35 if key in ("lab","hall","library") else .75
             roof.beam(a,b,overhang,h-.14,.46,"Sunshade" if key=="library" else "Rim",overhang*.53)
             facade_layers(Face(facade,a,b),Face(roof,a,b),key,r,i,h,pitch,levels,base)
@@ -377,8 +380,8 @@ PUBLIC_GARDEN = [
     (41,-51,4.05), (21,-53,4.38), (44,-91,4.62), (15,-110,4.6),
     (32,-111,5.2), (47,-82,4.23), (47,-106,4.81), (8,-129,4.5),
     (4,-53,5.25), (-81,141,4.03), (-99,186,4.46), (-86,185,4.24),
-    (-53,143,4.49), (-36,176,4.59), (-38,197,4.24), (17,189,4.24),
-    (27,188,4.36), (7,164,4.54), (-51,210,4.39), (-78,187,4.26),
+    (-53,143,4.49), (-36,176,4.59), (-38,197,4.24), (14,186,4.24),
+    (31,192,4.36), (7,164,4.54), (-51,210,4.39), (-78,187,4.26),
     (79,17,3.75), (54,71,3.8),
 ]
 
@@ -506,7 +509,8 @@ def main():
         a,b=loop(bridge_data["approach"])
         v=normal((b-a).normalized())*7.5
         reserve.append([a+v,b+v,b-v,a-v])
-    trees = landscape(site, outline, polygons+reserve, lines, grounds.garden_trees(arcades,front))
+    planted = grounds.garden_trees(arcades,front) + grounds.lab_garden(site,bridges)
+    trees = landscape(site, outline, polygons+reserve, lines, planted)
     write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)

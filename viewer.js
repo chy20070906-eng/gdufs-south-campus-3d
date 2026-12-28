@@ -30,7 +30,7 @@ const notes = {
   C: '博学楼 C 座。保留折线端部和 C–D 连廊。橙红挑出体、竖窗和浅色墙面参照钟楼前庭照片，楼面对应关系及尺寸待核实。',
   D: '博学楼 D 座。保留内院及通往 C 座的连廊。瓷砖端墙、格架和蓝灰窗带借用 B 座可见特征，属于同组推定。',
   teaching: '博学楼 E、F、G 座。临湖橙色挑出体、窗上遮阳板与外廊参考校方相册。分座边界未核实。保留三个内院，各有示意通道，教室共用一个玻璃门入口。',
-  lab: '崇实楼 A–E 座。校方相册可见临湖暖色体块、白色通檐、外廊、露天折返梯及顶部百叶。按一组带三个内院的轮廓建模，各座宽度与位置推定。',
+  lab: '崇实楼 A–E 座。校方 57 周年图集可见橙色外墙、成组浅色窗、圆柱、通檐、外廊和露天楼梯。按带三个内院的组合轮廓建模。窗组、梯段、各座位置和湖边步道均为推定。',
   library: '校图书馆索引列出 1F 至 6F，可见三角形留空。圆柱和竖向遮阳板参考实景。内院边界、楼高及首层服务台、自助借还和存包位置为推定占位。',
   hall: '校方返校图称凤鸣会堂。轮廓与大会堂对应，广场和演出照片仅能核对部分特征。外墙、舞台塔和屋面是低置信度占位。',
   art: '校方返校图称德馨楼，对应艺术楼。正门望向图书馆的照片右侧可见石材边框、方格和白色格栅。推定为该楼临路面，其他窗墙和屋顶仍是低置信度占位。',
@@ -43,7 +43,7 @@ const news='https://news.gdufs.edu.cn/info/';
 const homecoming=new URL('1002/100045.htm',news).href;
 const references={
   A:news+'1002/49791.htm',B:news+'1002/921373.htm',C:gallery+'/3.htm',D:homecoming,
-  teaching:gallery+'/2.htm',lab:gallery+'/1.htm',library:'https://lib.gdufs.edu.cn/gybg/lczy.htm',lake:gallery+'.htm',
+  teaching:gallery+'/2.htm',lab:news+'1002/94365.htm',library:'https://lib.gdufs.edu.cn/gybg/lczy.htm',lake:gallery+'.htm',
   hall:news+'1003/79241.htm',art:news+'1002/99562.htm',b8:news+'1002/99873.htm',
 };
 const symbols = { teaching:'layers', lab:'lab', library:'book', hall:'hall', art:'art', b8:'hall' };

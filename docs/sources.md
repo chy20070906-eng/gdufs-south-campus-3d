@@ -58,9 +58,10 @@ diff -u data/campus.json check.json
 | B 座、钟楼 | 上表的 Guangwai.jpg、[校方校园风光](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/2.htm)、[校新闻网刊发的钟楼实景](https://news.gdufs.edu.cn/info/1002/921373.htm) | 端墙、上层单窗、下方灰蓝窗带、橙色屋顶格架有照片依据。钟楼可见浅色塔身、橙色侧边、方形钟面、挑檐和玻璃后的折返楼梯。根据中庭建筑相对关系试放在 B 座东北角，具体位置、四面表盘、尺寸和指针时间为推定。 |
 | C、D 座 | [庭院和立面照片](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/3.htm)、[校方走访 C、D 座等工程](https://news.gdufs.edu.cn/info/1002/8709.htm)、[D 座活动报道](https://news.gdufs.edu.cn/info/1003/91250.htm) | C 座折角使用庭院可见的橙红色凸出体和竖窗。D 座保留内院，窗带和格架参考同组 B 座。照片不足以逐面指认，尤其不能据这些文字确认 D 座立面。 |
 | E–G 与临湖端部 | [校方教学楼与桥景](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/2.htm)、[校园基建改造](https://news.gdufs.edu.cn/info/1003/97395.htm)、[E–G 修缮记录](https://news.gdufs.edu.cn/info/1002/92091.htm) | 橙色端部、竖向百叶、两组带遮阳板的窗、浅色翼楼、灰蓝窗带、顶架和白色外廊可观察。照片中可见局部架空。三座按同组处理，未证实每座端部均完全一致。穿到各内院的路线是交互占位。 |
-| 崇实楼，实验楼 | [实验楼图集](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/1.htm)、[临湖视角](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/3.htm)、[暑期更新](https://news.gdufs.edu.cn/info/1002/99562.htm) | 临湖面可见暖色墙面、分组窗户、顶部百叶、通长白色挑檐、圆柱、外廊和折返楼梯。按五段推定分布，未认定为各座实测边界。 |
+| 崇实楼，实验楼 | [实验楼图集](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/1.htm)、[临湖视角](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/3.htm)、[暑期更新](https://news.gdufs.edu.cn/info/1002/99562.htm)、[校庆 57 周年图集「大学城校区」](https://news.gdufs.edu.cn/info/1002/94365.htm) | 正面可见三排成对的浅色窗、帘布、蓝灰檐带及上部横向遮阳格。斜侧可见有附加窄窗和竖向格栅的宽墙面、成排圆柱、通长挑檐、开敞外廊和斜向梯段。模型交替安排宽窄墙面，分为五段。具体分座、柱距、梯段数、挑出深度与上层通行关系待核。 |
+| 实验楼临湖步道 | 同一校庆图集的正面和湖中倒影视角 | 园灯、树列、低矮灌木、步道和草地有实景依据。以实验楼临湖长边为基准，将铺装与绿化依次排开，避开三个桥头。步道线形、标高、树种和各设施位置均为示意。 |
 | 语心湖与桥 | 返校指引、[校方石桥照片](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq.htm)、[拱桥倒影](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/1.htm) | 示意图显示三处连通，照片中清楚的一座为五孔，浅色石栏杆带柱头。三桥暂共用五孔形式，不能证明实桥构造完全相同。代码从 E、F、G 侧向实验楼方向求开放水面交点，生成桥轴与坡面，未量取校方地图。 |
-| 图书馆 | [大学城校区楼层指引](https://lib.gdufs.edu.cn/gybg/lczy.htm) 页面第二份 PDF《南馆楼层索引图》、[外墙近景](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/4.htm)、[门口实景](https://news.gdufs.edu.cn/info/1002/935383.htm)、[广场向图书馆视角](https://news.gdufs.edu.cn/info/1002/940013.htm) | 索引逐页列出 1F 至 6F。可确认首层有总服务台、自助借还和存包等功能。照片可见银灰圆柱、石材分区、金色字、竖向遮阳板、门前台阶和挑檐。按系统字体显示普通文字。楼高、台阶、室内排布和屋顶细节推定。 |
+| 图书馆 | [大学城校区楼层指引](https://lib.gdufs.edu.cn/gybg/lczy.htm) 页面第二份 PDF《南馆楼层索引图》、[外墙近景](https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq/4.htm)、[门口实景](https://news.gdufs.edu.cn/info/1002/935383.htm)、[广场向图书馆视角](https://news.gdufs.edu.cn/info/1002/940013.htm)、[研学活动图书馆前合影](https://news.gdufs.edu.cn/info/1003/95003.htm) | 索引逐页列出 1F 至 6F。可确认首层有总服务台、自助借还和存包等功能。照片可见银灰圆柱、石材分区、入口上方的金色 LIBRARY 字母、竖向遮阳板、门前台阶和挑檐。按系统字体显示普通文字。楼高、台阶、室内排布和屋顶细节推定。 |
 | 图书馆三角形留空 | 同一份六页索引、返校图 | 两类资料均能看出内侧留空，OSM 无内环。按内院表达，是否完全露天、各层封闭程度待核。用 OSM 三段外墙向内作平行线并求交的办法构造近似三角形，偏移量为设计参数。仅写入 `walk.json` 的 `inferredCourts`，保留 `campus.json` 不变。 |
 | 会堂与语心广场 | [教职工健身活动](https://news.gdufs.edu.cn/info/1003/79241.htm)、[凤鸣会堂报道](https://news.gdufs.edu.cn/info/1003/940643.htm)、[南校区毕业典礼](https://news.gdufs.edu.cn/info/1002/93728.htm)、[广场调研](https://news.gdufs.edu.cn/info/1002/922823.htm) | 可核对会堂名称、演出功能、观众席和活动广场的砖铺、树池。未能确认各面窗墙或舞台塔细节，会堂外形除平面轮廓外仍为低置信度占位。广场实际边界待核。 |
 | 德馨楼，艺术楼 | [一楼展览报道](https://news.gdufs.edu.cn/info/1003/79502.htm)、[德馨楼及语心报告厅活动](https://news.gdufs.edu.cn/info/1002/99873.htm)、[艺术楼五楼的校内采访](https://news.gdufs.edu.cn/info/1003/81804.htm) | 一楼大厅曾举办展览，可见浅色柱梁。采访提到艺术楼五楼走廊，不能据此断定总层数。保留 OSM 转折及弧段。临正门面按下文资料推定，其余外廊、玻璃转角与屋面使用低置信度占位构件。 |
@@ -83,7 +84,7 @@ diff -u data/campus.json check.json
 
 - [geometry.py](../tools/geometry.py) 区分 OSM 层数、图书馆 `listedLevels` 和无层数依据时使用的 `BANDS`。建筑保留 `siteId`、`source`、`placeholder`。OSM 网址只标识相应底层地物，不给钟楼、桥梁或推定立面背书。
 - [architecture.py](../tools/architecture.py) 的 `facade_layers` 按外轮廓边号分派构造。可单独修改 `clock`、`lab_front`、`library_front` 等。边号依赖当前 OSM 快照。上游改变顶点顺序后要重新核对。
-- [grounds.py](../tools/grounds.py) 控制拱桥、广场、旗杆、台阶及三角形留空。桥面和台阶参数同时用于 Blender 与网页碰撞。地图上的 E、F、G 是桥头参照方向，未声称这是官方桥名。
+- [grounds.py](../tools/grounds.py) 控制拱桥、校名墙、湖畔步道、秋千、广场、旗杆、台阶及三角形留空。桥面和台阶参数同时用于 Blender 与网页碰撞。地图上的 E、F、G 是桥头参照方向，未声称这是官方桥名。
 
 ## 首层与交互模型的依据
 

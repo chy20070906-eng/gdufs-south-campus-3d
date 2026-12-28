@@ -14,6 +14,34 @@ const room=p=>campus.insideBuilding(...p);
 const within=(p,q)=>assert.ok(distance(p,q)<.0001,JSON.stringify([p,q]));
 
 assert.ok(campus.canStand(...lakeSpot) && !room(lakeSpot));
+// Keep solid planting and lights out of the illustrative 8 m carriageway.
+// Some mapped ways have very long edges, so distance to a vertex is not enough.
+const roadEdges = features.filter(f=>f.kind==='road')
+  .flatMap(({outer})=>outer.slice(1).map((p,i)=>[outer[i],p]));
+function offRoad([x,y], radius, name) {
+  for (const [[a,b],[c,d]] of roadEdges) {
+    const u=c-a, v=d-b;
+    const t=Math.min(1,Math.max(0,((x-a)*u+(y-b)*v)/(u*u+v*v)));
+    assert.ok(Math.hypot(x-a-t*u,y-b-t*v) >= 4+radius, name+' overlaps the road at '+[x,y]);
+  }
+}
+for (const tree of walk.trees) offRoad(tree,.35,'tree');
+for (const {center,radius,kind} of walk.posts) offRoad(center,radius,kind);
+for (const {ring,kind} of walk.front.blocks) {
+  for (const p of ring) offRoad(p,0,kind);
+}
+// Walk from the far end of each bridge all the way through the lab's
+// new colonnade. Check both margins as well as the centre of the path.
+for (const {a, b, approach:ends} of walk.bridges) {
+  const axis=b.map((v,i)=>(v-a[i])/distance(a,b));
+  for (const offset of [-1.85,0,1.85]) {
+    const shift=[-axis[1]*offset,axis[0]*offset];
+    const start=a.map((v,i)=>v+shift[i]);
+    const end=ends[1].map((v,i)=>v+shift[i]-axis[i]);
+    within(campus.move(...start,end[0]-start[0],end[1]-start[1]),end);
+    within(campus.move(...end,start[0]-end[0],start[1]-end[1]),start);
+  }
+}
 assert.equal(inside.actions.length,walk.doors.length);
 assert.equal(inside.exhibits.length,2);
 for (const {id,point,title,text} of inside.exhibits) {
