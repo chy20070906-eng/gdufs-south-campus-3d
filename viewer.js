@@ -176,36 +176,59 @@ function size() {
   camera.setViewOffset(w,h,-rail/2,0,w,h);
   controls.minZoom = Math.min(map.clientWidth,h)/1200;
   controls.maxZoom = Math.max(10, h/40);
+  // Measure once per layout change. The lake switches to vertical type on
+  // narrow screens. Its centre is positioned differently from a building pin.
+  if (!main.classList.contains('walking')) {
+    for (const f of sites) f.pin.hidden=false;
+    for (const f of sites) {
+      f.labelWidth=f.pin.offsetWidth;
+      f.labelHeight=f.pin.offsetHeight;
+    }
+    for (const f of sites) f.pin.hidden=true;
+  }
 }
 
 function placePins() {
   const w = main.clientWidth, h = main.clientHeight, rail = w-map.clientWidth;
   const used = [];
+  const overlaps = (x,y,rx,ry) => x<rx+3 || x>w-rail-rx-3 || y<ry+5 || y>h-ry-5 ||
+    used.some(b=>Math.abs(x-b.x)<rx+b.rx+5 && Math.abs(y-b.y)<ry+b.ry+4);
+  drop.hidden = !plan || !!selection;
+  const root=map.getBoundingClientRect();
+  for (const button of [drop,$('#expand'),$('#compass'),$('#tools'),$('#gesture'),$('footer')]) {
+    const box=button.getBoundingClientRect();
+    if (box.width && box.height) used.push({x:box.left-root.left+box.width/2,
+      y:box.top-root.top+box.height/2,rx:box.width/2,ry:box.height/2});
+  }
   const [east,north] = walker.position;
   vec.set(east,1.7,-north).project(camera);
   const px=(vec.x+1)*w/2-rail, py=(1-vec.y)*h/2;
-  visitor.hidden=!!selection || !toggled($('#labels')) || px<18 || px>w-rail-18 || py<18 || py>h-18;
+  visitor.hidden=!!selection || !toggled($('#labels')) || overlaps(px,py,15,15);
   if (!visitor.hidden) {
     visitor.style.left=px+'px';
     visitor.style.top=py+'px';
-    used.push({x:px,y:py+25,radius:15});
+    used.push({x:px,y:py,rx:15,ry:15});
   }
-  drop.hidden = !plan || !!selection;
   for (const f of sites) {
     const el = f.pin;
     if (!toggled($('#labels')) || (selection && selection !== f)) {
       el.hidden = true;
       continue;
     }
-    const p = vec.copy(f.anchor).project(camera);
-    const x = Math.round((p.x+1)*w/2-rail), y = Math.round((1-p.y)*h/2);
-    const radius = f.labelWidth/2;
-    el.hidden = x < radius || x > w-rail-radius || y < 48 || y > h-18 ||
-      used.some(other => Math.abs(other.y-y)<35 && Math.abs(other.x-x)<radius+other.radius+4);
-    if (el.hidden) continue;
-    el.style.left = x+'px';
-    el.style.top = y+'px';
-    used.push({x,y,radius});
+    const rx=f.labelWidth/2, ry=f.labelHeight/2;
+    el.hidden=true;
+    for (const anchor of f.labelAnchors) {
+      const p=vec.copy(anchor).project(camera);
+      const x=Math.round((p.x+1)*w/2-rail), top=Math.round((1-p.y)*h/2);
+      const y=f.kind==='water'?top:top-13-ry;
+      if (overlaps(x,y,rx,ry) || top>h-5) continue;
+      el.style.left=x+'px';
+      el.style.top=top+'px';
+      el.hidden=false;
+      used.push({x,y,rx,ry});
+      if (f.kind!=='water') used.push({x,y:top-6,rx:4,ry:10});
+      break;
+    }
   }
 }
 
@@ -343,11 +366,14 @@ for (const f of sites) {
   marker.setAttribute('aria-label','定位'+f.title);
   marker.onclick = () => select(f);
   $('#pins').append(marker);
-  f.labelWidth = marker.offsetWidth || 25 + f.title.length*11;
   f.anchor = f.bounds.getCenter(new THREE.Vector3());
   f.anchor.y = f.bounds.max.y;
   // Text placement within the lake, not a surveyed feature.
   if (f.kind==='water') f.anchor.set(99,1,-33);
+  f.labelAnchors=[f.anchor];
+  if (f.kind==='water') for (const [x,north] of [[78,58],[145,-13],[25,114],[160,-70]]) {
+    f.labelAnchors.push(new THREE.Vector3(x,1,-north));
+  }
 }
 
 const empty = document.createElement('p');
@@ -382,7 +408,6 @@ function view(top) {
     sun.shadow.camera.updateProjectionMatrix();
     canvas.setAttribute('aria-label','教学区总览，拖动旋转，滚轮缩放，右键平移');
     size();
-    for (const f of sites) f.labelWidth = f.pin.offsetWidth || f.labelWidth;
   }
   plan = top;
   pressed($('#walk'),false);

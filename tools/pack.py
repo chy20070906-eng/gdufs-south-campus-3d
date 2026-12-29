@@ -5,6 +5,7 @@ import gzip
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,8 +102,7 @@ def page():
     return html.replace('<script type="module">', '\n'.join(resources) + '\n  <script type="module">')
 
 
-def build(dest):
-    dest.parent.mkdir(parents=True, exist_ok=True)
+def write_archive(dest):
     # No absolute paths, wall clock timestamps, or user files in the archive.
     with ZipFile(dest, "w") as archive:
         def add(name, content):
@@ -119,6 +119,16 @@ def build(dest):
     with ZipFile(dest) as archive:
         if archive.testzip() is not None:
             raise ValueError("ZIP verification failed")
+
+
+def build(dest):
+    # Don't serve a half-written file or lose the previous working download
+    # when validation fails. Stage on the same filesystem for atomic rename.
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=dest.parent) as directory:
+        pending = Path(directory) / dest.name
+        write_archive(pending)
+        pending.replace(dest)
     print(f"Offline package — {dest.name} ({dest.stat().st_size:,} bytes)")
 
 

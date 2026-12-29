@@ -133,6 +133,14 @@ def check(browser, url):
         print(name, label, "OK", flush=True)
 
     page.click("#oblique")
+    page.wait_for_selector('#oblique[aria-pressed="true"]')
+    page.wait_for_selector('#pins .pin:visible')
+    assert page.get_attribute("#walk","aria-pressed")=="false"
+    assert page.eval_on_selector_all("#pins button:visible", """pins => {
+      const rects=pins.map(pin=>pin.getBoundingClientRect());
+      return rects.every((a,i)=>rects.slice(i+1).every(b=>
+        a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top));
+    }"""), "Overlapping map labels"
     page.click("#expand")
     for alias in ("博学楼B座","博学楼F座","崇实楼","凤鸣会堂","德馨楼","语心报告厅"):
         page.fill("input",alias)

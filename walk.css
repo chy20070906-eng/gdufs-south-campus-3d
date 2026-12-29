@@ -1,7 +1,7 @@
 /* Shared view switch and first-person display. */
 header { position:relative; z-index:4 }
 header #views { top:50%; left:50%; transform:translate(-50%,-50%); background:#f0f3f1; border-radius:12px }
-header #views button { padding:8px 15px }
+header #views button { padding:8px 15px; transition:none }
 .location { display:none }
 #scene:focus { outline:none }
 #walk-here { background:var(--pine); color:white; padding:9px; margin-bottom:13px; width:100% }
