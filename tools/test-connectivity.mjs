@@ -6,9 +6,10 @@ import { layout } from './props.mjs';
 import { approach, viewpoints } from '../outside.js';
 import { createCollision } from '../collision.mjs';
 import { fullView } from '../minimap.js';
+import { roomObstacles } from '../roomkit.mjs';
 
 const { features, walk, inside, outside } = layout();
-const world = createCollision(features, walk, [...inside.obstacles, ...outside.obstacles]);
+const world = createCollision(features, walk, [...inside.obstacles, ...outside.obstacles,...roomObstacles(walk,1)]);
 const { left, top, width } = fullView;
 const size = Math.ceil(width) + 1;
 const point = i => [left + i % size, top - Math.floor(i / size)];

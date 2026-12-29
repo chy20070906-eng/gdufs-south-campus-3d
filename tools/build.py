@@ -10,11 +10,16 @@ import bpy
 from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from geometry import (ROOT, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU, Z, FLOOR, CEILING, SLAB,
-                      arcade_plan, OPEN_WIDTH,
-                      HEAD, DOOR_WIDTH, PITCH, BANDS, LISTED, ROAD_WIDTH, Mesh, collection,
+from geometry import (ROOT, DATA, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU, Z, FLOOR, CEILING, SLAB,
+                      arcade_plan, OPEN_WIDTH, OPEN_GROUND, ENTRY_SHIFT,
+                      HEAD, DOOR_WIDTH, WIDTHS, PITCH, BANDS, LISTED, ROAD_WIDTH, Mesh, collection,
                       edges, loop, normal, entrance, inside)
 import grounds
+import interiors
+import landmarks
+import auditoria
+import bicycles
+from floorplan import plan_for, LINKS
 from architecture import facade_layers, architectural_roof, end_wall, clock, lab_front, Face
 
 
@@ -42,6 +47,16 @@ PALETTE = {
     "Plaster": "fff9f0", "Lamp": "fff4d4",
     "Rose paving": "ca8b74", "Road gold": "deb14b", "Gate stone": "a85e50",
     "Petal": "c43845", "Coral": "fa6357", "Bloom": "c62480", "Pink": "fc69b8",
+    "Terrazzo": "ddd9cb", "Ceiling": "f6f4ef", "Handrail": "5c453a",
+    "Caution": "dfa433", "Stair trim": "585e65", "Cream tile": "f2ebdd",
+    "Ochre tile": "d99460", "Rose granite": "bc837d", "Shadow glass": "243847",
+    "Hall stone": "ce9184", "Silver zinc": "c6ced6", "Art tile": "c18070",
+    "Mirror": "577992", "Enamel": "e2e6e7", "Jade": "376450",
+    "Fired brick": "953f2d", "Scarlet": "de2910", "Gold": "ffde00",
+    "Frond": "32652e", "Frond shade": "285634", "Palm top": "648e42",
+    "Velvet carpet":"87363b","Burgundy":"8c2833","Velvet back":"472837",
+    "Stage green":"123e39","Stage green dark":"092925","Night":"161920",
+    "Stage wall":"985233","Stage floor":"c18a56","Beech":"d8ac70","Walnut":"673a28",
 }
 
 
@@ -50,7 +65,7 @@ def setup():
     scene = bpy.context.scene
     scene.unit_settings.system = 'METRIC'
     scene["attribution"] = CREDIT
-    scene["notice"] = "教学区示意，高度、立面、门位、首层室内、路宽和绿化均为占位。非导航地图。"
+    scene["notice"] = "教学区外观研究。层高、室内、楼梯、门位、路宽和绿化均为示意占位。非导航地图。"
     scene.view_settings.view_transform = 'Standard'
     bpy.context.preferences.filepaths.save_version = 0
     for name, color in PALETTE.items():
@@ -80,7 +95,7 @@ def setup():
             region.view_distance = 635
 
 
-def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing):
+def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans, details):
     def xy(v):
         return [round(v.x, 7), round(v.y, 7)]
 
@@ -88,10 +103,17 @@ def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing):
     for key, edge in ENTRANCE.items():
         c, out = entrance(key)
         doors.append({"id": key, "center": xy(c), "out": xy(out), "edge": edge})
+        if key in WIDTHS:
+            doors[-1]["width"] = WIDTHS[key]
+        if key in OPEN_GROUND:
+            doors[-1]["open"] = True
+        if key in ENTRY_SHIFT:
+            doors[-1]["shift"] = ENTRY_SHIFT[key]
         if key in STEPS:
             doors[-1]["stairs"]=STEPS[key]
     data = {"credit": CREDIT, "source": "campus.json", "license": "ODbL-1.0",
-            "placeholder": "首层、门位、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
+            "placeholder": "室内、门位、楼梯、连廊通行、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
+            "storeys":plans, "links":LINKS, "landmarks":details,
             "doors": doors, "bridges": bridges, "plazas": plazas, "posts": POSTS,
             "inferredCourts": courts, "front":front, "arcades":arcades, "swing":swing,
             "boundary": list(map(xy, outline)), "trees": [xy(p) for p,r in trees],
@@ -116,9 +138,10 @@ def roof_seams(mesh, rings, z):
                 mesh.beam(u*t+v*(lo+.6), u*t+v*(hi-.6), .20, z, .1, "Seam")
 
 
-def tile_and_light(m, rings, c, u, v):
+def tile_and_light(m, rings, c, u, v, pitch):
     """Clip floor joints and lighting rows by even-odd fill, including all courtyards."""
     step = 1.5
+    ceiling=pitch-.40
     for direction, (x_axis, y_axis) in enumerate(((u,v), (v,u))):
         uv = [[((p-c).dot(x_axis), (p-c).dot(y_axis)) for p in poly] for poly in rings]
         xs = [x for x,y in uv[0]]
@@ -134,12 +157,12 @@ def tile_and_light(m, rings, c, u, v):
                 b = origin + y_axis*(hi-.09)
                 m.strip(a, b, .015, FLOOR+.003+direction*.001, "Grout")
                 if k % 2 == 0:
-                    m.strip(a, b, .024, CEILING-.006-direction*.002, "Seam", down=True)
+                    m.strip(a, b, .024, ceiling-.006-direction*.002, "Seam", down=True)
                 if direction == 0 and k % 4 == 0:
                     for j in range(math.ceil((lo+1.05)/6), math.ceil((hi-1.05)/6)):
                         p = origin + y_axis*(6*j)
-                        m.box(p, y_axis, 1.7, .54, 3.65, .11, "Seam")
-                        m.strip(p-y_axis*.8, p+y_axis*.8, .46, 3.645, "Lamp", down=True)
+                        m.box(p, y_axis, 1.7, .54, ceiling-.13, .13, "Seam")
+                        m.strip(p-y_axis*.8, p+y_axis*.8, .46, ceiling-.136, "Lamp", down=True)
 
 
 def lobby_wall(m, a, b, base):
@@ -167,15 +190,18 @@ def lobby_wall(m, a, b, base):
             m.box(center+u*(length/bays*t), u, .057, .14, .94, 2.24, "Aluminium")
 
 
-def portal(m, c, u, out):
-    """Clear opening 4.8 × 3.25 m. Animated leaves and sign belong to the viewer."""
-    half = DOOR_WIDTH/2
+def portal(m, c, u, out, key):
+    """Animated leaves and sign belong to the viewer."""
+    width=WIDTHS.get(key,DOOR_WIDTH)
+    half = width/2
     for sign in (-1,1):
         p = c + u*(half+.16)*sign
         m.box(p, u, .32, .50, 0, SLAB, "Frame")
         m.box(p, u, .095, .54, FLOOR, HEAD-FLOOR, "Copper")
-    m.box(c, u, DOOR_WIDTH, .50, HEAD, SLAB-HEAD, "Frame")
-    m.box(c, u, DOOR_WIDTH, .72, .05, FLOOR-.05, "Travertine")
+    m.box(c, u, width, .50, HEAD, SLAB-HEAD, "Frame")
+    m.box(c, u, width, .72, .05, FLOOR-.05, "Travertine")
+    if key in ("library","hall","art"):
+        return
     # An understated metal canopy, flush with the first overhead slab.
     m.box(c+out*1.22, u, 7.82, 2.52, 3.68, .18, "Steel")
     m.box(c+out*2.49, u, 7.93, .12, 3.51, .39, "Aluminium")
@@ -185,14 +211,20 @@ def portal(m, c, u, out):
         m.strip(p-u*.68, p+u*.68, .16, 3.644, "Lamp", down=True)
 
 
-def lobby(group, f, rings, base, arcades):
+def lobby(group, f, rings, base, arcades, plan):
     key = f["id"]
     c, out = entrance(key)
     u = -normal(out)
     floor, walls, entry = Mesh(), Mesh(), Mesh()
     floor.prism(rings, .005, FLOOR, "Travertine")
-    walls.prism(rings, CEILING, SLAB, "Plaster")
-    tile_and_light(walls, rings, c, u, out)
+    tile_and_light(walls, rings+interiors.voids(plan), c, u, out, plan["pitch"])
+    if key in OPEN_GROUND:
+        interiors.pilotis(walls,entry,key,c,u,out,rings,plan)
+        note = "博学楼架空层 · 开敞范围、柱距、梁与灯位均为推定占位"
+        floor.object(group,"首层地坪",f,note)
+        walls.object(group,"架空层柱网与梁",f,note)
+        entry.object(group,"架空层导牌",f,note)
+        return
     openings={}
     for route in arcades:
         for ring,part in ((0,route["outer"]),(route["ring"]+1,route["inner"])):
@@ -212,12 +244,12 @@ def lobby(group, f, rings, base, arcades):
             elif r == 0 and end_wall(key,i):
                 walls.box((a+b)*.5,(b-a).normalized(),(b-a).length,.36,0,SLAB,base)
             elif r == 0 and i == ENTRANCE[key]:
-                offset = u*(DOOR_WIDTH/2+.31)
+                offset = u*(WIDTHS.get(key,DOOR_WIDTH)/2+.31)
                 lobby_wall(walls, a, c-offset, base)
                 lobby_wall(walls, c+offset, b, base)
             else:
                 lobby_wall(walls, a, b, base)
-    portal(entry, c, u, out)
+    portal(entry, c, u, out, key)
     note = "首层及门位、室内铺装、窗、灯具与雨棚均为占位，非真实室内布局"
     for mesh, part in [(floor, "首层地坪"), (walls, "首层墙窗与天花"), (entry, "入口与雨棚")]:
         mesh.object(group, part, f, note)
@@ -232,11 +264,23 @@ def building(f, rings, arcades):
     h = levels*pitch + .65
     base = {"library": "Granite", "lab": "Apricot", "art": "Tile",
             "teaching": "Porcelain", "hall": "Sandstone", "b8": "Ash"}.get(key, "Porcelain")
-    body.prism(rings, SLAB, h, base, "Roof")
-    lobby(group, f, rings, base, arcades)
-    roof.prism(rings, h, h+.38, "Rim", "Roof")
+    plan=plan_for(f,levels,pitch,STEPS.get(key,{}).get("rise",0),arcades)
+    interiors.shell(body,plan,rings,base,h)
+    interiors.add_levels(group,f,plan,rings)
+    auditoria.build(group,f,plan)
+    lobby(group, f, rings, base, arcades,plan)
+    terrace=plan.get("terrace")
+    profile=[loop(terrace["upper"])]+rings[1:] if terrace else rings
+    roof.prism(profile, h, h+.38, "Rim", "Roof")
     if key in ("library", "hall", "b8", "art"):
-        roof_seams(roof, rings, h+.38)
+        roof_seams(roof, profile, h+.38)
+    if terrace:
+        for patch in terrace["roofs"]:
+            poly=loop(patch)
+            z=terrace["low"]*pitch+.21
+            roof_seams(roof,[poly],z)
+            for a,b in edges(poly):
+                roof.beam(a,b,.48,z,.37,"Rim")
     architectural_roof(roof,key,rings[0],h)
     for r, poly in enumerate(rings):
         for i, (a,b) in enumerate(edges(poly)):
@@ -244,19 +288,29 @@ def building(f, rings, arcades):
             if length < .2:
                 continue
             apron.beam(a,b,4.8,.008,.045,"Gravel",2.7)
-            roof.beam(a,b,.38,h+.35,.49,"Tile",.15)
+            low=terrace and not r and i in terrace["edges"]
+            edge_levels=terrace["low"] if low else levels
+            edge_h=edge_levels*pitch+.65
+            cut=profile[0][-1] if key=="library" and not r and i==8 else b
+            if not low:
+                roof.beam(a,cut,.38,h+.35,.49,"Tile",.15)
             if key=="lab" and r==0 and i==9:
                 lab_front(group,f,a,b,h)
                 continue
             overhang = 2.35 if key in ("lab","hall","library") else .75
-            roof.beam(a,b,overhang,h-.14,.46,"Sunshade" if key=="library" else "Rim",overhang*.53)
-            facade_layers(Face(facade,a,b),Face(roof,a,b),key,r,i,h,pitch,levels,base)
+            roof.beam(a,cut,overhang,edge_h-.17-(.4 if low else 0),.46,
+                      "Sunshade" if key=="library" else "Rim",overhang*.53)
+            if not r and interiors.link_edge(key,i):
+                continue
+            facade_layers(Face(facade,a,b),Face(roof,a,b),key,r,i,edge_h,pitch,edge_levels,base)
     note = "OSM 轮廓 · 结合公开照片的外观研究，尺寸、不可见立面、屋顶及铺地均为推定占位"
     if key == "library":
         note = "OSM 外轮廓 · 校方索引列六层及三角形留空。内院、层高、幕墙和屋顶细节为推定占位"
-    if key in ("art","hall","b8"):
-        note = "OSM 轮廓 · 外立面证据有限，造型、屋面与高度为低置信度占位"
-    for mesh, part in [(body, "体块"), (roof, "屋面"), (facade, "立面"), (apron, "铺地")]:
+    if key in ("art","hall"):
+        note = "OSM 轮廓 · 正面与屋顶参考校方航拍，翼楼、背面、高度与室内均为推定占位"
+    if key=="b8":
+        note = "OSM 轮廓 · 前厅参考新闻照片。两翼、屋面与高度为低置信度占位"
+    for mesh, part in [(body, "楼体与窗洞"), (roof, "屋面"), (facade, "立面"), (apron, "铺地")]:
         mesh.object(group, part, f, note)
     if key == "B":
         clock(group,f,rings[0])
@@ -267,12 +321,13 @@ def building(f, rings, arcades):
             if not part.name.endswith("铺地"):
                 part.location.z += STEPS[key]["rise"]
         grounds.entry_stairs(group,f,rings,STEPS[key])
+    return plan
 
 
 def bridge(group, f, rings):
     m = Mesh()
     for i in range(1, f['levels']):
-        z = i * PITCH
+        z = i * PITCH + FLOOR - .37
         m.prism(rings, z, z+.37, "Porcelain")
         for a, b in edges(rings[0]):
             if (b-a).length > 7:
@@ -289,6 +344,7 @@ def bridge(group, f, rings):
 def road(group, f):
     m = Mesh()
     line = loop(f["outer"])
+    crossing = Vector((*DATA["anchors"]["crossing"]["point"],0))
     # Mitered edges share a cross-section at each centreline sample.
     normals = [normal((b-a).normalized()) for a,b in zip(line,line[1:])]
     joins = [normals[0]]
@@ -300,12 +356,36 @@ def road(group, f):
         for w, z, color in [(ROAD_WIDTH+4, .075, "Paving"), (ROAD_WIDTH, .12, "Asphalt")]:
             u,v = joins[i]*(w/2), joins[i+1]*(w/2)
             m.prism([[a+u,b+v,b-v,a-u]], z-.052, z, color)
-        # Graphic centre line for readability; not a record of traffic markings.
+        # Low kerbs and intermittent surface drains. Leave breaks near
+        # junctions. The segment lengths come from OSM. Pavement, joints,
+        # grate spacing and the exact extent of paint are illustrative.
+        tangent=d.normalized()
+        lab_side=f["id"]=="r1389981432" and a.y>-100 and b.y>-100
+        if d.length>6.1:
+            for side in [-1,1]:
+                w=normal(tangent)*side
+                start=a+tangent*(4.12 if (a-crossing).length<.1 else min(4.75 if not i else .30,d.length*.24))
+                end=b-tangent*(4.12 if (b-crossing).length<.1 else min(4.75 if i==len(line)-2 else .30,d.length*.24))
+                # Finish pavement outside the vehicle surface, without
+                # raised geometry across the marked crossing at A.
+                m.beam(start+w*4.11,end+w*4.11,.19,.066,.112,"Stone")
+                m.strip(start+w*4.243,end+w*4.243,.063,.078,"Dark paving")
+                m.strip(start+w*3.708,end+w*3.708,.095,.127,
+                        "Road gold" if lab_side else "Stripe")
+                for j in range(13,int(d.length)-3,33):
+                    p=a+tangent*j+w*3.921
+                    m.box(p,tangent,.776,.197,.122,.017,"Graphite")
+                    for q in range(-5,6):
+                        m.box(p+tangent*(q*.067),tangent,.028,.184,.14,.012,"Steel")
+        # The 2022 flyover shows a yellow line by the laboratory.
         if d.length > 10:
             count = int(d.length/6)
             for k in range(count):
-                m.box(a+d*((k+.5)/count), d.normalized(), 2.8, .22, .128, .01, "Stripe")
-    m.object(group, "校内道路", f, "OSM 中心线 · 路宽、铺装与标线占位")
+                p=a+d*((k+.5)/count)
+                if (p-crossing).length<5.7:
+                    continue
+                m.box(p,tangent,2.8,.157,.128,.01,"Road gold" if lab_side else "Stripe")
+    m.object(group, "校内道路", f, "OSM 中心线 · 路宽、铺装、路缘石、水箅与标线占位")
 
 
 def lake(group, f, rings):
@@ -317,7 +397,7 @@ def lake(group, f, rings):
 
 
 # A display plinth around the selected objects, NOT a campus boundary.
-BORDER = loop([(-221, 13), (-206, -45), (-161,-111), (-49,-201),
+BORDER = loop([(-221, 13), (-206, -45), (-161,-111), (-81,-212), (-37,-234),
                (74,-228), (131,-193), (254,-100), (320,24), (233,132),
                (92,331), (84,375), (-132,372), (-190,273), (-219,157)])
 
@@ -375,11 +455,12 @@ def timber(m, p, r):
 # Designed sight lines to the clock and library are open. Rows of trees and
 # paving recall the southern plaza photographs. None are survey positions.
 PUBLIC_GARDEN = [
-    (10,-99,5.65), (6,-116,4.5), (-23,-121,4.8), (19,-92,4.1),
-    (10,-79,5.75), (1,-79,4.55), (2,-90,4.3), (-17,-48,4.23),
-    (41,-51,4.05), (21,-53,4.38), (44,-91,4.62), (15,-110,4.6),
-    (32,-111,5.2), (47,-82,4.23), (47,-106,4.81), (8,-129,4.5),
-    (4,-53,5.25), (-81,141,4.03), (-99,186,4.46), (-86,185,4.24),
+    (11,-95,6.35), (5,-113,5.6), (-23,-121,4.8), (11,-107,5.61),
+    (7,-77,6.65), (1,-79,4.55), (2,-96,5.3), (-17,-48,4.23),
+    (41,-51,4.05), (33,-72,6.38), (44,-94,4.62), (11,-119,6.06),
+    (32,-109,5.82), (47,-82,5.73), (47,-106,4.81), (8,-129,5.63),
+    (32,-97,6.82), (30,-116,5.86), (30,-128,6.17), (11,-59,5.71),
+    (4,-53,5.25), (-99,186,4.46), (-86,185,4.24),
     (-53,143,4.49), (-36,176,4.59), (-38,197,4.24), (14,186,4.24),
     (31,192,4.36), (7,164,4.54), (-51,210,4.39), (-78,187,4.26),
     (79,17,3.75), (54,71,3.8),
@@ -470,6 +551,8 @@ def preview_objects():
             obj = mesh.object(layer, name, FEATURES[key],
                               "网页漫游的静态占位陈设 · 碰撞、门和文字由 Three.js 控制")
             obj["previewOnly"] = True
+            if "floor" in group:
+                obj["storey"]=group["floor"]
 
 
 def main():
@@ -480,7 +563,7 @@ def main():
     roads = collection("道路 · 宽度占位")
     crossings = collection("连廊 · 架空占位")
     ground(site, outline)
-    polygons, lines = [], []
+    polygons, lines, plans = [], [], []
     courts=[grounds.library_court()]
     arcades=arcade_plan()
     for f in FEATURES.values():
@@ -495,7 +578,7 @@ def main():
                 rings.append(loop(court["ring"]))
         polygons.append(rings[0])
         if f["kind"] == "building":
-            building(f, rings, [a for a in arcades if a["id"]==f["id"]])
+            plans.append(building(f, rings, [a for a in arcades if a["id"]==f["id"]]))
         elif f["kind"] == "bridge":
             bridge(crossings, f, rings)
         else:
@@ -504,14 +587,23 @@ def main():
     plazas = grounds.plaza(site)
     front, avenue = grounds.front_axis(site)
     swing=grounds.pocket_park(site)
+    details=landmarks.create(site,front)
+    bicycles.build(site,details)
     reserve = [loop(p) for p in plazas]+[avenue]
+    reserve.extend(loop(p) for p in details["paths"]+details["blocks"])
+    reserve.extend(loop(p) for p in (
+        [(-68,-214),(-20,-222),(3,-171),(-52,-177)],
+        [(-83,-124),(-58,-124),(-58,-106),(-83,-106)],
+        [(-19,-183),(54,-183),(54,-150),(-19,-150)],
+        [(-123,94),(-26,109),(-20,146),(-94,154)],
+        [(0,128),(39,127),(38,159),(-1,158)]))
     for bridge_data in bridges:
         a,b=loop(bridge_data["approach"])
         v=normal((b-a).normalized())*7.5
         reserve.append([a+v,b+v,b-v,a-v])
     planted = grounds.garden_trees(arcades,front) + grounds.lab_garden(site,bridges)
     trees = landscape(site, outline, polygons+reserve, lines, planted)
-    write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing)
+    write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans,details)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out / "campus.glb"), export_format='GLB',

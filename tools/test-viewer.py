@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 STOPS = [
-    ("A", "查看黑板"), ("B", "查看黑板"), ("C", "查看黑板"), ("D", "查看黑板"),
+    ("A", "架空层"), ("B", "查看黑板"), ("C", "架空层"), ("D", "查看黑板"),
     ("teaching", "查看黑板"), ("lab", "查看演示"), ("library", "翻开书页"),
     ("hall", "阅读海报"), ("art", "阅读展签"), ("b8", "阅读海报"),
 ]
@@ -30,15 +30,15 @@ def check(browser, url):
             page.set_content(archive.read("campus-walk.html").decode("utf-8"))
     page.wait_for_selector("#loading", state="hidden")
     page.wait_for_selector("main.walking #places")
-    page.wait_for_function("document.querySelector('#here').dataset.site === 'tower'")
+    page.wait_for_function("document.querySelector('#here').dataset.site === 'A'")
     assert page.locator("#stops button").count() == len(STOPS) + 1
 
     # The map modal works over the current first-person view. Invalid clicks
     # must leave it open and must not move the player.
     page.keyboard.press("m")
     page.wait_for_selector("#travel[open]")
-    assert page.locator("#atlas-labels button").count()==len(STOPS)+4
-    assert page.locator("#viewpoints button").count()==8
+    assert page.locator("#atlas-labels button").count()==len(STOPS)+5
+    assert page.locator("#viewpoints button").count()==12
 
     def click_map(x,y):
         rect=page.locator("#atlas").bounding_box()
@@ -47,7 +47,7 @@ def check(browser, url):
 
     click_map(100,30)
     page.wait_for_selector("#travel-status.invalid")
-    assert page.locator("#here").get_attribute("data-site")=="tower"
+    assert page.locator("#here").get_attribute("data-site")=="A"
     click_map(112,25)
     page.wait_for_function("document.querySelector('#range').innerText.includes('F 座侧桥')")
     page.click("#mini")
@@ -110,6 +110,12 @@ def check(browser, url):
         page.click("#places")
         page.locator("#stops button").nth(index).click()
         page.wait_for_function("document.querySelector('#here').dataset.site === '"+name+"' && "+outside)
+        if label=="架空层":
+            forward_until("document.querySelector('#range').innerText.includes('架空层')")
+            assert '玻璃门' not in page.inner_text("#interact")
+            forward_until("!document.querySelector('#here').innerText.startsWith('1F')")
+            print(name, "open pilotis crossed",flush=True)
+            continue
         forward_until(action.format("打开玻璃门"))
         page.keyboard.press("e")
         page.wait_for_function(action.format("关闭玻璃门") +

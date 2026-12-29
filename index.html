@@ -14,9 +14,13 @@
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="noon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2m-15.6 0 2-2m11.6-11.6 2-2"/></symbol>
+    <symbol id="dusk" viewBox="0 0 24 24"><path d="M1 17h22M4 21h16M7 17a5 5 0 0 1 10 0M12 9V3m-3 3 3 3 3-3M2 11l2 2m16 0 2-2"/></symbol>
+    <symbol id="night" viewBox="0 0 24 24"><path d="M20.7 14.4A9 9 0 1 1 9.5 3.2 8.7 8.7 0 0 0 20.7 14.4Z M17 2v6m-3-3h6"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="steps" viewBox="0 0 24 24"><path d="M2 20h5v-5h5v-5h5V5h5M3 10l6-6M4 4h5v5"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16m6-10-2 2 2 2"/></symbol>
@@ -103,6 +107,10 @@
         <span class="where"><strong id="here">教学区</strong><small id="range">切换地点</small></span>
         <svg><use href="#down"/></svg>
       </button>
+      <div id="level-tools">
+        <button id="floor-picker" aria-haspopup="dialog" title="楼层地图与传送 (L)"><svg><use href="#steps"/></svg><span>楼层地图</span><kbd>L</kbd></button>
+        <button id="device" title="操作室内设备 (Q)" hidden></button>
+      </div>
       <div id="destinations" class="card" hidden>
         <h2>前往示意入口</h2>
         <div id="stops"></div>
@@ -113,6 +121,10 @@
       </button>
       <div id="arrived" role="status" hidden></div>
       <div id="aim"></div>
+      <div id="camera-tools">
+        <button id="photo" title="保存带署名的场景照片 (P)">拍照</button>
+        <button id="restore-view" title="显示漫游界面 (H)">返回漫游</button>
+      </div>
       <div id="pad" aria-label="拖动摇杆行走"><div id="stick"></div></div>
       <div id="guide"><kbd>W A S D</kbd> 行走 <i></i><kbd>Shift</kbd> 快走 <i></i><svg><use href="#mouse"/></svg> 拖动转头 <i></i><kbd>E</kbd> 互动</div>
       <div id="actionbar">
@@ -120,7 +132,8 @@
         <div id="hint">走近玻璃门，按 E 或点击开门</div>
       </div>
       <div id="quick">
-        <button id="face-door" aria-label="面向最近入口或本楼出口" title="面向最近入口或本楼出口 (F)"><svg><use href="#target"/></svg></button>
+        <button id="time-light" aria-label="切换模拟时段"><svg><use href="#noon"/></svg></button>
+        <button id="face-door" aria-label="面向入口、楼梯或房门" title="面向入口、楼梯或房门 (F)"><svg><use href="#target"/></svg></button>
         <button id="reset-walk" aria-label="回到最近入口外" title="回到最近入口外"><svg><use href="#reset"/></svg></button>
         <button id="instructions" aria-label="漫游操作说明" title="漫游操作说明"><svg><use href="#question"/></svg></button>
         <button id="fullscreen" aria-label="切换全屏" title="切换全屏"><svg><use href="#expandScreen"/></svg></button>
@@ -131,6 +144,7 @@
   <dialog id="travel" aria-labelledby="travel-title">
     <div class="travel-head">
       <h2 id="travel-title"><svg><use href="#plan"/></svg>地图传送</h2>
+      <label class="via"><input type="checkbox" id="walk-map">步行前往</label>
       <form method="dialog"><button aria-label="关闭地图"><svg><use href="#close"/></svg></button></form>
     </div>
     <p id="travel-status" role="status">点楼栋到入口，点空地或桥面直接前往</p>
@@ -148,13 +162,43 @@
     <div class="travel-legend"><span>当前位置</span><span>示意入口</span><span>桥位近似</span></div>
     <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   </dialog>
+  <dialog id="floors" aria-labelledby="floor-title">
+    <div class="travel-head">
+      <h2 id="floor-title"><svg><use href="#steps"/></svg>楼层地图</h2>
+      <label class="via"><input type="checkbox" id="walk-floor">步行前往</label>
+      <form method="dialog"><button aria-label="关闭楼层地图"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <div class="floor-toolbar">
+      <select id="floor-site" aria-label="选择建筑"></select>
+      <div id="floor-tabs" role="group" aria-label="选择楼层"></div>
+    </div>
+    <div class="floor-body">
+      <div class="floor-chart">
+        <canvas id="floor-diagram" width="1024" height="632" aria-label="楼层示意，点彩色房间或楼梯可前往。也可从旁边的列表选择。"></canvas>
+        <div class="floor-key"><span>楼梯</span><span>房间</span><span>电梯</span><span>你在这里</span></div>
+      </div>
+      <div id="floor-stops"></div>
+    </div>
+    <p id="floor-tip"></p>
+    <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </dialog>
+  <dialog id="lift-dialog" aria-labelledby="car-name">
+    <div class="travel-head">
+      <h2 id="car-name">乘坐电梯</h2>
+      <form method="dialog"><button aria-label="取消乘梯"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <p>选择目的楼层。开门后自动进入轿厢，到站后自动走出。</p>
+    <div id="car-keys"></div>
+    <small>设备位置和运行过程为互动示意</small>
+  </dialog>
   <dialog id="credits">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2>资料与许可</h2>
-    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。本版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路、语心湖和 3 座推定石桥。生活区未建模。</p>
+    <p>广东外语外贸大学大学城校区（南校区）教学区的非官方三维示意。本版包括 10 个建筑单体或建筑群、2 处连廊、6 段校内道路、语心湖和 3 座推定石桥。室内共建 46 个示意楼层。生活区未建模。</p>
     <h3>哪些信息有依据？</h3>
     <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">平面数据</a>与<a href="./data/walk.json" target="_blank" rel="noopener">漫游数据</a>按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
-    <p>钟楼、临湖立面、图书馆和石桥参考校方相册。新楼名与过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。钟楼与桥位、楼高、不可见立面、门位、室内和绿化均为推定占位。底板不代表校界，模型不可用于导航。切换鸟瞰后点建筑可查单项来源。</p>
+    <p>立面参考<a href="https://news.gdufs.edu.cn/info/1002/94365.htm" target="_blank" rel="noopener">校方航拍</a>，楼名和过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。A、C 座有架空层。校方记录 B 座五层楼顶有四面墙钟。楼层地图的「有记录」只表示资料提及该房间、用途或建设项目。</p>
+    <p>塔位、桥位、建筑高度、未见立面、门位、房间位置、设备与绿化均有推定。场景中的乘梯和骑行仅为模拟。底板不代表校界，请勿按模型实地导航。鸟瞰中点建筑、楼层地图中点 ↗ 可查资料。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
     <a class="more" href="https://github.com/chy20070906-eng/gdufs-south-campus-3d/blob/main/docs/sources.md" target="_blank" rel="noopener">查看完整资料与授权记录 <svg><use href="#arrow"/></svg></a>
@@ -162,16 +206,25 @@
   <dialog id="help">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2>步行漫游</h2>
-    <p>用 WASD 或 ↑ ↓ 行走，按住 Shift 加速。拖动鼠标转头，← → 转向。双击画面尝试锁定鼠标，按 Esc 解除。按 F 或点右下角准星，原地面向最近入口或本楼出口。</p>
-    <p>手机用左下摇杆行走，在画面上滑动转头。靠近玻璃门时，轻触操作按钮或按 E 开门。进门后沿地毯走近讲台或展台可阅读内容。部分课桌、观众席和长椅可以坐下，再次互动可起身。</p>
-    <p>点左上角切换地点，或在鸟瞰中选楼后点「到这里步行」。点右上角小地图或按 M 打开地图传送。滚轮、双指或加减按钮缩放，放大后可拖动地图。点楼栋前往入口，点空地、桥面或道路直接落地。地图还提供钟楼前庭、语心广场和临湖立面的取景点。北向上，橙点为示意入口。俯视图也能用「地图传送」选点。右下角回转箭头可回到最近的入口外。</p>
-    <p>10 处建筑均可从玻璃门走入首层。地图上的 E、F、G 各自通往临湖架空入口，直走可入内院，E–G 通往组合楼的示意教室。点「秋千」前往 G 座南侧小园，走近后互动可坐下或起身。</p>
-    <p>入口、穿行路线、室内、设备布置和秋千位置均为推定占位，不可作实地导航。</p>
+    <div class="help-options"><button id="sound" aria-pressed="false">开启音效 (V)</button><button id="compose">取景模式 (H)</button></div>
+    <p><b>从 A 座出发</b>　按住 W 穿过架空层，按 F 看向楼梯。自己走上台阶，在平台折返，或在梯口按 E 跟随上楼。C 座也可直穿。其他主入口走近后按 E 开门。</p>
+    <p><b>在楼内探索</b>　按 L 选楼层和房间，按 E 开门，走进后按 Q 操作设备。电梯前按 E 选层。靠近部分座位按 E 坐下或起身。大会堂与 B8 可上台，在观众席按 Q 切换灯光。</p>
+    <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。E、F、G 可穿向内院。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
+    <p><b>转身与行走</b>　WASD 移动，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除。F 面向入口、楼梯或房门。手机左下摇杆行走，滑动转头，轻触相应按钮互动。</p>
+    <p><b>骑行与拍照</b>　地图点「骑行」再按 E，W 前进、S 刹车、A D 转向，按 E 下车。T 切换光照，H 隐藏界面，P 保存照片。室内和通行路线均为示意，不能用于实地导航。</p>
+  </dialog>
+  <dialog id="keepsake" aria-labelledby="keepsake-title">
+    <form method="dialog"><button aria-label="关闭纪念地图"><svg><use href="#close"/></svg></button></form>
+    <h2 id="keepsake-title">B 座打印店 · 纪念地图</h2>
+    <p>本机生成的漫游示意图，商店外观和服务为虚拟互动。</p>
+    <img alt="教学区示意图，北向上，标注教学楼与地标">
+    <a id="save-map" download="广外教学区-漫游示意图.png">保存地图 PNG</a>
+    <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   </dialog>
   <dialog id="reading">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2></h2><p></p>
-    <small>室内互动示意 · 非校方发布</small>
+    <small>漫游互动示意 · 非校方发布</small>
   </dialog>
   <script type="module">
     const offline = document.getElementById('offline-model');

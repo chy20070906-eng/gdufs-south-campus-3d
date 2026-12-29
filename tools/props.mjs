@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three/build/three.module.min.js';
 import { furnish } from '../furnishings.js';
 import { buildOutdoors } from '../outside.js';
+import { addRoomFurniture } from '../interior.js';
 
 const data = name => JSON.parse(readFileSync(new URL('../data/'+name,import.meta.url),'utf8'));
 export function layout() {
@@ -43,11 +44,18 @@ function geometry(g) {
   return [pts,faces];
 }
 
-export function preview({rooms,entrances,outside}) {
+export function preview({rooms,entrances,outside,walk}) {
   for (const slide of outside.motions.values()) slide(1);
+  const suites=new THREE.Group();
+  for(const plan of walk.storeys) for (const o of plan.rooms) {
+    for(let n=o.first;n<=o.last;n++) {
+      const {g}=addRoomFurniture(suites,plan,o,n);
+      g.userData.storey=n;
+    }
+  }
   const shapes=[], indices=new Map(), groups=[];
   const matrix=new THREE.Matrix4(), color=new THREE.Color();
-  for (const root of [rooms,entrances]) {
+  for (const root of [rooms,entrances,suites]) {
     root.updateMatrixWorld();
     for (const group of root.children) {
       const parts=new Map();
@@ -73,7 +81,9 @@ export function preview({rooms,entrances,outside}) {
           parts.get(name).push([indices.get(o.geometry),surface,matrix.toArray().map(n=>+n.toFixed(7))]);
         }
       });
-      groups.push({id:group.userData.entrance,zone:root===rooms?'室内':'门外',parts:Object.fromEntries(parts)});
+      const floor=group.userData.storey;
+      const zone=floor?floor+'F · '+group.name.split(' · ').at(-1):root===rooms?'室内':'门外';
+      groups.push({id:group.userData.entrance,zone,floor,parts:Object.fromEntries(parts)});
     }
   }
   return {shapes,groups};

@@ -7,7 +7,7 @@ with guessed spans and alignment. No map pixels or georeferencing imported.
 import math
 import random
 
-from geometry import FEATURES, TAU, Z, Mesh, area, edges, loop, normal, entrance, collider, inside
+from geometry import ENTRY_SHIFT, FEATURES, TAU, Z, Mesh, area, edges, loop, normal, entrance, collider, inside
 from architecture import Face
 
 WIDTH=5.8
@@ -183,6 +183,7 @@ def plaza(group):
     m=Mesh()
     anchor,out=entrance("library")
     u=-normal(out)
+    anchor-=u*ENTRY_SHIFT["library"]
     arcade=[anchor+u*t+out*d for t,d in
             [(-62,0),(62,0),(62,66),(49,99),(14,102),(-16,84),(-59,29)]]
     court=loop([(-57,-140),(55,-140),(55,-114),(46,-108),(54,-91),
@@ -200,14 +201,6 @@ def plaza(group):
             m.strip(q,q+out*depth,.24,.04,"Dark paving")
     for d,lo,hi in [(9,-57,59),(22,-57,59),(44,-45,60),(66,-25,58),(83,-11,51)]:
         m.strip(anchor+out*d+u*lo,anchor+out*d+u*hi,1.68,.042,"Path")
-    for p,q in [((3,-139),(4,-41)),((-37,-65),(53,-66)),
-                ((-15,-118),(51,-89)),((1,-62),(48,-109))]:
-        a,b=loop([p,q])
-        direction=normal((b-a).normalized())
-        m.strip(a,b,2.28,.043,"Path")
-        for sign in (-1,1):
-            offset=direction*(1.33*sign)
-            m.strip(a+offset,b+offset,.29,.044,"Dark paving")
     # Raised planters echo the brick court around the library and hall.
     # Their absolute positions and the flagpole location are estimates.
     for xy_pair in [(-99,186),(-86,185),(-53,143),(-36,176),(-38,197),(-51,210)]:
@@ -217,19 +210,8 @@ def plaza(group):
         planter.column(0,0,.42,1.40,.11,"Cap",8)
         planter.column(0,0,.53,1.20,.03,"Soil",8)
         collider(p,1.40,"树池")
-    # A courtyard. The university flag-raising photos show a tall metal pole.
-    p=loop([(8.0,-90.0)])[0]
-    shaft=Face(m,p-u,p+u)
-    shaft.column(0,0,.03,1.42,.18,"Stone",8)
-    shaft.column(0,0,.21,1.19,.20,"Cap",8)
-    shaft.column(0,0,.41,.34,.81,"Steel",12)
-    shaft.column(0,0,1.22,.119,15.5,"Aluminium",12)
-    shaft.column(0,0,16.72,.083,2.14,"Steel",10)
-    shaft.column(0,0,18.86,.121,.21,"Copper",10)
-    shaft.column(.21,0,1.22,.019,17.57,"Steel",6)
-    collider(p,1.42,"旗杆基座")
     m.object(group,"广场铺装",{"id":"plazas","kind":"decor"},
-             "语心广场、钟楼前庭铺装与旗杆，位置范围、图案和尺寸均为占位")
+             "语心广场、钟楼前庭铺装，位置范围、图案和尺寸均为占位")
     return [[xy(p) for p in points] for points in [arcade,court]]
 
 
@@ -253,6 +235,18 @@ def entry_stairs(group,f,rings,spec):
         q.box(0,s,.006,w,run/n+.001,z+.073,"Stone")
         q.box(0,s,z+.045,w+.014,run/n+.026,.035,"Cap")
         q.box(0,s+run/(2*n)-.048,z+.08,w,.036,.003,"Steel")
+        if f["id"]=="hall":
+            # Low planters divide the entrance flight into three paths.
+            for sign in (-1,1):
+                x=3.48*sign
+                q.box(x,s,z-.06,.79,run/n+.007,.39,"Stone")
+                q.box(x,s,z+.33,.842,run/n+.013,.061,"Cap")
+                q.box(x,s,z+.39,.72,run/n,.09,"Soil")
+                q.box(x,s,z+.48,.679,run/n,.19+.081*math.sin(k*3),"Jade")
+                if k>4:
+                    for j in (-1,0,1):
+                        q.box(x+j*.221,s,z+.68,.202,.4,.107,"Petal")
+                collider(q.at(x,s),.42,"凤鸣会堂 · 台阶花池")
     for side in (-1,1):
         x=(w/2-.23)*side
         frame=Face(m,q.at(x,0),q.at(x,landing+run))

@@ -6,7 +6,7 @@ are modelling choices. Never use these dimensions for surveying or directions.
 import math
 from mathutils import Vector
 
-from geometry import Mesh, PITCH, SLAB, TAU, Z, normal, collider
+from geometry import Mesh, PITCH, SLAB, TAU, Z, normal, collider, FEATURES, ENTRY_SHIFT, loop
 
 
 class Face:
@@ -83,7 +83,7 @@ class Face:
 ENDS = {"A": {1,3}, "B": {9,13}, "C": {2}, "D": {11,15}}
 ORANGE = {"B": {2}, "C": {10}, "D": {1}, "teaching": {33,53,68}}
 GALLERIES = {"A": {4}, "B": {4,5}, "C": {6,12}, "D": {18},
-             "teaching": {4,6,16,17,19,44,45,59,60}, "art": {13,21}}
+             "teaching": {4,6,17,44,45,59,60}, "art": {13,21}}
 FINS = {"teaching": {27,39,49,57,64,72}}
 
 
@@ -105,13 +105,15 @@ def roof_frame(f, h, width=None, span=5.8):
         f.box((j/n-.5)*w,-span/2,h+3.07,.38,span+.34,.52,"Ochre")
 
 
-def blank(f, h):
+def blank(f, h, raised=False):
     """Broad unlettered ceramic end wall. No university logo or inscription."""
     w=f.w
-    f.box(0,.12,0,w,.39,h+.65,"Porcelain")
-    f.box(0,.16,.03,w,.48,.43,"Stone")
+    start=SLAB if raised else 0
+    f.box(0,.12,start,w,.39,h+.65-start,"Porcelain")
+    f.box(0,.16,start+.03,w,.48,.43,"Stone")
     for i in range(1,14):
-        f.panel(0,.32,i*(h+.65)/14,w,.027,"Seam")
+        if i*(h+.65)/14>start:
+            f.panel(0,.32,i*(h+.65)/14,w,.027,"Seam")
     if w > 20:
         for t in (-.43,.43):
             f.glass(t*w,.33,4,2.13,h-6,1.07,4)
@@ -147,6 +149,10 @@ def classroom(f, h, levels, pitch, mat, blue=False, compact=False):
             x = width*(j+.5-a/2)
             color = "Reflect" if (j+2*i)%5==0 or upper else "Teal glass"
             f.glass(x,.081,z+1.04,glass_width,height,1.18,1,glass=color)
+            if blue:
+                blinds(f,x,.094,z+1.046,glass_width-.033,height*.735,j*23+i*39)
+                if not upper and w>18 and (j%3==1 or (j+i)%7==0):
+                    air_unit(f,x+glass_width*.289,.542,z+.19)
             f.panel(x,.13,z+1.04+height*.72,glass_width,.06,"Aluminium")
             if not upper and blue:
                 f.box(x,.20,z-.23,width-.14,.56,1.26,"Powder blue")
@@ -163,6 +169,122 @@ def classroom(f, h, levels, pitch, mat, blue=False, compact=False):
                 x = width*(j+.5-a/2)
                 for side in (-1,1):
                     f.panel(x+side*glass_width/2,.15,z+1.05,.095,height,"Stone")
+
+
+def blinds(f,x,d,z,w,h,code):
+    """Asymmetric pale curtains behind selected window panels."""
+    if code%5 in (0,3):
+        return
+    for i,side in enumerate((-1,1)):
+        width=(.13+.041*((code+2*i)%5))*w
+        mid=x+side*(w-width)*.5
+        f.panel(mid,d,z,width,h,"Curtain" if code%4 else "Sky")
+        for j in range(3):
+            f.panel(mid+width*(j-1)*.257,d+.005,z,.026,h,"Trim")
+
+
+def air_unit(f,x,d,z):
+    # Mounting brackets, casing, fan, ribs, drain and exposed conduit.
+    for sign in (-1,1):
+        f.box(x+.41*sign,d+.278,z-.07,.053,.57,.063,"Steel")
+        f.box(x+.41*sign,d+.059,z-.07,.053,.117,.33,"Steel")
+    f.box(x,d+.289,z,1.116,.44,.72,"Tile")
+    f.box(x+.35,d+.519,z+.34,.282,.046,.31,"Enamel")
+    f.panel(x+.35,d+.55,z+.382,.189,.051,"Frame")
+    # Fan disc in the elevation plane.
+    hub=f.at(x-.168,d+.522,z+.351)
+    pts=[hub+(f.u*math.cos(i*TAU/14)+Z*math.sin(i*TAU/14))*.302 for i in range(14)]
+    f.m.add(pts,[tuple(range(14))],"Graphite")
+    for i in range(7):
+        f.panel(x-.168,d+.535,z+.092+i*.086,.612,.018,"Aluminium")
+    f.panel(x-.16,d+.54,z+.293,.111,.11,"Steel")
+    f.box(x+.645,d+.209,z+.144,.204,.121,.153,"Tile")
+    f.angle(x+.596,d+.19,z+.172,.288,.61,.079,.074,"Enamel")
+    f.box(x+.889,d+.179,z+.764,.072,.077,.492,"Enamel")
+
+
+def flag_front(f,h):
+    """Five pairs on the courtyard side with punched openings above.
+
+    The school flyover at 74 s and the A court anniversary photograph show
+    the orange frame with blue spandrels under a pale upper storey. The
+    position, scale and unseen returns are design assumptions.
+    """
+    x=-8.04
+    w=35.6
+    bay=w/5
+    a=x-w/2
+    b=x+w/2
+    strip=16.61
+    f.panel(x,.079,SLAB,w,h-SLAB-.61,"Porcelain")
+    f.box(x,.215,strip,w+.42,.66,.453,"Ash")
+    f.box(x,.28,12.07,w,.59,1.39,"Ochre")
+    f.box(x,.28,15.96,w,.59,.726,"Ochre")
+    f.box(x,.31,3.82,w,.67,1.21,"Ochre")
+    for j in range(6):
+        s=a+j*bay
+        f.box(s,.231,3.8,.83,.73,12.87,"Ochre")
+        f.box(s,.148,17.07,.389,.45,4.18,"Porcelain")
+    for j in range(5):
+        s=a+(j+.5)*bay
+        f.box(s,.264,13.4,1.38,.602,2.61,"Ochre")
+        for side in (-1,1):
+            t=s+side*bay/4
+            for k in (1,2,3,4):
+                z=PITCH*k
+                width=1.84 if k==3 else (2.86 if k<3 else 3.03)
+                if k==3:
+                    f.box(s+side*(bay*.5-.627),.273,13.35,.822,.629,2.66,"Ochre")
+                if k<3:
+                    f.box(t,.145,z+.11,2.97,.259,.747,"Powder blue")
+                    f.panel(t,.307,z+.787,2.89,.073,"Steel")
+                f.glass(t,.131,z+.91,width,2.389,1.23,1,"Aluminium",
+                        "Teal glass" if (j+k+side)%3 else "Reflect")
+                blinds(f,t,.146,z+.91,width,2.035,j*3+k+side)
+                f.panel(t,.191,z+2.735,width,.041,"Tile")
+                f.box(t,.224,z+.807,width+.157,.539,.101,"Enamel")
+        for k in (1,2):
+            z=PITCH*k
+            f.box(s,.137,z+.103,.234,.387,PITCH-.114,"Tile")
+            f.box(s,.194,z+3.283,bay-.72,.49,1.023,"Tile")
+            f.box(s,.266,z+3.27,bay-.71,.637,.186,"Enamel")
+    f.offset(x,.024,w).rail(17.07,.768,"Steel",.917,1.178,True)
+    f.box(x,.241,20.66,w+.88,1.177,.293,"Rim")
+    for lo,hi in ((-f.w/2,a-.418),(b+.418,f.w/2)):
+        wing=f.offset((lo+hi)/2,0,hi-lo)
+        classroom(wing,h,5,PITCH,"Porcelain",False,compact=hi-lo<6)
+    for s in (b+.53,b+4.32,b+12.16):
+        f.column(s,.472,4.127,.086,16.71,"Porcelain",8)
+    for j in (1,2,3):
+        air_unit(f,b+1.194,.283,j*PITCH+.19)
+
+
+def b_return(f,h):
+    """Clock-side stair turret and two narrow tiled window stacks."""
+    w=f.w
+    mid=-w*.031
+    f.panel(0,.07,SLAB,w,h-SLAB+.31,"Ochre")
+    f.box(mid,.592,SLAB,4.78,1.383,h-SLAB+1.47,"Ochre")
+    f.glass(mid,1.306,4.62,2.17,h-4.18,1.1,8,"Aluminium","Shade")
+    f.box(mid,.614,h+1.34,4.96,1.55,.181,"Rim")
+    for sign in (-1,1):
+        x=mid+sign*5.772
+        f.box(x,.25,SLAB,6.46,.55,1.07,"Brick")
+        for j in range(1,5):
+            z=j*PITCH
+            f.glass(x,.087,z+1.01,5.71,2.141,1.044,1,"Aluminium","Teal glass")
+            blinds(f,x,.105,z+1.021,5.69,2.03,2*j+sign)
+            f.box(x,.244,z+3.229,6.46,.511,1.027,"Ochre")
+            f.box(x,.331,z+3.143,6.64,.679,.129,"Aluminium")
+            f.panel(x,.181,z+2.781,5.68,.06,"Enamel")
+            air_unit(f,x+sign*2.25,.292,z+.29)
+        for s in (-1,1):
+            f.box(x+s*3.031,.21,SLAB,.57,.612,h-SLAB+.22,"Ochre")
+        ew=sign*(w/2-(abs(x)+3.31))
+        if abs(ew)>.23:
+            f.box(sign*w/2-ew*.5,.276,SLAB,abs(ew),.593,h-SLAB+.38,"Ochre")
+    f.box(0,.28,h+.311,w+.35,.76,.117,"Rim")
+
 
 
 def court_windows(f,h):
@@ -299,8 +421,9 @@ def flights(f, z, pitch, run, x, d, depth, step_count=12):
 def clock(group, feature, ring):
     """Clock and switchback stair visible in two published campus views.
 
-    The photo alignment to B's northeast corner is a hypothesis. The clock
-    hands are decorative, and do not display wall time.
+    The school identifies the clock on B's roof, four faces, diameter ~4 m.
+    Precise corner alignment and indices are approximate. Hands use the shaft
+    as pivot. The web viewer updates them without rotating the entire tower.
     """
     m=Mesh()
     glass=Mesh()
@@ -308,7 +431,9 @@ def clock(group, feature, ring):
     u=(ring[5]-ring[4]).normalized()
     o=anchor-u*3.74-normal(u)*2.13
     f=Face(m,o-u*3.59,o+u*3.59)
-    f.box(0,-.4,SLAB,7.12,5.74,32.14,"Tile")
+    # The clock tower overlaps the circulation core. Its crown is above
+    # the occupied levels, never a solid cuboid cutting across the stairwell.
+    f.box(0,-.4,21.64,7.12,5.74,14.30,"Tile")
     # Concrete base is recessed to the OSM wall. The projecting stair is above it.
     f.box(0,1.99,0,7.10,.58,SLAB,"Recess")
     f.glass(0,2.39,.32,6.18,3.40,1.29,2,glass="Teal glass")
@@ -324,15 +449,18 @@ def clock(group, feature, ring):
     f.box(-3.29,3.21,SLAB,.55,2.24,32.28,"Tile")
     f.box(3.34,3.21,SLAB,.54,2.24,32.30,"Tile")
     f.box(0,3.31,26.56,7.13,1.99,9.50,"Porcelain")
-    f.box(3.63,.41,SLAB,.63,8.05,33.29,"Apricot")
-    f.box(-3.61,.38,SLAB,.35,7.91,32.74,"Ochre")
+    f.box(3.63,3.31,SLAB,.63,2.25,33.29,"Apricot")
+    f.box(-3.61,3.32,SLAB,.35,2.03,32.74,"Ochre")
+    f.box(-3.61,-.43,21.62,.35,6.72,14.91,"Ochre")
+    f.box(3.63,-.43,21.62,.63,6.72,15.44,"Apricot")
     for side in (-1,1):
-        f.box(side*3.98,.64,SLAB,.08,.12,31.40,"Burnt sienna")
+        f.box(side*3.98,2.39,SLAB,.08,.12,31.40,"Burnt sienna")
     for z in (28.0,34.0):
         f.box(0,.47,z,8.19,9.39,.24,"Brick")
         f.box(0,.46,z+.23,8.25,9.49,.071,"Ash")
     # Each dial is built from raised indices and two hands in a vertical plane.
-    for axis,depth in ((u,4.33),(-u,3.30),(-f.v,3.99),(f.v,3.82)):
+    dials=((u,4.33),(-u,3.30),(-f.v,3.99),(f.v,3.82))
+    for face,(axis,depth) in enumerate(dials):
         front=o+normal(axis)*depth
         side=Face(m,front-axis*3.20,front+axis*3.20)
         side.box(0,0,28.36,6.4,.094,5.60,"Clock")
@@ -340,15 +468,26 @@ def clock(group, feature, ring):
         for j in range(12):
             a=j*TAU/12
             dx,dz=math.sin(a),math.cos(a)
-            side.angle(dx*1.66,.113,z+dz*1.66,dx*.56,dz*.56,.14,
-                       .24 if j%3==0 else .14,"Graphite")
-        for j,r,weight,offset in ((10.14,1.32,.14,.19),(2.0,1.77,.09,.25)):
+            side.angle(dx*1.51,.113,z+dz*1.51,dx*.49,dz*.49,.14,
+                       .214 if j%3==0 else .128,"Graphite")
+        for label,j,r,weight,offset in (("时针",10+10/60,1.2,.158,.196),("分针",2,1.71,.106,.296)):
             a=j*TAU/12
             dx,dz=math.sin(a),math.cos(a)
-            side.angle(-.28*dx,offset,z-.28*dz,dx*(r+.28),dz*(r+.28),.10,weight,"Graphite")
-        side.box(0,.31,z-.13,.26,.07,.26,"Steel")
+            hand=Face(Mesh(),front-axis,front+axis)
+            hand.angle(-.28*dx,offset,z-.28*dz,dx*(r+.28),dz*(r+.28),.068,weight,"Graphite")
+            obj=hand.m.object(group,"钟楼"+str(face+1)+label,feature,
+                "据校方四面指针型墙钟公告。指针形制为占位，静态模型停在 10:10。")
+            pivot=side.at(0,offset,z)
+            shift=pivot-obj.location
+            for vertex in obj.data.vertices:
+                vertex.co-=shift
+            obj.location=pivot
+            obj["clockHand"]="hour" if label=="时针" else "minute"
+            obj["clockNormal"]=[float(k) for k in side.v[:2]]
+            obj["clockAngle"]=a
+        side.box(0,.366,z-.13,.26,.063,.26,"Steel")
     f.column(3.55,3.71,37,.059,2.96,"Steel")
-    note="校方钟楼照片可见钟面、浅色塔身、橙色侧板及玻璃楼梯。具体位置、高度、四面表盘和时间均为推定占位。"
+    note="B 座五楼楼顶，四面指针型墙钟直径约 4 米。具体位置、高度、指针造型和时间为占位。"
     m.object(group,"钟楼与折返楼梯",feature,note)
     glass.object(group,"钟楼玻璃",feature,note)
 
@@ -491,52 +630,254 @@ def lab_front(group,feature,a,b,h):
 
 
 def library_front(f,h):
-    """Granite flanks, tall silver brise-soleil and a floating canopy."""
-    w=f.w
-    middle=39.0
-    flank=12.4
-    crown=h-3.31
-    f.glass(0,.12,SLAB,w-.4,h-SLAB-.34,1.73,5,"Steel","Dark glass")
-    for j in range(5):
-        f.box(0,.25,SLAB+j*4.49,w,.43,.17,"Steel")
-    for side in (-1,1):
-        xc=side*(middle+flank)/2
-        f.box(xc,.61,SLAB,flank,1.56,crown-SLAB,"Granite")
-        f.box(xc,.005,0,flank,.50,SLAB,"Granite")
-        f.box(xc,.71,crown-.29,flank+.08,1.69,.47,"Sandstone")
-        x_start=middle*.5+flank
-        remaining=w/2-x_start
-        xc=side*(x_start+remaining/2)
-        f.box(xc,.42,crown-1.68,remaining,.91,1.76,"Granite")
-        f.box(side*(w/2-1.82),.47,SLAB,3.64,1.15,crown-SLAB,"Granite")
-        for j in range(6):
-            x=side*(x_start+1.12+(remaining-5.58)*j/5)
-            f.column(x,.035,.08,.47,crown-1.72,"Aluminium",14)
-            for k in range(1,9):
-                f.column(x,.035,k*2.41,.48,.046,"Steel")
-        # One lateral return is sun-screened, the other is open curtain glass.
-        if side == 1:
-            for j in range(12):
-                f.box(xc+j*2.31-12.7,.72,SLAB,.37,1.92,crown-SLAB-1.44,"Sunshade")
-        else:
-            for j in range(6):
-                f.box(xc,.48,SLAB+2.67+j*2.48,remaining-4.75,.65,.094,"Steel")
-        f.box(side*(middle/2-.06),.89,8.25,.47,1.93,h-9.32,"Sunshade")
+    """South library, plaza side. School flyover 06–10 s and 44 s.
+
+    From left to right: bookend, tall shaded entrance with four silver
+    columns, service bays below the fin bank, then the lower return. The
+    placement along the OSM wall and every dimension are approximations.
+    """
+    c=ENTRY_SHIFT["library"]
+    stone="Rose granite"
+    crown=h-3.22
+    left=-f.w/2
+    # Meet the setback at the projected return wall, derived from OSM.
+    limit=(loop(FEATURES["library"]["outer"])[1]-f.o).dot(f.u)
+    def wall(a,b,z,top,d=1.02):
+        f.box((a+b)/2,.06,z,b-a,.45,top-z,stone)
+        f.box((a+b)/2,(d+.21)/2,max(z,SLAB)-.012,b-a,d-.21,top-max(z,SLAB),stone)
+        if z<.2:
+            f.box((a+b)/2,.22,.02,b-a,.12,.34,"Stone")
+    f.glass((left+limit)/2,.06,SLAB,limit-left-.20,h-SLAB-.19,1.04,10,"Steel","Mirror")
     for j in range(16):
-        x=(j/15-.5)*(middle-2.46)
-        f.box(x,.95,8.25,.54,1.94,h-9.21,"Aluminium")
-        f.box(x,1.89,8.25,.62,.18,h-9.21,"Sunshade")
-        for k in (12.70,17.1,21.5):
-            f.panel(x,2.0,k,.62,.045,"Steel")
-    f.box(0,.89,7.7,middle,1.91,.89,"Granite")
-    for x in (-15.8,-9.2,-3.58,3.58,9.2,15.8):
-        f.column(x,.02,.09,.50,7.61,"Aluminium",16)
-        for k in (1.5,3,4.5,6):
-            f.column(x,.02,k,.512,.043,"Steel",16)
-    f.box(0,2.57,h-.36,w+6.5,6.39,.59,"Sunshade")
-    f.box(0,5.78,h-.33,w+6.62,.15,.58,"Steel")
-    for j in range(-21,22):
-        f.box(j*2.99,2.64,h-.382,.036,6.15,.031,"Steel")
+        x=left+1.55+(limit-left-3.1)*j/15
+        f.box(x,.18,crown-.02,.54,.51,h-crown,"Enamel")
+        f.box(x,.26,crown+1.73,.61,.55,.09,"Steel")
+    f.glass(left+3.5,.22,1.12,6.8,crown-1.36,1.29,6,"Aluminium","Shadow glass")
+    for j in range(19):
+        f.box(left+3.55,.55,2.42+j*1.062,7.07,.65,.14,"Silver zinc")
+    a,b=c-12.32,c+12.32
+    wall(left+6.89,a,.018,crown,1.72)
+    wall(b,-4.16,.02,crown,1.73)
+    wall(a,b,crown-2.73,crown,1.74)
+    f.box(a-4.78,.97,crown-4.45,9.52,1.64,1.79,"Recess")
+    f.glass(a-4.78,1.814,crown-4.32,9.35,1.49,1.86,1,"Steel","Shadow glass")
+    f.glass(c,.3,SLAB,b-a,crown-SLAB-2.7,1.59,7,"Steel","Mirror")
+    for j in (1,2,3,4):
+        z=4.36*j
+        f.box(c,.43,z-.29,b-a,.63,.47,"Aluminium")
+        f.box(c,.68,z-.04,b-a,.30,.13,"Enamel")
+    # Recessed doors and high-level window grids sit behind the columns.
+    for sign in (-1,1):
+        f.glass(c+sign*7.96,.24,.12,7.86,3.86,1.27,2,"Aluminium","Shadow glass")
+        f.box(c+sign*8.02,.29,.14,.108,.17,3.51,"Sunshade")
+        f.box(c+sign*8.02,.3,1.14,7.9,.14,.055,"Enamel")
+    for j in range(4):
+        x=c+(j-1.5)*7.58
+        f.column(x,1.77,.08,.54,crown-2.78,"Silver zinc",24)
+        collider(f.at(x,1.77),.60,"图书馆 · 金属圆柱")
+        f.column(x,1.77,.07,.60,.32,"Steel",20)
+        f.column(x,1.77,crown-3.28,.57,.464,"Aluminium",20)
+        for k in range(1,11):
+            f.column(x,1.77,1.81*k,.546,.037,"Steel",18)
+    # Three separate canopies with glazed panels and suspended edge steel.
+    for j in (-1,0,1):
+        x=c+7.58*j
+        f.box(x,2.83,6.189,7.36,5.39,.11,"Reflect")
+        for end in (-1,1):
+            f.box(x+end*3.67,2.84,5.94,.15,5.71,.41,"Aluminium")
+            f.box(x+end*3.67,5.68,5.94,.21,.15,.43,"Steel")
+            q=Face(f.m,f.at(x+end*3.55,1.55),f.at(x+end*3.55,5.58))
+            q.angle(-q.w/2,.01,7.71,q.w,-1.32,.075,.073,"Steel")
+        for k in range(10):
+            f.box(x+(k-4.5)*.751,2.85,6.05,.079,5.62,.29,"Silver zinc")
+        f.box(x,5.6,6.11,7.48,.22,.25,"Enamel")
+        f.box(x,5.61,6.02,7.48,.24,.07,"Steel")
+        for k in (1.62,4.79):
+            f.box(x,k,5.99,5.84,.092,.064,"Lamp")
+    # Five deep openings below one continuous vertical sun screen.
+    start,finish=-.75,limit-5.76
+    span=finish-start
+    mid=(start+finish)*.5
+    wall(-3.53,start,.05,crown,.99)
+    wall(finish,limit,.05,crown,1.14)
+    wall(start,finish,8.01,9.97,1.12)
+    f.glass(mid,.25,9.91,span,crown-9.86,1.25,5,"Steel","Mirror")
+    for k in range(6):
+        x=start+k*span/5
+        wall(x-.811,x+.811,.06,8.03,1.04)
+        if k<5:
+            center=x+span/10
+            f.glass(center,.22,.18,span/5-1.61,7.86,1.57,2,"Steel","Shadow glass")
+            f.box(center,.66,3.93,span/5-1.55,.93,1.76,stone)
+            f.box(center,.68,3.73,span/5-1.62,1.04,.21,"Steel")
+    for j in range(17):
+        x=start+.46+j*(span-.92)/16
+        f.box(x,.94,9.94,.48,1.6,crown-9.94,"Aluminium")
+        f.box(x,1.71,9.97,.644,.18,crown-9.95,"Enamel")
+        for k in range(1,7):
+            f.panel(x,1.824,9.94+k*1.965,.65,.042,"Steel")
+    # Lower wing has a deeper rhythm and no red frame.
+    right=f.w/2
+    center=(right+limit)*.5
+    width=right-limit
+    f.glass(center,.16,.24,width-.52,16.94,1.28,6,"Steel","Mirror")
+    for k in range(11):
+        x=limit+.73+(width-1.46)*k/10
+        f.box(x,.84,3.89,.482,1.6,13.92,"Aluminium")
+        f.box(x,1.68,3.87,.67,.17,13.91,"Enamel")
+        if not k%2:
+            f.box(x,.17,.1,.61,.48,3.82,"Steel")
+    f.box(center,.91,17.32,width,2.08,.58,"Silver zinc")
+    # Floating eave with narrow panel divisions and splayed end projection.
+    length=limit-left+5.28
+    x=(left+limit)/2
+    f.box(x,2.32,h-.33,length,6.1,.60,"Silver zinc")
+    f.box(x,5.38,h-.31,length,.15,.61,"Steel")
+    f.box(x,5.448,h-.23,length,.085,.41,"Sunshade")
+    for j in range(55):
+        xx=x+(j/54-.5)*(length-.17)
+        f.box(xx,2.43,h-.374,.046,6.21,.051,"Steel")
+        f.panel(xx,5.509,h-.31,.039,.58,"Steel")
+
+
+def hall_front(f,h):
+    """Flyover 10–14 s. Separate masonry cheeks frame the glazed atrium."""
+    half=f.w/2
+    stone="Hall stone"
+    cap=h-1.95
+    f.glass(0,.07,SLAB,26.1,h-SLAB-3.55,1.46,4,"Steel","Shadow glass")
+    f.box(0,.68,cap-2.41,25.41,1.55,1.62,"Porcelain")
+    f.box(0,.48,cap-.85,28.22,1.06,.178,"Sunshade")
+    for side in (-1,1):
+        x=side*(half-1.46)
+        f.glass(x,.512,.08,2.9,h-.78,1.47,10,"Steel","Mirror")
+        f.box(x,.27,.02,3.06,.421,.39,"Stone")
+        for j in range(11):
+            f.box(x,.608,.17+1.693*j,2.89,.24,.086,"Steel")
+        for j in (-1.42,0,1.42):
+            f.box(x+j,.61,.09,.083,.272,h-.52,"Steel")
+        x=side*(12.75+(half-15.62)*.5)
+        w=half-15.58
+        f.box(x,.098,.03,w,.47,SLAB,stone)
+        f.box(x,.65,SLAB,w,1.54,h-SLAB+.31,stone)
+        f.box(x,.297,.02,w,.083,.34,"Stone")
+        f.box(side*(half-2.6),.62,h-.88,5.4,1.62,1.29,stone)
+        f.box(side*12.88,.61,SLAB,.59,1.78,cap-SLAB+.92,stone)
+        f.box(side*9.54,.11,.04,.46,.52,3.92,"Enamel")
+        f.box(side*6.56,.11,.04,.62,.52,3.92,"Enamel")
+        for dx in (6.56,9.55,12.52):
+            f.box(side*dx,.55,SLAB,.66,1.24,cap-4.72,"Porcelain")
+        f.box(side*9.51,.56,3.93,6.24,1.18,.79,"Porcelain")
+        f.box(side*9.51,.56,7.5,6.24,1.18,.82,"Porcelain")
+        f.glass(side*4.39,.186,.12,3.73,3.69,1.21,2,"Steel","Mirror")
+    f.box(0,.56,7.91,13.4,1.18,1.02,"Porcelain")
+    f.box(0,.74,7.46,13.2,1.69,.45,"Aluminium")
+    f.box(0,1.54,7.43,13.2,.27,.24,"Sunshade")
+    f.box(0,.64,4,13.18,1.24,.57,"Stone")
+    for x in (-9.61,-3.48,3.48,9.61):
+        f.column(x,2.62,.056,.462,cap-.24,"Enamel",24)
+        f.column(x,2.62,.04,.508,.32,"Stone",20)
+        f.column(x,2.62,cap-.46,.535,.31,"Sunshade",24)
+        collider(f.at(x,2.62),.51,"凤鸣会堂 · 正面白柱")
+    # Shallow oval metal overhang. The fascia is continuous around its ends.
+    n=84
+    pts=[f.at(16.58*math.cos(i*TAU/n),1.91-3.55*math.sin(i*TAU/n),cap-.24) for i in range(n)]
+    f.m.add(pts+[p+Z*.54 for p in pts],[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+            +[tuple(reversed(range(n))),tuple(range(n,2*n))],"Silver zinc")
+    for x in range(-12,14,2):
+        f.box(x,2.22,cap-.299,.102,2.79,.085,"Lamp")
+
+
+def hall_vault(f,h):
+    """Ribbed silver barrel over the deep auditorium, with closed gable ends."""
+    span=55
+    run=38.4
+    q=Face(f.m,f.at(0,-4.6),f.at(0,-4.6-span))
+    profile=[]
+    for i in range(33):
+        t=i/32
+        profile.append((span*(t-.5),h+.41+4.52*4*t*(1-t)))
+    # Extrude each segment across the entire hall. Narrow raised strips
+    # follow the same curve all the way from front parapet to back.
+    for (x,z),(u,v) in zip(profile,profile[1:]):
+        q.angle(x,0,z,u-x,v-z,run,.126,"Silver zinc")
+        for j in range(65):
+            d=(j-32)*(run-.20)/64
+            a=q.at(x,d-.036,z+.064)
+            b=q.at(u,d-.036,v+.064)
+            off=q.v*.072
+            q.m.add([a,b,b+off,a+off,a+Z*.068,b+Z*.068,b+off+Z*.068,a+off+Z*.068],
+                [(0,4,5,1),(4,7,6,5),(3,2,6,7)],"Enamel")
+    for side in (-1,1):
+        pts=[q.at(x,side*run*.5,z) for x,z in profile]
+        pts+=[q.at(span*.5,side*run*.5,h+.27),q.at(-span*.5,side*run*.5,h+.27)]
+        q.m.add(pts,[tuple(range(len(pts)))[::side]],"Enamel")
+        for i in range(13):
+            t=i/12
+            d=-1.2-t*11.86
+            f.box(side*(14.6-5.34*t),d,h+.35,5.83,1.04,.32+t*1.82,"Rim")
+
+
+def arts_curve(f,h,i):
+    """Short OSM facets form the curve. Keep the entrance open on edge 7."""
+    w=f.w
+    main=5<=i<=9
+    front=i==7
+    mat="Art tile"
+    if not front:
+        f.box(0,.07,.02,w,.39,SLAB,mat)
+        f.box(0,.18,.03,w,.24,.27,"Stone")
+    f.box(0,.17,SLAB,w+.02,.59,h-SLAB+.22,mat)
+    f.box(0,.26,h-.17,w+.04,.69,.39,mat)
+    if main:
+        width=w-.26
+        f.glass(0,.51,4.19,width,12.61,1.04,6,"Steel","Mirror")
+        for k in range(3):
+            f.box(0,.599,4.22+k*4.2,w,.232,.46,"Aluminium")
+        # Vertical fins stop below a row of small punched openings.
+        for k in (-1,0,1):
+            x=k*w/3
+            f.glass(x,.56,17.46,.97,2.63,.96,1,"Aluminium","Shadow glass")
+            f.box(x-.56,.54,17.46,.19,.42,2.71,mat)
+            f.box(x,.97,3.97,.331,.94,13.66,"Aluminium")
+            f.box(x,1.42,3.97,.42,.14,13.76,"Enamel")
+            for j in range(4):
+                f.panel(x,1.506,5.83+j*3.19,.43,.062,"Steel")
+        f.box(0,1.137,3.71,w+.28,2.46,.57,"Stone")
+        f.box(0,2.334,3.94,w+.20,.23,.66,"Enamel")
+        for j in range(9):
+            x=(j/8-.5)*w
+            f.box(x,2.04,4.25,.58,.53,.58+.11*math.cos(x*5+i),"Jade")
+        if not front:
+            f.glass(0,.36,.11,w-.25,3.53,1.18,2,"Steel","Shadow glass")
+        else:
+            # A dark rectangular display projecting over the recessed portal.
+            f.box(0,2.62,3.50,11.58,.52,5.78,"Graphite")
+            f.panel(0,2.895,3.71,11.26,5.36,"Graphite")
+            f.box(0,2.741,3.464,11.64,.43,.129,"Steel")
+            for sign in (-1,1):
+                f.box(sign*4.08,2.23,.06,.68,.78,3.92,"Steel")
+                f.box(sign*4.08,2.638,.47,.56,.071,2.71,"Enamel")
+                f.box(sign*4.08,2.68,.78,.47,.036,.57,"Brick")
+                collider(f.at(sign*4.08,2.23),.51,"德馨楼 · 入口屏幕立柱")
+    else:
+        bays=3 if i==4 else 5
+        for j in range(bays):
+            x=(j-(bays-1)/2)*2.36
+            for k in range(5):
+                z=k*PITCH+.93
+                f.glass(x,.594,z,1.28,2.52,.66,1,"Steel","Mirror")
+                f.box(x,.673,z,.084,.21,2.56,"Steel")
+                f.box(x,.636,z-.09,1.34,.29,.118,"Stone")
+        sign=-1 if i==4 else 1
+        f.box(sign*(w/2-2.22),.138,.07,4.53,.63,h+1.28,mat)
+        f.box(sign*(w/2-2.22),.502,SLAB,4.53,.87,h+1.28-SLAB,mat)
+        f.box(sign*(w/2-.14),.51,SLAB,.29,1.22,h+1.43-SLAB,mat)
+        if i==10:
+            f.glass(w/2-2.18,1.01,.36,1.79,h-.8,.896,10,"Steel","Mirror")
+            for j in range(5):
+                f.box(w/2-2.18,1.16,3.83+4.2*j,2.15,.48,.24,"Steel")
+
 
 
 def arts_road_front(f, h):
@@ -621,16 +962,7 @@ def civic(f, key, h, front):
         f.box(0,2.36,h-.65,centre+2.42,5.11,.98,"Sunshade")
         f.box(0,4.88,h-.68,centre+2.63,.21,.31,"Steel")
     elif front:
-        f.glass(0,.11,SLAB,w-1,h-SLAB-1.12,1.9,4,"Steel","Dark glass")
-        for s in (-1,1):
-            f.box(s*(w/2-2.27),.53,SLAB,4.54,1.32,h-SLAB+.20,"Granite")
-            for i in range(4):
-                x=s*(3.45+i*4.12)
-                f.box(x,.05,.06,.86,.51,h-1.02,"Sandstone")
-                f.box(x,.56,SLAB,.85,.97,h-SLAB-.97,"Sandstone")
-        f.box(0,1.87,6.33,w-3.36,4.09,.61,"Ash")
-        f.box(0,3.92,6.39,w-3.36,.16,.48,"Steel")
-        f.box(0,1.11,h-1.88,w+2.2,2.86,2.07,"Granite")
+        hall_front(f,h)
     elif w > 17:
         n=max(2,round(w/5.25))
         f.box(0,.14,SLAB,w,.46,h-SLAB,"Sandstone")
@@ -641,18 +973,13 @@ def civic(f, key, h, front):
 
 
 def architectural_roof(roof,key,ring,h):
-    """Distinct skyline volumes. The stage-house and roof steps are conjectural."""
+    """Distinct skyline volumes. The B8 roof steps are conjectural."""
     segment={"hall":2,"b8":3,"art":3,"library":8}.get(key)
     if segment is None:
         return
     f=Face(roof,ring[segment],ring[(segment+1)%len(ring)])
     if key=="hall":
-        for d,z,w,span,height,c in [(-27,h+.34,38,41,3.4,"Sandstone"),
-                                    (-34,h+3.72,30,23,4.5,"Granite"),
-                                    (-34,h+8.19,31,24,.38,"Steel")]:
-            f.box(0,d,z,w,span,height,c)
-        for i in range(5):
-            f.box(0,-22.42,h+4.26+i*.44,25,.16,.17,"Steel")
+        hall_vault(f,h)
     elif key=="b8":
         for k in range(3):
             f.box(0,-12.4,h+.31+k*.66,48-7*k,18-4*k,.73,"Ash" if k<2 else "Steel")
@@ -674,8 +1001,20 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
         classroom(f,h,levels,pitch,base,compact=True)
         return
     if end_wall(key,i):
-        blank(f,h)
+        blank(f,h,key in ("A","C"))
         roof_frame(roof,h+.35)
+    elif key=="teaching" and i==16:
+        flag_front(f,h)
+    elif key=="A" and i==2:
+        classroom(f,h,levels,pitch,base,True)
+        # Mark the ends of the long wall next to the open ground storey.
+        for s in (-1,1):
+            x=s*(f.w/2-.27)
+            f.box(x,.42,SLAB,.59,.96,h-SLAB+.47,"Ochre")
+            f.column(x-s*.49,.607,SLAB,.073,h-SLAB+.10,"Enamel",7)
+        f.box(0,.40,h-.76,f.w+.15,.95,.26,"Tile")
+    elif key=="B" and i==2:
+        b_return(f,h)
     elif i in ORANGE.get(key,()):
         stair_block(f,h,wide=key in ("B","D"),lake=key=="teaching")
         if key=="teaching":
@@ -691,14 +1030,13 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
         elif key=="B" and i==5:
             gallery(f.offset(3.66,0,w-7.32),h,levels,pitch)
         else:
-            gallery(f,h,levels,pitch,portico=i in (4,12,16,18,19))
+            gallery(f,h,levels,pitch,portico=key not in ("A","C") and i in (4,12,16,18,19))
     elif key=="library" and i==8:
         library_front(f,h)
     elif key in ("hall","b8"):
         civic(f,key,h,i==(2 if key=="hall" else 3))
-    elif key=="art" and 5<=i<=9:
-        f.glass(0,.07,SLAB+.45,w-.46,h-SLAB-.81,1.26,levels-1)
-        f.box(w/2-.14,.21,SLAB,.32,.74,h-SLAB,"Sandstone")
+    elif key=="art" and 4<=i<=10:
+        arts_curve(f,h,i)
     elif key=="art" and i==3:
         arts_road_front(f,h)
     elif key=="C" and i==11:

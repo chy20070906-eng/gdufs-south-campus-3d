@@ -32,9 +32,9 @@ function checkPoint(p) {
   assert.ok(Math.hypot(x-p[0],y-p[1])<.00001);
 }
 for (const p of walk.boundary) checkPoint(p);
-for (const {id,center} of walk.doors) {
+for (const {id,center,open} of walk.doors) {
   checkPoint(center);
-  assert.ok(!campus.canStand(...center),id+' closed door');
+  assert.equal(campus.canStand(...center),!!open,id+' entrance state');
 }
 for (const [name,{point,aim,pitch}] of Object.entries(viewpoints)) {
   checkPoint(point);

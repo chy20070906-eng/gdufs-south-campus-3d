@@ -1,6 +1,7 @@
 """Bundle the viewer for file:// using an inline import map. Python 3.10+, no npm."""
 import argparse
 from base64 import b64encode
+import gzip
 import json
 from pathlib import Path
 import re
@@ -17,7 +18,9 @@ MODULES = {
     "three/addons/utils/BufferGeometryUtils.js": ADDONS + "utils/BufferGeometryUtils.js",
     **{"campus/" + name: name for name in (
         "viewer.js", "walk.js", "collision.mjs", "outside.js", "furnishings.js", "minimap.js",
-        "surfaces.js"
+        "surfaces.js", "floormap.js", "interior.js", "levels.mjs", "space.mjs", "roomkit.mjs",
+        "visibility.js", "optics.js", "daylight.js", "markers.js", "stage.js", "route.mjs",
+        "cycling.mjs", "bicycle.js", "foley.js"
     )},
 }
 INPUTS = {
@@ -28,18 +31,21 @@ INPUTS = {
 NOTICES = ["LICENSE", "NOTICE.md", "vendor/three/LICENSE", "docs/sources.md", "data/README.md",
            "data/campus.json", "data/walk.json"]
 QUICK_START = """广外三维校园 · 大学城校区（南校区）教学区
-解压后双击 campus-walk.html，用支持 WebGL 2 与 import maps 的现代桌面浏览器打开。
+解压后双击 campus-walk.html，用支持 WebGL 2、import maps 与 DecompressionStream 的新版浏览器打开。
 漫游本身无需联网。点击网页中的资料来源或 GitHub 等外部链接时才需要网络。
 
-默认在钟楼前庭。按 M 或点右上地图，点 B 栋到入口，点道路、桥面或空地直接传送。
-可用滚轮、双指或加减按钮缩放地图。放大后拖动，点「全图」恢复。
-地图上的 E、F、G 可分别前往临湖入口，直行可进内院。点「秋千」可去 G 座南侧小园。
-点「正门校名墙」可从正门望向图书馆。所有入口、通道和小园设施位置均为示意。
-在门前按住 W，靠近玻璃门按 E。等门滑开后继续前进，进教室后按 E 查看黑板。
-WASD 行走，按住 Shift 快走，拖动转头。坐下后再按 E 起身。右下角问号可查看帮助。
-左上角切换地点，顶部可进入鸟瞰与俯视模式。手机浏览器若限制本地文件，请使用静态网页版本。
+从 A 座出发，按 W 直走穿过架空层。按 F 看向楼梯，手动上楼或在梯口按 E 跟随。
+按 L 打开楼层地图。选房间到门外，按 E 开门，走进房间按 Q 操作设备。
+按 M 打开校园地图。点楼栋、道路、桥面或空地传送。两个地图都可选「步行前往」。
+按方向键、推摇杆或按 Esc 可中止自动步行。E、F、G 临湖入口分别通往三个内院。
+按 E 开门、乘梯、操作秋千、坐下或起身。到 B 座打印店可以制作纪念地图。
+点地图「骑行」按 E 上车，W 前进、S 刹车、A D 转向、E 下车。骑行仅为模拟。
+WASD 行走，Shift 快走，拖动转头。手机用左下摇杆移动。右下角问号可查看帮助。
+T 切换时段，V 开关本机模拟音效，H 隐藏界面，P 保存带署名的场景照片。
+顶部可切换鸟瞰与俯视。手机若限制本地文件，请使用静态网页版本。
 
-非官方模型。各楼外观近似，门位、室内、建筑高度、桥位、内院推定和绿化等含占位，不能用于导航。
+非官方模型。楼层图标为「有记录」的名称或用途可点 ↗ 查出处。门位、房间位置、楼梯、
+建筑高度、通行、桥位、内院推定和绿化均含占位。不能用于现实导航或判断开放权限。
 项目 https://github.com/chy20070906-eng/gdufs-south-campus-3d
 平面数据 © OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0
 原创模型与渲染 CC BY 4.0 · 代码 MIT · 完整署名和许可见 NOTICE.md
@@ -84,7 +90,13 @@ def page():
     html = html.replace("./assets/mark.svg", icon)
     resources = []
     for key, (mime, path) in INPUTS.items():
-        data = url(mime, (ROOT / path).read_bytes())
+        raw = (ROOT / path).read_bytes()
+        if key == "model":
+            # Avoid inflating an 80 MB base64 string on the browser's main
+            # thread. Zero mtime keeps the local archive reproducible.
+            raw = gzip.compress(raw, compresslevel=6, mtime=0)
+            mime = "application/gzip"
+        data = url(mime, raw)
         resources.append(f'<script type="application/octet-stream" id="offline-{key}">{data}</script>')
     return html.replace('<script type="module">', '\n'.join(resources) + '\n  <script type="module">')
 

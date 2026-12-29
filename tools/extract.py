@@ -35,8 +35,16 @@ ROADS = {
     1389981429: None,
     1389981430: None,
     1389981431: None,
-    1389981432: (12865982374, 12864943141),
+    1389981432: (12865982374, 12866752417),
 }
+# Survey anchors and paths remain separate from building polygons. In
+# particular, a point is not evidence of the dimensions of a shop or gate.
+POINTS = {
+    "southwest": (12866752417, "barrier", "gate"),
+    "copy": (12958944874, "shop", "copyshop"),
+    "crossing": (13341705183, "highway", "crossing"),
+}
+FOOTWAYS = (1410302044, 1410302050)
 
 # Linearize WGS84 at the local origin using prime vertical and meridian radii.
 A = 6_378_137.0
@@ -135,6 +143,28 @@ def extract(path, retrieved):
             feature["outer"] = ring(outer_parts, nodes)
         features.append(feature)
 
+    anchors = {}
+    for key, (number, field, expected) in POINTS.items():
+        node = root.find(f"node[@id='{number}']")
+        tags = {t.get("k"): t.get("v") for t in node.findall("tag")}
+        if tags.get(field) != expected:
+            raise ValueError("Review point " + key)
+        anchors[key] = {
+            "osm": f"node/{number}", "version": int(node.get("version")),
+            "point": nodes[number],
+            "tags": {k: tags[k] for k in ("name", "alt_name", field, "access", "entrance") if k in tags},
+        }
+    paths = []
+    for number in FOOTWAYS:
+        way = objects[f"way/{number}"]
+        tags = {t.get("k"): t.get("v") for t in way.findall("tag")}
+        if tags.get("highway") != "footway":
+            raise ValueError(f"Review footway {number}")
+        paths.append({
+            "osm": f"way/{number}", "version": int(way.get("version")),
+            "line": [nodes[i] for i in refs(way)],
+            "tags": {k: tags[k] for k in ("highway", "layer", "informal") if k in tags},
+        })
     return {
         "source": {
             "attribution": "© OpenStreetMap contributors",
@@ -150,7 +180,7 @@ def extract(path, retrieved):
             "method": "First-order WGS84 local approximation at origin, rounded to 0.01 m",
             "metresPerDegree": [round(DX, 6), round(DY, 6)],
         },
-        "features": features,
+        "features": features, "anchors": anchors, "footways": paths,
     }
 
 

@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three/build/three.module.min.js';
+import {studentDesk} from './roomkit.mjs';
 
 // Fictional learning activities. None of these layouts describe real rooms.
 const cards = {
@@ -101,7 +102,8 @@ export function furnish(root, features, doors) {
   const pot = new THREE.CylinderGeometry(.5, .35, 1, 12);
   const matte = new THREE.MeshLambertMaterial();
   const part = new THREE.Object3D();
-  for (const { id, center: [cx, cy], out: [nx, ny], stairs } of doors) {
+  for (const { id, center: [cx, cy], out: [nx, ny], stairs, open } of doors) {
+    if (open) continue; // The A/C pilotis have no classroom at the entrance.
     const f = features.find(item => item.id === id);
     if (!cards[id] || !f) continue;
     const world = (x, z) => [cx - ny * x - nx * z, cy + nx * x - ny * z];
@@ -162,19 +164,10 @@ export function furnish(root, features, doors) {
         for (const side of [-1,1]) {
           const centre=x+side*.445;
           block(centre,z-.26,.65,1.23,'单人活动课桌椅');
-          box(centre,z,.754,.65,.481,.046,lightOak);
-          box(centre,z+.19,.59,.59,.034,.27,oak);
-          box(centre,z,.611,.55,.385,.029,0x999b99);
-          for (const s of [-1,1]) {
-            const leg=centre+.258*s;
-            box(leg,z,.382,.04,.084,.719,0x70777a);
-            box(leg,z,.043,.049,.418,.047,0x737d86);
-            for (const k of [-1,1]) box(leg,z+.186*k,.036,.065,.084,.065,ink);
-          }
-          chair(centre,z-.63,0xb9834a);
-          box(centre-.04,z,.789,.25,.32,.023,side<0 ? teal : brick);
-          box(centre-.04,z,.802,.237,.302,.007,paper);
-          box(centre+.124,z,.785,.014,.16,.014,ink);
+          studentDesk((a,b,y,w,d,h,col)=>box(centre+b,z-a,y,d,w,h,col),.63);
+          box(centre-.04,z,.779,.25,.32,.023,side<0 ? teal : brick);
+          box(centre-.04,z,.793,.237,.302,.007,paper);
+          box(centre+.124,z,.775,.014,.16,.014,ink);
         }
         return;
       }
@@ -200,7 +193,7 @@ export function furnish(root, features, doors) {
     function mediaRoom() {
       // University renovation photographs show a suspended projector,
       // side displays, light walls and ceiling fans. Keep the exits clear.
-      const width=[21.7,17.5,13.4,9.8].find(w=>fits(0,7.89,w,.17));
+      const width=[9.8,8.42].find(w=>fits(0,7.89,w,.17));
       if (width) {
         block(0,7.89,width,.17,'教室前墙');
         box(0,7.89,1.73,width,.17,3.45,0xeeeae0);
@@ -294,8 +287,8 @@ export function furnish(root, features, doors) {
       box(.21, 6.18, 1.19, .43, .34, .52, brick);
       box(-.19, 6.2, 1.445, .35, .35, .35, brass, leaf);
     } else {
-      const width = library ? 3.6 : theatre ? .91 : 1.64;
-      block(0, 6.18, width, .78, library?'总服务台':'讲台');
+      const width = library ? 3.6 : theatre ? 2.83 : 1.64;
+      block(0, 6.18, width, .78, library?'总服务台':theatre?'节目单领取处':'讲台');
       box(0, 6.18, .51, width-.1, .68, 1.02, oak);
       box(0, 6.18, 1.036, width, .76, .076, lightOak);
       box(0, 5.83, .64, width-.23, .025, .53, ink);
@@ -339,33 +332,34 @@ export function furnish(root, features, doors) {
       }
       // Two information stations stay clear of the main reading action.
       exhibits.push({id,point:world(-2.65,4.15),title:'查看楼层索引',heading:'大学城校区图书馆',
-        text:'校图书馆的楼层指引列出 1F 至 6F。首层设总服务台、存包和自助借还等服务，二层有自修区，三至五层有借阅区，六层列有过刊阅览区及校史馆。本模型仅开放首层，陈设位置是示意。'});
+        text:'学校南馆索引列出 1F 至 6F。首层设总服务台、存包和自助借还等服务，二层有自修区，三至五层有借阅区，六层列有过刊阅览区及校史馆。可沿楼梯或乘电梯参观。各层陈设和通行路线为示意。'});
       exhibits.push({id,point:world(2.65,4.15),title:'体验自助借还',heading:'自助借还演示',
         text:'将书放在台面上，按屏幕提示办理借书或还书，再核对书目。这里演示设备的用途，未连接校方系统，不需要读者证。'});
     }
     for (const s of [-1, 1]) {
       if (classroom || lab) {
         seatAt(s*2.525,3.23,0,7.44,lab?'在电脑前坐下':'坐到课桌前');
-        for (const x of [2.97, 5.07, 7.95, 10.05]) {
-          for (const z of [1.99, 3.86, 5.73]) if (x>3 || z>2) table(x*s, z);
+        for (const x of [2.97, 5.07]) {
+          // Reserve a continuous cross-aisle between the door and desks.
+          for (const z of [3.86, 5.73]) table(x*s, z);
         }
       } else if (library) {
         seatAt(s*4.215,2.01,s*4.215,7.48,'在阅览桌前坐下');
         for (const x of [4.66, 7.35]) for (const z of [2.64, 4.86]) table(s*x, z);
-        for (const z of [7.48, 10.31, 13.14]) {
+        // Leave a clear approach to both lifts on the entrance's left.
+        for (const z of s<0?[7.48,10.31]:[7.48,10.31,13.14]) {
           for (const x of [5.12, 7.7, 11.92]) stack(s*x, z, Math.round(10*z+x));
         }
       } else if (theatre) {
-        seatAt(s*2.37,2.88,0,7.44,'坐到观众席');
-        for (const z of [1.63, 2.88, 4.13, 5.38]) {
-          const start = z<2 ? 3.81 : 2.37;
-          const count = z<2 ? 5 : 7;
-          block(s*(start+(count-1)*.36), z, count*.72, .56, '观众席');
-          for (let j=0; j<count; j++) chair(s*(start+j*.72), z, id==='hall' ? brick : teal);
-        }
-        block(s*5.12, 7.56, 2.5, .28, '幕布');
-        for (let i=0; i<14; i++) {
-          box(s*(3.99+i*.175), 7.54+i%2*.063, 1.68, .18, .18, 3.36, i%2 ? 0x822f35 : brick);
+        bench(s*6.03,3.51);
+        plant(s*8.68,3.36);
+        // Foyer runners line up with the two cross-aisles to the auditorium.
+        partName='入场通道';
+        const x=id==='hall'?6.68:4.64, length=id==='hall'?14.31:4.63;
+        box(s*x,5.12+length*.5,.011,1.62,length,.011,0x893440);
+        for(const q of [-1,1]) box(s*x+q*.714,5.12+length*.5,.022,.037,length,.01,brass);
+        for(let i=0;i<4;i++) {
+          box(s*.781,6.02,1.077+i*.013,.42,.312,.012,i===3?teal:paper);
         }
       } else {
         for (let i=0; i<3; i++) {
@@ -379,18 +373,9 @@ export function furnish(root, features, doors) {
           bench(x, 3.3);
         }
       }
-      if (id !== 'art') {
+      if (!['art','hall','b8'].includes(id)) {
         bench(s*12.2, 3.6);
         plant(s*13.98, 3.6);
-      }
-      // Side study nooks repeat only where the OSM polygon leaves space.
-      for (const x of [19, 30, 41, 52]) {
-        if (!fits(x*s, 4.5, 7.6, 7.4)) continue;
-        plant(x*s-2.85, 6.9);
-        bench(x*s-.82, 6.9);
-        if (library) stack(x*s+2.07, 6.9, x);
-        else plant(x*s+1.25, 6.9);
-        for (const dx of [-1.45, 1.45]) table(x*s+dx, 3.3);
       }
     }
     for (const [shape, instances] of batches) {

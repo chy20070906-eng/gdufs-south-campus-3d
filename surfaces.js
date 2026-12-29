@@ -1,6 +1,7 @@
 // Material detail generated from geometry coordinates. No images, remote
 // textures or image-derived colour maps are used.
 import * as THREE from 'three';
+import { weather } from './daylight.js';
 
 const swatches = {
   Porcelain:[.32,.28,.15,1], Tile:[.30,.30,.2,1], Rim:[.32,.32,.12,1],
@@ -11,11 +12,69 @@ const swatches = {
   'Dark paving':[.42,.21,.20,2], Paving:[.52,.26,.31,2], Gravel:[.66,.66,.24,1],
   'Rose paving':[.38,.21,.34,2], 'Gate stone':[1,1,.48,7], 'Burnt sienna':[.32,.23,.18,1],
   Travertine:[1.5,1.5,.10,1], Aluminium:[1.2,1.63,.18,1], Sunshade:[1.8,1.8,.21,1],
+  'Rose granite':[1.31,.71,.25,1], 'Hall stone':[1.32,.68,.24,1], 'Art tile':[1.26,.695,.23,1],
+  'Silver zinc':[1.34,1.92,.18,1], Enamel:[1.82,2.22,.12,1],
+  'Fired brick':[.238,.092,.43,2],
+  'Stage wall':[.17,2.48,.189,1], 'Stage floor':[1.57,.225,.14,2],
+  Beech:[1.49,.16,.053,1], 'Walnut':[.105,1.693,.135,1],
+  'Cream tile':[.135,.09,.29,1], 'Ochre tile':[.097,.097,.31,1], 'Terrazzo':[.87,.87,.19,1],
+  'Shadow glass':[1.43,1.83,.18,6], Mirror:[1.72,1.968,.31,6],
   Asphalt:[1,1,.26,3], Ground:[1,1,.25,4], Bark:[1,1,.23,5],
   'Teal glass':[1.4,2.11,.21,6], Reflect:[1.4,2.11,.14,6], 'Dark glass':[1.4,2.11,.12,6],
   'Powder blue':[.6,.36,.11,1], Bank:[.6,.4,.25,2],
   Curtain:[.14,2.10,.24,8],
+  'Plaster':[.64,.64,.079,1],'Ceiling':[.62,.62,.13,1],
+  'Stair trim':[.65,.2,.19,1], 'Frame':[.46,.46,.12,1],
+  'Grass':[1,1,.25,4], 'Boxwood':[1,1,.25,4], 'Shrub':[1,1,.23,4], 'Jade':[1,1,.24,4],
+  'Lobby glass':[1.2,1.8,.13,6],
 };
+
+// Bake the occluded sky fraction and contact shadows to a single metric
+// field aligned with the north/east ground plane. All input is scene geometry.
+const shadeMap={value:null};
+export function groundShade(features,walk) {
+  const c=document.createElement('canvas');
+  const size=c.height=c.width=2048;
+  const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,size,size);
+  const coord=x=>(x+256)*size/640;
+  const path=(poly)=>{
+    poly.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](coord(x),coord(y)));
+    g.closePath();
+  };
+  for (const f of features) {
+    if (f.kind!=='building') continue;
+    g.beginPath(); path(f.outer);
+    for (const h of f.holes) path(h);
+    for (const {id,ring} of walk.inferredCourts) if(f.id===id) path(ring);
+    g.shadowBlur=20;
+    g.shadowColor='#141414b0';
+    g.fillStyle=['A','C'].includes(f.id)?'#9d9d9d':'#bababa';
+    g.fill('evenodd');
+    g.shadowColor='transparent';
+  }
+  const darken=(x,y,r,amt)=>{
+    const px=coord(x),py=coord(y),radius=r*size/640;
+    const grad=g.createRadialGradient(px,py,.02,px,py,radius);
+    grad.addColorStop(0,'rgba(0,0,0,'+amt+')');
+    grad.addColorStop(.51,'rgba(0,0,0,'+amt*.35+')');
+    grad.addColorStop(1,'transparent');
+    g.fillStyle=grad;
+    g.fillRect(px-radius,py-radius,2*radius,2*radius);
+  };
+  for (const [i,[x,y]] of walk.trees.entries()) {
+    darken(x,y,walk.treeRadii[i]*1.42,.39);
+    darken(x,y,1.83,.71);
+  }
+  for (const {center,radius} of walk.posts) darken(...center,Math.max(1.14,radius*3.6),.61);
+  for (const p of walk.landmarks?.blocks || []) {
+    g.beginPath();path(p);
+    g.shadowBlur=9;g.shadowColor='#080808b3';g.fillStyle='#444';g.fill();
+    g.shadowColor='transparent';
+  }
+  shadeMap.value=new THREE.CanvasTexture(c);
+  shadeMap.value.flipY=false;
+}
 
 const hash=`
   float grain(vec2 p){
@@ -48,13 +107,18 @@ const detail=`
     float edge=max(joints.x,joints.y);
     float variation=(grain(floor(p))-.5)*(mode>1.5?.144:.062);
     float visible=1.-smoothstep(.24,.82,max(w.x,w.y));
-    diffuseColor.rgb*=1.+visible*(variation-pattern.z*edge)+.087*fine*dirt;
-    if(abs(n.y)<.6) diffuseColor.rgb*=.70+.30*smoothstep(0.,1.47,point.y);
+    float sandstone=.105*(field(uv*vec2(1.4,.77))-.5);
+    diffuseColor.rgb*=1.+visible*(variation-pattern.z*edge)+.153*fine*dirt+sandstone;
+    if(abs(n.y)<.6) {
+      diffuseColor.rgb*=.60+.40*smoothstep(.08,1.47,point.y);
+      diffuseColor.rgb*=1.-fine*.17*pow(field(vec2(uv.x*4.1,uv.y*.41)),2.);
+    }
   } else if(mode<3.5) {
-    diffuseColor.rgb*=.97+fine*.34*dirt+.064*(field(uv*.29)-.5);
+    float wear=field(.125*uv)+field(uv*2.33)-1.;
+    diffuseColor.rgb*=.85+fine*.44*dirt+.22*wear;
   } else if(mode<4.5) {
     float v=.16*field(uv*.56)+.12*field(uv*3.3)+.28*field(uv*.093);
-    diffuseColor.rgb*=.62+v+.12*fine*dirt;
+    diffuseColor.rgb*=.54+v+.53*fine*dirt+.15*(field(uv*13.)-.5);
   } else if(mode<5.5) {
     diffuseColor.rgb*=.62+.61*field(vec2(28.,3.)*uv)+fine*.26*dirt;
   } else if(mode>7.5) {
@@ -65,29 +129,50 @@ const detail=`
     diffuseColor.rgb*=.99+fine*pattern.z*dirt+.13*(field(uv*15.)-.5);
   } else {
     vec3 reflected=reflect(normalize(point-cameraPosition),n);
-    float skyline=.27*field(reflected.xz*19.)-.22;
-    float horizon=smoothstep(skyline-.12,skyline+.16,reflected.y);
-    float variation=grain(floor(uv/pattern.xy));
-    vec3 tint=mix(vec3(.033,.063,.069),vec3(.45,.68,.86),horizon);
-    diffuseColor.rgb=mix(diffuseColor.rgb,tint,pattern.z+.14*variation);
-    diffuseColor.rgb*=.82+.30*variation;
-    totalEmissiveRadiance+=tint*.066;
+    float skyline=.215*field(reflected.xz*17.+point.xz*.095)-.056;
+    skyline+=.059*(field(reflected.xz*61.+point.xz*.83)-.54);
+    float horizon=smoothstep(skyline-.012,skyline+.015,reflected.y);
+    float pane=grain(floor(uv/pattern.xy));
+    float bank=grain(floor(uv/vec2(5.76,4.2)));
+    float spec=pow(clamp(1.-abs(dot(normalize(cameraPosition-point),n)),0.,1.),3.);
+    vec3 tint=mix(vec3(.032,.067,.055),vec3(.32,.546,.79),horizon);
+    tint=mix(tint,tint*vec3(1.52,.878,.726),evening);
+    float reflection=.078+.19*spec+.084*pane;
+    diffuseColor.rgb=mix(diffuseColor.rgb*.70,tint,pattern.z+.126*pane);
+    diffuseColor.rgb*=.67+.32*bank;
+    float glow=smoothstep(.40,.52,bank)*(.48+.52*pane);
+    totalEmissiveRadiance+=tint*reflection*(1.-darkness*.93);
+    totalEmissiveRadiance+=(darkness+.28*evening)*glow*vec3(.526,.357,.17);
+    float flint=pow(max(dot(reflected,sunVector),0.),154.);
+    totalEmissiveRadiance+=vec3(.8,.718,.53)*flint*(1.-darkness);
+  }
+  if(point.y<4.1) {
+    float e=texture2D(groundLight,(vec2(point.x,-point.z)+256.)/640.).r;
+    diffuseColor.rgb*=mix(vec3(e*e,e*e,e),vec3(1.),smoothstep(.08,4.1,point.y));
+  }
+  if(shelter>.0) {
+    float overhead=(.87+.13*n.y);
+    diffuseColor.rgb*=mix(1.,overhead,shelter);
+    totalEmissiveRadiance+=diffuseColor.rgb*shelter*(.02+darkness*.327+evening*.084)*vec3(1.,.899,.718);
   }
 `;
 
-export function finishMaterial(material) {
+export function finishMaterial(material,indoor=false) {
   const params=swatches[material.name];
   if (!params) return;
-  material.customProgramCacheKey=()=> 'surface-1';
+  material.customProgramCacheKey=()=> 'surface-2';
   material.onBeforeCompile=shader=>{
     const vary='varying vec3 campusPosition; varying vec3 campusNormal;\n';
     shader.uniforms.pattern={value:new THREE.Vector4(...params)};
+    shader.uniforms.groundLight=shadeMap;
+    shader.uniforms.shelter={value:Number(indoor)};
+    Object.assign(shader.uniforms,weather);
     shader.vertexShader=vary+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       campusPosition=(modelMatrix*vec4(position,1.)).xyz;
       campusNormal=mat3(modelMatrix)*normal;
     `);
-    shader.fragmentShader=vary+'uniform vec4 pattern;\n'+hash+
+    shader.fragmentShader=vary+'uniform vec4 pattern; uniform sampler2D groundLight; uniform float shelter, darkness, evening; uniform vec3 sunVector;\n'+hash+
       shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+detail);
   };
 }
@@ -178,56 +263,105 @@ export function makeReflection(scene,renderer,model) {
 
 // Seeded arrays of branch sprays soften the polygonal Blender canopy in close
 // views. The physical trunks stay in the GLB and have matching colliders.
-export function leafyEdges(group,walk) {
-  if (!walk.treeRadii) return;
+export function leafyEdges(group,walk,software=false) {
+  if (!walk.treeRadii) return ()=>{};
   let seed=37909;
   const random=()=> (seed=seed*48271%2147483647)/2147483647;
   const c=document.createElement('canvas');
   c.width=c.height=384;
   const g=c.getContext('2d');
   g.lineCap='round';
-  for (let branch=0; branch<18; branch++) {
-    const a=branch*2.4, r=72+random()*74;
-    const x=192+r*Math.cos(a),y=202+r*Math.sin(a);
-    g.strokeStyle='#746956';
-    g.lineWidth=2.8;
-    g.beginPath();
-    g.moveTo(192,219);
-    g.lineTo(x,y);
-    g.stroke();
-    for (let i=0;i<109;i++) {
-      const t=random(), s=random()*Math.PI*2;
-      const radius=random()*46;
-      const px=192+(x-192)*(.63+.37*t)+radius*Math.cos(s);
-      const py=192+(y-192)*(.55+.45*t)+radius*.82*Math.sin(s);
-      const v=137+random()*114;
-      g.fillStyle='rgb('+v+','+v+','+v+')';
-      g.beginPath();
-      g.ellipse(px,py,2.5+random()*4.3,5.5+random()*7,s,0,Math.PI*2);
-      g.fill();
+  // Wide dark inner branches, lighter paired leaflets at the outside.
+  // Build the sprays as a single local alpha texture. A dozen small twigs
+  // at different depths read as foliage even directly underneath a crown.
+  function spray(x,y,a,len,order,light) {
+    const u=Math.cos(a),v=Math.sin(a);
+    const x2=x+u*len,y2=y+v*len;
+    g.strokeStyle=order>0?'#625031':'#8c874b';
+    g.lineWidth=.68+order*order*.37;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();
+    if (!order) {
+      const pairs=4+Math.floor(random()*3);
+      for(let i=0;i<pairs;i++) for (let s of [-1,1]) {
+        const t=(i+random()*.25)/pairs;
+        const w=2.04+random()*2.23,h=w*(1.96+random()*.83);
+        const b=a+s*(.66+random()*.57-t*.22);
+        const px=x+t*len*u+h*.6*Math.cos(b);
+        const py=y+t*len*v+h*.6*Math.sin(b);
+        const bright=light*(.54+.42*t+.36*random()+.04*s);
+        g.save();
+        g.translate(px,py);g.rotate(b);
+        for(const sign of [-1,1]) {
+          const l=bright*(sign===1?.91:1.07);
+          g.fillStyle='rgb('+l*1.02+','+l+','+l*.91+')';
+          g.beginPath();g.moveTo(-h,0);
+          g.bezierCurveTo(-h*.22,w*sign*1.29,h*.39,w*sign*1.16,h,0);
+          g.fill();
+        }
+        g.restore();
+      }
+    } else {
+      for(let j=0;j<3;j++) {
+        const t=j===1?.92:.51+random()*.36;
+        spray(x+t*len*u,y+t*len*v,a+(j-1)*(.58+random()*.41)+random()*.46-.23,
+          len*(.57+random()*.18),order-1,light*(.92+random()*.2));
+      }
     }
   }
+  for (let i=0;i<15;i++) {
+    const a=2.39996*i,r=21+random()*38;
+    spray(192+r*Math.cos(a),190+r*Math.sin(a),a,45+random()*25,2,176+random()*55);
+  }
+  for(let i=0;i<9;i++) {
+    const a=i*2.39996;
+    spray(192-23*Math.cos(a),190-23*Math.sin(a),a,31+random()*17,2,135+random()*67);
+  }
   const texture=new THREE.CanvasTexture(c);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=software?1:4;
   const leaf=new THREE.MeshBasicMaterial({
-    map:texture,alphaTest:.40,side:THREE.DoubleSide,
+    map:texture,alphaTest:.34,side:THREE.DoubleSide,
   });
   // Fade sprays seen edge-on so that rotating never reveals needle-like slivers.
   leaf.onBeforeCompile=shader=>{
-    const varying='varying float leafFacing;\n';
-    shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>',`
+    Object.assign(shader.uniforms,weather);
+    const varying='varying float leafFacing, lightCatch;\n';
+    shader.vertexShader=varying+'uniform vec3 sunVector;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
       vec3 n=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*normal);
       leafFacing=abs(dot(n,normalize(mvPosition.xyz)));
+      vec3 incident=mat3(viewMatrix)*sunVector;
+      lightCatch=.28*abs(dot(incident,n))+.39*pow(max(0.,dot(incident,normalize(mvPosition.xyz))),3.);
     `);
-    shader.fragmentShader=varying+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+    shader.fragmentShader=varying+'uniform float evening, darkness;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`
+      vec2 a=vMapUv-.5;
+      float rim=min(1.,dot(a,a)*5.8);
+      diffuseColor.rgb*=.68+.55*rim+lightCatch;
+      diffuseColor.rgb+=vec3(.059,.057,.007)*rim*lightCatch;
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.98,.65,.40),evening);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.093,.151,.235),darkness);
       diffuseColor.a*=smoothstep(.15,.56,leafFacing);
       #include <alphatest_fragment>
     `);
   };
-  const count=45;
-  const batch=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),leaf,walk.trees.length*count);
+  const count=software?31:47;
+  const patch=new THREE.PlaneGeometry(1,1);
+  const cells=new Map();
+  const cell=([x,y])=>Math.floor(x/36)*100+Math.floor(y/36);
+  for (const t of walk.trees) {
+    const k=cell(t);
+    if (!cells.has(k)) cells.set(k,{size:0});
+    cells.get(k).size+=count;
+  }
+  for (const item of cells.values()) {
+    const batch=new THREE.InstancedMesh(patch,leaf,item.size);
+    item.batch=batch;
+    item.next=0;
+    batch.name='树冠叶簇 · 程序化占位';
+    group.add(batch);
+  }
   const p=new THREE.Object3D();
-  const palette=[0x4e8642,0x709743,0x609040,0x508546,0x7d9e4c,0x38693f].map(n=>new THREE.Color(n));
+  const palette=[0x528c47,0x7ea455,0x6f9d4a,0x60905a,0x92a84f,0x497d50].map(n=>new THREE.Color(n));
   const pigment=new THREE.Color();
   for (const [i,[x,y]] of walk.trees.entries()) {
     const r=walk.treeRadii[i], h=2.62+r*.88;
@@ -239,17 +373,21 @@ export function leafyEdges(group,walk) {
       const d=(.84+random()*.32)*Math.sqrt(1-(level*2-1)**2)*r*(k%4?.97:.55);
       p.position.set(x+d*Math.cos(angle),h+dz*r,-y+d*Math.sin(angle));
       p.rotation.set((random()-.43)*1.86,Math.PI/2-angle+(random()-.5)*1.75,random()*3,'YXZ');
-      const size=r*(.75+random()*.39);
+      const size=r*(.99+random()*.43);
       p.scale.set(size,size*.92,1);
       p.updateMatrix();
-      const index=i*count+k;
+      const item=cells.get(cell([x,y]));
+      const batch=item.batch,index=item.next++;
       batch.setMatrixAt(index,p.matrix);
       pigment.copy(palette[k%4?hue:Math.floor(random()*palette.length)]);
       const sun=.14*Math.sin(angle)+.12*Math.cos(angle);
       batch.setColorAt(index,pigment.multiplyScalar(.49+level*.93+sun+random()*.28));
     }
   }
-  batch.name='树冠叶簇 · 程序化占位';
-  batch.receiveShadow=true;
-  group.add(batch);
+  for (const {batch} of cells.values()) batch.computeBoundingSphere();
+  return (pos,range)=>{
+    for (const {batch} of cells.values()) {
+      batch.visible=batch.boundingSphere.distanceToPoint(pos)<range;
+    }
+  };
 }

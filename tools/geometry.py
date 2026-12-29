@@ -21,10 +21,16 @@ PITCH = 4.2
 ROAD_WIDTH = 8.0
 # Design choices for the walkable mock-ups, NOT surveyed entrances or interiors.
 # Edges are zero-based in each outer ring; the last edge wraps to vertex 0.
-ENTRANCE = {"A": 4, "B": 16, "C": 12, "D": 8, "teaching": 16, "lab": 9,
-            "library": 8, "hall": 2, "art": 3, "b8": 3}
+ENTRANCE = {"A": 2, "B": 16, "C": 12, "D": 8, "teaching": 16, "lab": 9,
+            "library": 8, "hall": 2, "art": 7, "b8": 3}
+# Along the OSM wall, east towards the middle of the A pilotis, and left of
+# the library facade centre as visible in the campus flyover. Not surveyed.
+ENTRY_SHIFT = {"A": -2.50, "library": -26.50}
+OPEN_GROUND = ("A","C")
 FLOOR, CEILING, SLAB = .08, 3.76, 3.80
 DOOR_WIDTH, HEAD = 4.8, 3.33
+# The recessed opening on the curved arts facade lies in a short OSM segment.
+WIDTHS = {"art": 3.48}
 # E/F/G front edge, courtyard ring, and the edge facing that front. The
 # courtyards exist in OSM. The ground-floor connections are conjectural.
 WINGS = {"E": (68,2,2), "F": (53,1,4), "G": (33,0,1)}
@@ -33,7 +39,8 @@ TAU = math.tau
 Z = Vector((0, 0, 1))
 POSTS = []
 STEPS = {
-    "library":{"width":18.4, "count":6, "rise":.90, "landing":2.1, "run":3.3},
+    "library":{"width":24.6, "count":6, "rise":.90, "landing":3.12, "run":3.3},
+    "hall":{"width":20.8, "count":10, "rise":1.50, "landing":3.46, "run":5.4},
     "b8":{"width":12.3, "count":5, "rise":.75, "landing":1.8, "run":2.6},
 }
 
@@ -66,7 +73,8 @@ def entrance(key):
     poly = loop(FEATURES[key]["outer"])
     i = ENTRANCE[key]
     a, b = poly[i], poly[(i+1) % len(poly)]
-    return (a+b)/2, normal((b-a).normalized())
+    axis = (b-a).normalized()
+    return (a+b)/2 + axis*ENTRY_SHIFT.get(key,0), normal(axis)
 
 
 def arcade_plan():

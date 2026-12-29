@@ -1,4 +1,5 @@
 // All coordinates are [east, north] in metres, before the Three.js axis change.
+import { at, rect, guards, datum, outlineAt, useAt, local } from './space.mjs';
 const PLAYER = 0.36;
 const WALL = PLAYER + 0.30; // includes the window ledges and facade trim
 const HALF_DOOR = 4.8 / 2; // tools/build.py DOOR_WIDTH
@@ -24,18 +25,24 @@ function closestT(s, x, y) {
   return Math.max(0, Math.min(1, t));
 }
 
-export function createCollision(features, walk, obstacles = []) {
-  const buildings = features.filter(f => f.kind === 'building').map(f => {
+export function createCollision(features, walk, obstacles = [], floor = 1) {
+  const ground = floor===1;
+  const plans = new Map((walk.storeys || []).filter(s=>s.count>=floor).map(s=>[s.id,s]));
+  const shared = ground ? [] : Object.values(walk.links || {}).flat();
+  const links = ground ? [] : features.filter(f => f.kind==='bridge' &&
+    walk.links?.[f.id]?.every(([id])=>plans.has(id)));
+  const buildings = features.filter(f => f.kind === 'building' && (ground || plans.has(f.id))).map(f => {
     const extra=(walk.inferredCourts || []).filter(c=>c.id===f.id).map(c=>c.ring);
-    return extra.length ? {...f,holes:[...(f.holes || []),...extra]} : f;
+    return {...f,outer:outlineAt(f,plans.get(f.id),floor),holes:[...(f.holes || []),...extra]};
   });
-  const doors = new Map(walk.doors.map(d => [d.id, { ...d, active: true }]));
+  const doors = new Map((ground?walk.doors:[]).map(d => [d.id, { ...d, active: !d.open }]));
+  const roomDoors = new Map();
   const trees = { active: true };
   const water = { active: true };
-  const stairs = walk.doors.filter(d=>d.stairs).map(d=>({
+  const stairs = [...doors.values()].filter(d=>d.stairs).map(d=>({
     ...d,building:buildings.find(f=>f.id===d.id),
   }));
-  const decks = (walk.bridges ?? []).map(({a:[x,y],b:[u,v],width,rise,side})=>{
+  const decks = (ground ? walk.bridges ?? [] : []).map(({a:[x,y],b:[u,v],width,rise,side})=>{
     const length = Math.hypot(u-x,v-y);
     return {x,y,dx:(u-x)/length,dy:(v-y)/length,length,width,rise,side};
   });
@@ -49,15 +56,39 @@ export function createCollision(features, walk, obstacles = []) {
     });
   }
   function heightAt(x,y) {
+    if (!ground) {
+      const id=insideBuilding(x,y);
+      const plan=plans.get(id) || plans.get(walk.links?.[id]?.[0][0]);
+      return plan ? datum(plan,floor) : NaN;
+    }
     const b = onBridge(x,y);
     if (b) {
       const t = ((x-b.x)*b.dx+(y-b.y)*b.dy)/b.length;
       return 4*b.rise*t*(1-t);
     }
+    const shore=walk.landmarks?.shore;
+    if (shore && y>133.61) {
+      const r=Math.hypot(x-shore.center[0],y-shore.center[1]);
+      const i=shore.radii.findLastIndex(v=>r>=v);
+      if (i>=0 && i<shore.radii.length-1) {
+        const mix=Math.min(1,(r-shore.radii[i])/.61);
+        return (shore.heights[i-1] || .065)*(1-mix)+shore.heights[i]*mix-.065;
+      }
+    }
     // Smooth the camera across the treads. The solid landings, furnishings,
     // doors, and standing or seated eye are all raised by exactly the same rise.
     for (const {building,stairs:s,center:[a,c],out:[u,v]} of stairs) {
-      if (inArea(building,x,y)) return s.rise;
+      if (inArea(building,x,y)) {
+        const hall=plans.get(building.id)?.audience;
+        if (hall) {
+          const [side,depth]=local(hall,[x,y]);
+          if (Math.abs(side)<=hall.width/2) {
+            const plank=hall.planks.find(([start,end])=>depth>=start && depth<end);
+            if (plank) return s.rise+plank[2];
+          }
+        }
+        return s.rise;
+      }
       const side = (y-c)*u-(x-a)*v;
       const d = (x-a)*u+(y-c)*v;
       if (Math.abs(side)<s.width/2 && d>=-.01 && d<s.landing+s.run) {
@@ -86,14 +117,15 @@ export function createCollision(features, walk, obstacles = []) {
       Math.min(x, u) - r, Math.min(y, v) - r, Math.max(x, u) + r, Math.max(y, v) + r);
   }
 
-  function wall(ring, radius, door, toggle, passages=[]) {
+  function wall(ring, radius, door, toggle, passages=[], joins=[]) {
     ring.forEach((a, i) => {
+      if (joins.includes(i)) return;
       const b = ring[(i + 1) % ring.length];
       const opening=passages.find(p=>p.edge===i);
       if (!opening && i !== door?.edge) return segment(a, b, radius, toggle);
       const [x, y] = (opening || door).center;
       const dx = b[0] - a[0], dy = b[1] - a[1];
-      const t = (opening ? opening.width/2 : HALF_DOOR) / Math.hypot(dx, dy);
+      const t = (opening ? opening.width/2 : (door.width?door.width/2:HALF_DOOR)) / Math.hypot(dx, dy);
       const left = [x - dx * t, y - dy * t], right = [x + dx * t, y + dy * t];
       segment(a, left, radius);
       if (!opening) segment(left, right, radius, door);
@@ -110,11 +142,15 @@ export function createCollision(features, walk, obstacles = []) {
   }
 
   wall(walk.boundary, PLAYER);
+  for (const link of links) wall(link.outer,PLAYER+.22,null,null,[],[0,2]);
+  for (const [a,b] of walk.partitions || []) segment(a,b,PLAYER+.104);
   const courts=[];
   for (const building of buildings) {
-    const passages=(walk.arcades || []).filter(r=>r.id===building.id);
+    const door=doors.get(building.id);
+    const passages=(ground ? walk.arcades || [] : []).filter(r=>r.id===building.id);
     const outer=passages.map(r=>({...r.outer,width:r.width}));
-    wall(building.outer, WALL, doors.get(building.id),null,outer);
+    const joins=shared.filter(([id])=>id===building.id).map(([,edge])=>edge);
+    if (!door?.open) wall(building.outer,WALL,door,null,outer,joins);
     for (const [index,hole] of (building.holes ?? []).entries()) {
       const route=passages.find(r=>r.ring===index);
       if (!route) solid(hole, WALL);
@@ -125,7 +161,7 @@ export function createCollision(features, walk, obstacles = []) {
     }
   }
   for (const f of features) {
-    if (f.kind === 'water') solid(f.outer, PLAYER + 0.47, f.holes, water);
+    if (ground && f.kind === 'water') solid(f.outer, PLAYER + 0.47, f.holes, water);
   }
   for (const {x,y,dx,dy,length,width} of decks) {
     for (const side of [-1,1]) {
@@ -141,17 +177,43 @@ export function createCollision(features, walk, obstacles = []) {
     }
   }
   for (const footprint of obstacles) solid(footprint, PLAYER);
-  for (const {ring} of walk.front?.blocks ?? []) solid(ring,PLAYER);
-  if (walk.swing) solid(walk.swing.ring,PLAYER);
-  for (const {center,radius} of walk.posts ?? []) segment(center,center,PLAYER+radius);
-  const trunk=.35; // widest part of the trunk in timber()
-  for (const tree of walk.trees) segment(tree, tree, PLAYER+trunk, trees);
+  for (const plan of plans.values()) {
+    if (ground && plan.audience) for (const ring of plan.audience.blocks) solid(ring,PLAYER);
+    for (const c of plan.cores) {
+      for (const [a,b] of guards(c)) segment(a,b,PLAYER+.104);
+      if (ground || floor===plan.count) {
+        segment(c.point,at(c,(ground?1:-1)*c.width/2,0),PLAYER+.12);
+      }
+    }
+    for (const well of ground ? [] : plan.wells) {
+      solid(rect(well,0,well.depth/2,well.width,well.depth),PLAYER+.10);
+    }
+    for (const o of plan.lifts) solid(rect(o,0,o.depth/2,o.width,o.depth),PLAYER+.06);
+    for (const o of plan.rooms) {
+      if (!useAt(o,floor)) continue;
+      const p=(x,y)=>at(o,x,y);
+      const a=p(o.door-o.clear*.5,0), b=p(o.door+o.clear*.5,0);
+      const w=o.width/2;
+      const toggle={active:true};
+      roomDoors.set(o.key,toggle);
+      const parts=[a,p(-w,0),p(-w,o.depth),p(w,o.depth),p(w,0),b];
+      for (let i=1;i<parts.length;i++) segment(parts[i-1],parts[i],PLAYER+.108);
+      segment(a,b,PLAYER+.13,toggle);
+    }
+  }
+  if (ground) {
+    for (const {ring} of walk.front?.blocks ?? []) solid(ring,PLAYER);
+    for (const ring of walk.landmarks?.blocks ?? []) solid(ring,PLAYER);
+    if (walk.swing) solid(walk.swing.ring,PLAYER);
+    for (const {center,radius} of walk.posts ?? []) segment(center,center,PLAYER+radius);
+    for (const tree of walk.trees) segment(tree, tree, PLAYER+.35, trees);
+  }
 
   function cellAt(x, y) {
     return cells.get(Math.floor(x / CELL) + ',' + Math.floor(y / CELL));
   }
 
-  function contact(x, y) {
+  function contact(x, y, margin=0) {
     const cell = cellAt(x, y);
     if (!cell) return null;
     for (const s of cell.edges) {
@@ -159,13 +221,13 @@ export function createCollision(features, walk, obstacles = []) {
       if (s.toggle===water && onBridge(x,y)) continue;
       const t = closestT(s, x, y);
       const a = x - s.x - t * s.dx, b = y - s.y - t * s.dy;
-      if (a * a + b * b < s.r * s.r) return s;
+      if (a * a + b * b < (s.r+margin)*(s.r+margin)) return s;
     }
     return null;
   }
 
   function insideBuilding(x, y) {
-    return buildings.find(f => inArea(f, x, y))?.id ?? null;
+    return buildings.find(f => inArea(f, x, y))?.id ?? links.find(f=>inArea(f,x,y))?.id ?? null;
   }
 
   function courtyard(x,y) {
@@ -173,8 +235,21 @@ export function createCollision(features, walk, obstacles = []) {
   }
 
   function canStand(x, y) {
-    return contains(walk.boundary, x, y) && !contact(x, y) &&
+    return contains(walk.boundary, x, y) && (ground || insideBuilding(x,y)) && !contact(x, y) &&
       !cellAt(x, y)?.solids.some(s => inArea(s, x, y) && (s.toggle!==water || !onBridge(x,y)));
+  }
+
+  // The routing grid needs a clear segment, not an endpoint arrived at by
+  // sliding. Keep a margin greater than the sagitta between samples for
+  // even the narrowest collider. This also avoids frame-rate dependence.
+  function sightline(a,b) {
+    const dx=b[0]-a[0],dy=b[1]-a[1];
+    const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.119));
+    for (let i=1;i<=steps;i++) {
+      const t=i/steps;
+      if (contact(a[0]+dx*t,a[1]+dy*t,.026)) return false;
+    }
+    return true;
   }
 
   // Start on a walkable point. The caller defers closing a door or enabling
@@ -211,12 +286,17 @@ export function createCollision(features, walk, obstacles = []) {
 
   function setDoor(id, passable) {
     const door = doors.get(id);
-    if (door) door.active = !passable;
+    if (door && !door.open) door.active = !passable;
+  }
+
+  function setRoom(key, passable) {
+    const barrier=roomDoors.get(key);
+    if (barrier) barrier.active=!passable;
   }
 
   function setTrees(enabled) {
     trees.active = enabled;
   }
 
-  return { canStand, move, setDoor, setTrees, insideBuilding, courtyard, onBridge, heightAt };
+  return { canStand, move, sightline, setDoor, setRoom, setTrees, insideBuilding, courtyard, onBridge, heightAt };
 }

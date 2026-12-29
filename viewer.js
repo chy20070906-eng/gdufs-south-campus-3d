@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWalk } from './walk.js';
-import { finishMaterial } from './surfaces.js';
+import { finishMaterial, groundShade } from './surfaces.js';
+import { tileScene, softwareGraphics } from './visibility.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -14,10 +15,21 @@ const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>'
 let walker;
 main.classList.toggle('collapsed', compact.matches || innerHeight < 510);
 
-// The standalone build stores the same three files as data URLs.
+// The single-file build never contacts the network. Keep the bulk geometry
+// gzipped even after unzipping to limit HTML size and peak loader memory.
 const file = (name,path) => document.getElementById('offline-'+name)?.textContent || path;
+async function campusModel() {
+  const loader=new GLTFLoader();
+  const payload=document.getElementById('offline-model');
+  if (!payload) return loader.loadAsync('./assets/campus.glb');
+  const result=await fetch(payload.textContent);
+  payload.remove();
+  if (!('DecompressionStream' in globalThis)) throw Error('离线包需要支持 gzip 解压的新版浏览器');
+  const stream=result.body.pipeThrough(new DecompressionStream('gzip'));
+  return loader.parseAsync(await new Response(stream).arrayBuffer(),'');
+}
 const [asset, data, walk] = await Promise.all([
-  new GLTFLoader().loadAsync(file('model','./assets/campus.glb')),
+  campusModel(),
   fetch(file('campus','./data/campus.json')).then(response => response.json()),
   fetch(file('walk','./data/walk.json')).then(response => response.json()),
 ]);
@@ -25,26 +37,25 @@ const [asset, data, walk] = await Promise.all([
 // Display names and editorial notes are separate from the OSM snapshot.
 const notes = {
   lake: '校方返校图显示三条过湖通道。照片可见五孔拱桥、浅石栏杆和灯柱。三处都套用该桥型，桥位、桥宽、拱高与坡度为推定占位。',
-  A: '博学楼 A 座。OSM 可核对五层和 A–B 连廊。校方报道确认中庭升旗，方砖与旗杆参照照片。位置、窗格和外廊未逐面核实。',
-  B: '博学楼 B 座。照片可见浅色端墙、橙色顶架和蓝灰窗带。钟楼的玻璃楼梯、方形钟面参考校方实景，塔位按庭院关系推定。表针为装饰。',
-  C: '博学楼 C 座。保留折线端部和 C–D 连廊。橙红挑出体、竖窗和浅色墙面参照钟楼前庭照片，楼面对应关系及尺寸待核实。',
-  D: '博学楼 D 座。保留内院及通往 C 座的连廊。瓷砖端墙、格架和蓝灰窗带借用 B 座可见特征，属于同组推定。',
-  teaching: '博学楼 E、F、G 座。临湖橙色挑出体、窗上遮阳板与外廊参考校方相册。分座边界未核实。保留三个内院，各有示意通道，教室共用一个玻璃门入口。',
+  A: '博学楼 A 座。OSM 标五层和 A–B 连廊。首层架空，穿过方柱可到中庭。校方报道与航拍可见旗杆、步道和浅色梁底。柱距、开敞范围、宣传栏和楼梯位置推定。',
+  B: '博学楼 B 座。校方公告确认五楼楼顶有四面指针型墙钟，直径约 4 米。玻璃楼梯和立面参考实景，塔位与构造推定。网页按设备时间显示北京时间。打印店采用 OSM 点位，外观为示意。',
+  C: '博学楼 C 座。校方报道提及架空层和两台电梯。保留折线端部和 C–D 连廊。架空范围、电梯位置与通行楼层推定，实际首层另有封闭空间。',
+  D: '博学楼 D 座。保留内院及 C–D 连廊。D402 会议室有活动照片。电梯有加建工程公示。设备现状、通行楼层、窗带与格架仍待核实。',
+  teaching: '博学楼 E、F、G 座。临湖端墙、挑檐和外廊参考校方相册。E 座修缮文件提到一至五层，F 座有客梯记录。分座界线、三处临湖通道和 G307 等室内位置均为推定。',
   lab: '崇实楼 A–E 座。校方 57 周年图集可见橙色外墙、成组浅色窗、圆柱、通檐、外廊和露天楼梯。按带三个内院的组合轮廓建模。窗组、梯段、各座位置和湖边步道均为推定。',
   library: '校图书馆索引列出 1F 至 6F，可见三角形留空。圆柱和竖向遮阳板参考实景。内院边界、楼高及首层服务台、自助借还和存包位置为推定占位。',
-  hall: '校方返校图称凤鸣会堂。轮廓与大会堂对应，广场和演出照片仅能核对部分特征。外墙、舞台塔和屋面是低置信度占位。',
-  art: '校方返校图称德馨楼，对应艺术楼。正门望向图书馆的照片右侧可见石材边框、方格和白色格栅。推定为该楼临路面，其他窗墙和屋顶仍是低置信度占位。',
-  b8: '校方返校图称语心报告厅，对应 B8 学术报告厅。浅色入口框、玻璃前厅与金色字参考新闻照片。两翼色彩按校门左侧低楼推定，其余立面与屋顶为低置信度占位。',
+  hall: '凤鸣会堂。航拍可见四根白柱、圆弧挑檐、三段阶梯和金属拱顶。红色座席与深色幕布参考毕业典礼照片。侧翼、座席数、舞台尺寸及上层空间均为推定。',
+  art: '德馨楼。航拍可见弧形墙、竖向格栅和入口上方大屏。校方修缮公告提及一至五层，另有货梯检查记录。工作室、展厅、设备位置与通行均为示意。',
+  b8: '语心报告厅，原 B8 学术报告厅。浅色入口框、玻璃前厅、金色字、浅木桌及舞台参考校方照片。两翼、屋面、层数与座位数仍待核实。',
 };
 const newNames = { A:'博学楼 A 座', B:'博学楼 B 座', C:'博学楼 C 座', D:'博学楼 D 座',
   teaching:'博学楼 E–G 座', lab:'崇实楼 A–E 座', hall:'凤鸣会堂', art:'德馨楼', b8:'语心报告厅' };
 const gallery='https://www.gdufs.edu.cn/zjgw/xyfg1/dxcxq';
 const news='https://news.gdufs.edu.cn/info/';
-const homecoming=new URL('1002/100045.htm',news).href;
 const references={
-  A:news+'1002/49791.htm',B:news+'1002/921373.htm',C:gallery+'/3.htm',D:homecoming,
+  A:news+'1002/95526.htm',B:'https://zcc.gdufs.edu.cn/info/1049/4410.htm',C:news+'1003/944533.htm',D:news+'1003/92366.htm',
   teaching:gallery+'/2.htm',lab:news+'1002/94365.htm',library:'https://lib.gdufs.edu.cn/gybg/lczy.htm',lake:gallery+'.htm',
-  hall:news+'1003/79241.htm',art:news+'1002/99562.htm',b8:news+'1002/99873.htm',
+  hall:news+'1002/94365.htm',art:news+'1002/94365.htm',b8:news+'1002/99873.htm',
 };
 const symbols = { teaching:'layers', lab:'lab', library:'book', hall:'hall', art:'art', b8:'hall' };
 const buildings = data.features.filter(f => f.kind === 'building');
@@ -52,9 +63,12 @@ const sites = [...buildings, data.features.find(f => f.id==='lake')];
 const byId = new Map(sites.map(f => [f.id, f]));
 const scene = new THREE.Scene();
 scene.add(asset.scene);
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+const probe=document.createElement('canvas').getContext('webgl2');
+const software=probe && softwareGraphics({getContext:()=>probe});
+probe?.getExtension('WEBGL_lose_context')?.loseContext();
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:!software, alpha:true, powerPreference:'high-performance' });
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = software?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 const camera = new THREE.OrthographicCamera(-500,500,500,-500,1,3400);
@@ -71,7 +85,7 @@ controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
 const sun = new THREE.DirectionalLight(0xffeed6, 2.03);
 sun.position.set(-435,660,-230);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.setScalar(software?1024:3072);
 Object.assign(sun.shadow.camera, {left:-435, right:435, top:435, bottom:-435, near:10, far:1530});
 sun.shadow.normalBias = .36;
 sun.shadow.bias = -.00014;
@@ -91,6 +105,7 @@ for (const f of sites) {
     || f.name.replace(/教学楼(.)栋/,'教学楼 $1 栋');
 }
 asset.scene.updateMatrixWorld();
+groundShade(data.features,walk);
 asset.scene.traverse(node => {
   // A manually re-exported Blender file may contain the static prop preview.
   // Use the instanced, interactive equivalents below while walking.
@@ -113,7 +128,7 @@ asset.scene.traverse(node => {
         emissiveIntensity:source.emissiveIntensity, transparent:source.transparent,
         opacity:source.opacity, depthWrite:!source.transparent,
       }));
-      finishMaterial(materials.get(source));
+      finishMaterial(materials.get(source),!!node.userData.storey || /架空层|楼梯与井道|楼板与洞口|首层/.test(node.name));
     }
     child.material = materials.get(child.material);
     if (f) {
@@ -129,6 +144,9 @@ asset.scene.traverse(node => {
     }
   });
 });
+for (const parent of tileScene(asset.scene)) {
+  if (parent.userData.feature) pickable.push(...parent.children);
+}
 const rad = THREE.MathUtils.degToRad;
 let selection, frame, pending = false, plan = false;
 const vec = new THREE.Vector3();
@@ -282,7 +300,7 @@ function select(f, smooth=true) {
     $('#detail-title').textContent = f.title;
     $('#evidence').textContent = notes[f.id];
     $('#status').textContent = f.kind==='water' ? '桥位推定' : f.id==='library' ? '楼层指引 1–6F' :
-      ['hall','art','b8'].includes(f.id) ? '外观占位' :
+      f.id==='art'?'校方记录 1–5F': ['hall','b8'].includes(f.id) ? '层数推定' :
       (f.levels ? 'OSM '+f.levels+' 层' : 'OSM 轮廓')+' · 细节推定';
     $('#reference').href = references[f.id];
     $('#source').href = 'https://www.openstreetmap.org/'+f.osm;
@@ -461,6 +479,28 @@ canvas.addEventListener('pointerup',e => {
   if (hit) select(hit.object.userData.feature);
   else if (selection) select(null);
 });
-walker=createWalk({scene,canvas,renderer,sun,features:data.features,sites:byId,walk,model:asset.scene});
+walker=createWalk({scene,canvas,renderer,sun,features:data.features,sites:byId,walk,model:asset.scene,software});
+// The browser's clock drives four pairs of hands, independently of the sky
+// setting. Update only at minute boundaries or when the tab becomes visible.
+const clock=asset.scene.children.filter(o=>o.userData.clockHand).map(o=>{
+  const [x,north]=o.userData.clockNormal;
+  return {o,axis:new THREE.Vector3(x,0,-north).normalize()};
+});
+let clockAlarm;
+function syncClock() {
+  clearTimeout(clockAlarm);
+  if (!clock.length || document.hidden) return;
+  const now=Date.now();
+  const m=Math.floor(now/60000)+8*60;
+  for (const {o,axis} of clock) {
+    const period=o.userData.clockHand==='hour'?720:60;
+    o.quaternion.setFromAxisAngle(axis,o.userData.clockAngle-2*Math.PI*(m%period)/period);
+  }
+  if (walker.active) walker.repaint();
+  else requestRender();
+  clockAlarm=setTimeout(syncClock,60050-now%60000);
+}
+document.addEventListener('visibilitychange',syncClock);
+syncClock();
 startWalk();
 $('#loading').hidden = true;

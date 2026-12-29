@@ -1,0 +1,85 @@
+"""Verify stair treads and headroom against the exported GLB, not just the plan.
+
+Cast vertical probes through the actual triangle soup along the walking lines,
+including the half-floor turn, level change and both sides of each room door.
+"""
+from collections import defaultdict
+import json
+from math import floor
+
+from check import ROOT, read_glb, triangles
+from floorplan import at
+
+
+def probes(plan):
+    pitch=plan["pitch"]
+    for n in range(1,plan["count"]+1):
+        low=plan["base"]+.08+(n-1)*pitch
+        for o in plan["rooms"]:
+            if not o["first"]<=n<=o["last"]:
+                continue
+            for x in (-.36,.36):
+                for depth in (-.7,0,.7):
+                    yield o["key"],n,*at(o,o["door"]+x,depth),low
+        if n==plan["count"]:
+            break
+        for c in plan["cores"]:
+            steps=c["steps"]
+            h=pitch/2/steps
+            for sign in (-1,1):
+                for offset in (-.37,0,.37):
+                    x=sign*c["width"]/4+offset
+                    z=low+(pitch if sign>0 else 0)
+                    yield c["key"],n,*at(c,x,-.31),z
+                    for i in range(steps):
+                        t=c["run"]*(i+.5)/steps
+                        yield c["key"],n,*at(c,x,t),z-sign*h*(i+(sign<0))
+            for i in range(-5,6):
+                yield c["key"],n,*at(c,i*c["width"]/16,
+                                      c["run"]+c["landing"]*.5),low+pitch/2
+
+
+def verify():
+    walk=json.loads((ROOT/"data/walk.json").read_text(encoding="utf8"))
+    samples=[p for plan in walk["storeys"] for p in probes(plan)]
+    # Spatially index the probes, not the triangles. A long slab or beam can
+    # cover multiple floors or a whole courtyard without being subdivided.
+    buckets=defaultdict(list)
+    step=2
+    ground=set()
+    failures=set()
+    doc,buf=read_glb()
+    for i,(_,_,x,y,z) in enumerate(samples):
+        buckets[(floor(x/step),floor(y/step))].append((i,x,y,z))
+    for node in doc["nodes"]:
+        name=node["name"]
+        for (a,b,h),(c,d,j),(e,f,k) in triangles(doc,buf,node):
+            den=(c-a)*(f-b)-(d-b)*(e-a)
+            if abs(den)<1e-9 or max(h,j,k)<.065:
+                continue
+            u,v=floor(min(a,c,e)/step),floor(min(b,d,f)/step)
+            for sx in range(u,floor(max(a,c,e)/step)+1):
+                for sy in range(v,floor(max(b,d,f)/step)+1):
+                    for index,x,y,z in buckets.get((sx,sy),()):
+                        s=((x-a)*(f-b)-(y-b)*(e-a))/den
+                        if s< -1e-6 or s>1.000001:
+                            continue
+                        t=((c-a)*(y-b)-(d-b)*(x-a))/den
+                        if t< -1e-6 or s+t>1.000001:
+                            continue
+                        clearance=h+s*(j-h)+t*(k-h)-z
+                        if abs(clearance)<.021:
+                            ground.add(index)
+                        if .08<clearance<2.0:
+                            failures.add((index,name,round(clearance,3)))
+    for i in sorted(set(range(len(samples)))-ground):
+        failures.add((i,"未找到踏面或地面",0))
+    if failures:
+        for i,name,value in sorted(failures)[:26]:
+            print(samples[i],name,value)
+        raise ValueError(f"{len(failures)} 处采样与导出几何不一致")
+    print(f"GLB 核验通过，{len(samples)} 处踏面、平台和门口有连续支撑，净高均不低于 2 米。")
+
+
+if __name__=="__main__":
+    verify()

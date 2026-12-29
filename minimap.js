@@ -50,6 +50,7 @@ function basemap(features,walk) {
   g.lineWidth=1.2;
   g.stroke();
   for (const plaza of walk.plazas || []) area(plaza,'#ebdcd1');
+  for (const path of walk.landmarks?.paths || []) area(path,'#f1e5d4');
   for (const [x,y] of walk.trees) {
     g.beginPath();
     g.arc(x,y,3.1,0,Math.PI*2);
@@ -68,6 +69,22 @@ function basemap(features,walk) {
   }
   for (const path of walk.front?.paths || []) area(path,'#e5c6af');
   for (const {ring} of walk.front?.blocks || []) area(ring,'#985b44');
+  for (const ring of walk.landmarks?.blocks || []) area(ring,'#ac785f');
+  if (walk.landmarks) {
+    const {shore: {center:[x,y]},crossing:{center:p},palms}=walk.landmarks;
+    for (const [i,j] of palms) {
+      g.beginPath();
+      g.arc(i,j,1.98,0,Math.PI*2);
+      g.fillStyle='#75aa7a';
+      g.fill();
+    }
+    g.beginPath();
+    g.arc(x,y,13.5,0,Math.PI);
+    g.lineWidth=4.1;
+    g.strokeStyle='#c5ac95';
+    g.stroke();
+    for (let i=-3;i<=3;i++) line([[p[0]-3.5,p[1]+i],[p[0]+3.5,p[1]+i]],'#928b77',.58);
+  }
   for (const f of features.filter(f=>f.kind==='building')) {
     g.save();
     g.translate(1.9,-2.2);
@@ -106,7 +123,7 @@ function basemap(features,walk) {
 
 export function makeMinimap(canvas,features,walk) {
   const {map,unit,east,north}=basemap(features,walk);
-  function draw(target,view,x,y,yaw,full) {
+  function draw(target,view,x,y,yaw,full,route) {
     const ctx=target.getContext('2d');
     const {left,top,width}=view;
     const size=target.width;
@@ -114,6 +131,18 @@ export function makeMinimap(canvas,features,walk) {
     ctx.fillStyle='#f6f7ef';
     ctx.fillRect(0,0,size,size);
     ctx.drawImage(map,(left-east)*unit,(north-top)*unit,width*unit,width*unit,0,0,size,size);
+    if (route?.length) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(...point(x,y));
+      for(const p of route) ctx.lineTo(...point(...p));
+      ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.lineWidth=11;ctx.strokeStyle='#fff8db';ctx.stroke();
+      ctx.lineWidth=6;ctx.strokeStyle='#056657';ctx.stroke();
+      ctx.beginPath();ctx.arc(...point(...route.at(-1)),9,0,Math.PI*2);
+      ctx.fillStyle='#ee7633';ctx.fill();
+      ctx.restore();
+    }
     for (const door of [...walk.doors,...(walk.arcades || []).map(a=>({...a.outer,id:a.side}))]) {
       const [u,v]=door.center;
       ctx.beginPath();
@@ -160,8 +189,52 @@ export function makeMinimap(canvas,features,walk) {
     ctx.restore();
   }
   return {
-    paint(x,y,yaw) { draw(canvas,{left:x-82.5,top:y+82.5,width:165},x,y,yaw,false); },
+    paint(x,y,yaw,route) { draw(canvas,{left:x-82.5,top:y+82.5,width:165},x,y,yaw,false,route); },
     atlas(target,view,x,y,yaw) { draw(target,view,x,y,yaw,true); },
+    poster() {
+      // One locally rendered souvenir map. Never requests a map tile or
+      // contacts a printer. The attribution remains on the saved image.
+      const page=document.createElement('canvas');
+      const w=1632, margin=76, top=199, edge=w-margin*2;
+      page.width=w;
+      page.height=1854;
+      const g=page.getContext('2d');
+      g.fillStyle='#faf8f1';
+      g.fillRect(0,0,w,page.height);
+      g.fillStyle='#16483c';
+      g.font='bold 64px system-ui';
+      g.fillText('广外大学城校区 · 教学区',margin,97);
+      g.fillStyle='#547466';
+      g.font='30px system-ui';
+      g.fillText('三维漫游示意图    /    非校方发布    /    建筑细节和道路布置有占位，勿作实地导航',margin,158);
+      g.font='bold 43px system-ui';
+      g.fillText('N ↑',w-margin-89,98);
+      const {left,top:n,width}=fullView;
+      g.fillStyle='#f1f2ea';
+      g.fillRect(margin,top,edge,edge);
+      g.drawImage(map,(left-east)*unit,(north-n)*unit,width*unit,width*unit,margin,top,edge,edge);
+      const extra=[['gate','正门',109,278],['yard','旗台',19,-88],['sw','西南门',-43,-205],
+        ['water','语心湖',66,58],['shop','打印店',-82,-116],['tower','钟楼',-11,-60],
+        ...walk.arcades.map(({side,outer:{center:[x,y],out:[u,v]}})=>[side,side,x-15*u,y-15*v])];
+      g.textAlign='center';
+      g.textBaseline='middle';
+      for(const [id,t,x,y] of [...labels,...extra]) {
+        const [a,b]=mapPoint(fullView,x,y);
+        const xx=margin+edge*a,yy=top+edge*b;
+        g.font=(extra.some(l=>l[0]===id)?'600 26px':'700 34px')+' system-ui';
+        const label=({hall:'凤鸣会堂',art:'德馨楼',lab:'崇实楼',b8:'语心报告厅'})[id]||t;
+        g.fillStyle='#fffdf4';g.strokeStyle='#fffdf4';g.lineWidth=10;g.lineJoin='round';
+        g.strokeText(label,xx,yy);
+        g.fillStyle=['gate','tower','sw','shop','yard'].includes(id)?'#844228':'#08463e';
+        g.fillText(label,xx,yy);
+      }
+      g.textAlign='left';
+      g.fillStyle='#315348';
+      g.font='27px system-ui';
+      g.fillText('© OpenStreetMap contributors  ·  ODbL 1.0  ·  https://www.openstreetmap.org/copyright',margin,1733);
+      g.fillText('广外三维校园  ·  https://github.com/chy20070906-eng/gdufs-south-campus-3d',margin,1780);
+      return page;
+    },
   };
 }
 
@@ -173,7 +246,7 @@ const labels=[
   ['lab','实验楼',174,65],['art','艺术楼',24,303],
   ['hall','大会堂',-93,268],['b8','B8',79,203],
 ];
-export function makeAtlas(dialog,maps,sites,viewpoints,portals,park,destination,jump) {
+export function makeAtlas(dialog,maps,sites,viewpoints,portals,parks,destination,jump) {
   const canvas=dialog.querySelector('#atlas');
   const status=dialog.querySelector('#travel-status');
   const wrap=dialog.querySelector('#atlas-wrap');
@@ -182,6 +255,8 @@ export function makeAtlas(dialog,maps,sites,viewpoints,portals,park,destination,
   const pins=[], pointers=new Map();
   const instructions=status.textContent;
   let view=fullView, visitor, dragged=false, anchor;
+  const follow=dialog.querySelector('#walk-map');
+  follow.onchange=()=>paint(view);
   for (const [id,{title}] of Object.entries(viewpoints)) {
     const b=document.createElement('button');
     b.type='button';
@@ -192,13 +267,13 @@ export function makeAtlas(dialog,maps,sites,viewpoints,portals,park,destination,
   }
   const entrances=Object.entries(portals).map(([id,{side,center:[x,y],out:[u,v]}])=>
     [id,side,x-10*u,y-10*v]);
-  entrances.push(['park','秋千',...park.aim]);
+  entrances.push(['park','秋千',...parks.park.aim],['cycling','骑行',-72,161]);
   for (const [id,label,x,y] of [...labels,...entrances]) {
     const button=document.createElement('button');
     button.type='button';
     button.dataset.site=id;
     button.textContent=label;
-    button.setAttribute('aria-label','传送到'+(id==='park'?park:portals[id] || sites.get(id)).title);
+    button.setAttribute('aria-label','前往'+(parks[id] || portals[id] || sites.get(id)).title);
     pins.push({button,x,y});
     button.onclick=()=>jump(id);
     dialog.querySelector('#atlas-labels').append(button);
@@ -208,7 +283,8 @@ export function makeAtlas(dialog,maps,sites,viewpoints,portals,park,destination,
     more.disabled=view.width===minWidth;
     less.disabled=reset.disabled=view.width===fullView.width;
     status.classList.remove('invalid');
-    status.textContent=less.disabled ? instructions : '拖动地图，点楼栋、道路或桥面传送';
+    status.textContent=follow.checked?'选点后沿路步行，移动键或摇杆可中止':
+      less.disabled ? instructions : '拖动地图，点楼栋、道路或桥面传送';
     for (const {button,x,y} of pins) {
       const [u,v]=mapPoint(view,x,y);
       button.hidden=u<0 || u>1 || v<0 || v>1;

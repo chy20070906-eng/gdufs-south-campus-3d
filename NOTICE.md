@@ -3,11 +3,13 @@
 | 内容 | 使用条件 |
 | --- | --- |
 | 本项目原创代码、界面图标及说明文档 | [MIT](LICENSE) |
-| `assets/campus.blend`、`assets/campus.glb`、漫游中的原创模型美术、`docs/*.png` 中的渲染 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。请保留项目署名、链接和许可，修改后注明变更。 |
+| `assets/campus.blend`、`assets/campus.glb`、原创场景美术、文档中的渲染图及场景照片与纪念地图中的原创图形 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。请保留项目署名、链接和许可，修改后注明变更。 |
 | `data/campus.json`、`data/walk.json` 及模型中包含的 OSM 衍生地理数据 | [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。数据库经过筛选、裁切、拼环和局部坐标转换，可从仓库 [data](data/) 获取。 |
 | `vendor/three` | [Three.js r171](https://www.npmjs.com/package/three/v/0.171.0)，© 2010–2024 three.js authors，[MIT 原文](vendor/three/LICENSE)。取自 three@0.171.0 的构建文件、OrbitControls、GLTFLoader、BufferGeometryUtils，未经修改。 |
 
-[离线包](downloads/campus-walk.zip) 沿用上述各部分的许可。打包脚本仅在生成的 HTML 中改写模块导入路径、内嵌模型和依赖，保留本项目及 Three.js 的 MIT 声明。包内另附两份数据库及其说明。门位、首层、家具、三角形内院、临湖通道、钟楼位置、桥梁、广场、秋千和交互文字均为非官方演示内容。名牌、门头和校名墙采用浏览器系统字体排版，未附带字体文件、校徽或校名书法。
+[离线包](downloads/campus-walk.zip) 沿用上述各部分的许可。打包脚本在生成的 HTML 中改写模块导入路径，内嵌 gzip 压缩的 GLB、数据和依赖，保留项目与 Three.js 的 MIT 声明。包内另附两份数据库及其说明。校园展示中的楼层布局、立面细节、设施、动作和路线均为非官方演示内容。
+
+名牌、门头和校名墙采用浏览器系统字体排版。国旗几何依据通用制法绘制，国旗图案与校名等标识的使用受相关法律约束，许可范围不包括对这些标识的权利授予。音效由本项目代码在设备上合成，不包含音乐、录音或视频音轨。
 
 ## 可复制的署名
 

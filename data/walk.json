@@ -2,19 +2,7175 @@
   "credit": "© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL 1.0",
   "source": "campus.json",
   "license": "ODbL-1.0",
-  "placeholder": "首层、门位、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
+  "placeholder": "室内、门位、楼梯、连廊通行、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
+  "storeys": [
+    {
+      "id": "A",
+      "title": "博学楼 A 座",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "OSM 层数标记",
+      "cores": [
+        {
+          "point": [
+            27.75,
+            -146.65
+          ],
+          "forward": [
+            0.999937286,
+            -0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "中庭",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "A0"
+        },
+        {
+          "point": [
+            2.0,
+            -146.38
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "连廊",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "A1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -11.943853,
+            -143.500343
+          ],
+          "forward": [
+            -0.011107771,
+            -0.999938307
+          ],
+          "width": 12.62,
+          "depth": 5.48,
+          "zone": "西",
+          "key": "AR0",
+          "first": 2,
+          "last": 5,
+          "door": -4.46,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "seminar",
+              "title": "A509 · 会议室",
+              "ref": "91809"
+            }
+          ]
+        },
+        {
+          "point": [
+            10.05479,
+            -143.744714
+          ],
+          "forward": [
+            -0.011107771,
+            -0.999938307
+          ],
+          "width": 9.28,
+          "depth": 5.48,
+          "zone": "中西",
+          "key": "AR1",
+          "first": 2,
+          "last": 5,
+          "door": -2.79,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            19.954179,
+            -143.854681
+          ],
+          "forward": [
+            -0.011107771,
+            -0.999938307
+          ],
+          "width": 9.28,
+          "depth": 5.48,
+          "zone": "中东",
+          "key": "AR2",
+          "first": 2,
+          "last": 5,
+          "door": -2.79,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            40.85289,
+            -144.086833
+          ],
+          "forward": [
+            -0.011107771,
+            -0.999938307
+          ],
+          "width": 12.62,
+          "depth": 5.48,
+          "zone": "东一",
+          "key": "AR3",
+          "first": 2,
+          "last": 5,
+          "door": -4.46,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            54.752032,
+            -144.241231
+          ],
+          "forward": [
+            -0.011107771,
+            -0.999938307
+          ],
+          "width": 12.62,
+          "depth": 5.48,
+          "zone": "东二",
+          "key": "AR4",
+          "first": 2,
+          "last": 5,
+          "door": -4.46,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [],
+      "wells": [],
+      "labels": [
+        "架空层",
+        "教学层",
+        "教学层",
+        "教学层",
+        "教学层"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "B",
+      "title": "博学楼 B 座",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "OSM 层数标记",
+      "cores": [
+        {
+          "point": [
+            -47.4,
+            -109.29
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "南翼",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "B0"
+        },
+        {
+          "point": [
+            -10.67,
+            -77.8
+          ],
+          "forward": [
+            0.010999335,
+            0.999939505
+          ],
+          "width": 3.76,
+          "depth": 5.968,
+          "name": "钟楼侧",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "B1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -36.635466,
+            -107.087226
+          ],
+          "forward": [
+            -0.011084038,
+            -0.99993857
+          ],
+          "width": 13.2,
+          "depth": 7.18,
+          "zone": "南",
+          "key": "BR0",
+          "first": 2,
+          "last": 5,
+          "door": -4.75,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "B208 · 教室",
+              "ref": "49732"
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -22.876312,
+            -107.239742
+          ],
+          "forward": [
+            -0.011084038,
+            -0.99993857
+          ],
+          "width": 12.47,
+          "depth": 7.18,
+          "zone": "连廊",
+          "key": "BR1",
+          "first": 2,
+          "last": 5,
+          "door": -4.385,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -24.813003,
+            -73.403653
+          ],
+          "forward": [
+            0.011137178,
+            0.99993798
+          ],
+          "width": 14.58,
+          "depth": 5.23,
+          "zone": "北",
+          "key": "BR2",
+          "first": 2,
+          "last": 5,
+          "door": -5.44,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "B301 · 教室",
+              "ref": "zcc4141"
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -56.007254,
+            -81.958689
+          ],
+          "forward": [
+            -0.999939226,
+            0.011024688
+          ],
+          "width": 14.8,
+          "depth": 8.5,
+          "zone": "西",
+          "key": "BR3",
+          "first": 1,
+          "last": 5,
+          "door": -5.55,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [],
+      "wells": [],
+      "labels": [
+        "首层",
+        "教学层",
+        "教学层",
+        "教学层",
+        "教学层"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "C",
+      "title": "博学楼 C 座",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "OSM 层数标记",
+      "cores": [
+        {
+          "point": [
+            -68.1,
+            -36.94
+          ],
+          "forward": [
+            0.999937286,
+            -0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "中庭",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "C0"
+        },
+        {
+          "point": [
+            -108.7,
+            -42.42
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "西翼",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "C1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -123.024259,
+            -36.322461
+          ],
+          "forward": [
+            -0.011001779,
+            -0.999939479
+          ],
+          "width": 15.21,
+          "depth": 10.96,
+          "zone": "西",
+          "key": "CR0",
+          "first": 2,
+          "last": 5,
+          "door": -5.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "auditorium",
+              "title": "C201 · 会议室",
+              "ref": "90780"
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -45.115625,
+            -54.668293
+          ],
+          "forward": [
+            -0.999936407,
+            0.011277478
+          ],
+          "width": 13.5,
+          "depth": 6.5,
+          "zone": "南",
+          "key": "CR1",
+          "first": 2,
+          "last": 5,
+          "door": -4.9,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -98.818194,
+            -40.449021
+          ],
+          "forward": [
+            -0.011001779,
+            -0.999939479
+          ],
+          "width": 11.33,
+          "depth": 7.1,
+          "zone": "西二",
+          "key": "CR2",
+          "first": 2,
+          "last": 5,
+          "door": -3.815,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [
+        {
+          "point": [
+            -82.135092,
+            -36.216664
+          ],
+          "forward": [
+            -0.010999335,
+            -0.999939505
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "C 座电梯 1",
+          "key": "CL0"
+        },
+        {
+          "point": [
+            -85.164908,
+            -36.183336
+          ],
+          "forward": [
+            -0.010999335,
+            -0.999939505
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "C 座电梯 2",
+          "key": "CL1"
+        }
+      ],
+      "wells": [],
+      "labels": [
+        "架空层",
+        "教学层",
+        "教学层",
+        "教学层",
+        "教学层"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "D",
+      "title": "博学楼 D 座",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "OSM 层数标记",
+      "cores": [
+        {
+          "point": [
+            -157.6,
+            38.63
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "北翼",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "D0"
+        },
+        {
+          "point": [
+            -110.0,
+            -1.18
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "连廊",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "D1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -141.367347,
+            40.566844
+          ],
+          "forward": [
+            0.01108507,
+            0.999938559
+          ],
+          "width": 16.21,
+          "depth": 8.34,
+          "zone": "北",
+          "key": "DR0",
+          "first": 2,
+          "last": 5,
+          "door": -6.255,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "D402 · 会议室",
+              "ref": "92366"
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -112.463435,
+            35.579092
+          ],
+          "forward": [
+            0.011532285,
+            0.999933501
+          ],
+          "width": 12.8,
+          "depth": 5.1,
+          "zone": "北二",
+          "key": "DR1",
+          "first": 2,
+          "last": 5,
+          "door": -4.55,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -138.271324,
+            1.505579
+          ],
+          "forward": [
+            -0.011009284,
+            -0.999939396
+          ],
+          "width": 15.4,
+          "depth": 5.8,
+          "zone": "南",
+          "key": "DR2",
+          "first": 1,
+          "last": 5,
+          "door": -5.85,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -160.261636,
+            25.931292
+          ],
+          "forward": [
+            -0.999934351,
+            0.011458377
+          ],
+          "width": 10.28,
+          "depth": 8.2,
+          "zone": "西",
+          "key": "DR3",
+          "first": 1,
+          "last": 5,
+          "door": -3.29,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [
+        {
+          "point": [
+            -158.41,
+            12.66
+          ],
+          "forward": [
+            -0.999937286,
+            0.011199298
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "D 座电梯",
+          "key": "DL0"
+        }
+      ],
+      "wells": [],
+      "labels": [
+        "首层",
+        "教学层",
+        "教学层",
+        "教学层",
+        "教学层"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "teaching",
+      "title": "博学楼 E–G 座",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "修缮公告提及 E 座一至五层，F、G 座层数推定",
+      "cores": [
+        {
+          "point": [
+            -1.706797,
+            64.028005
+          ],
+          "forward": [
+            -0.623619211,
+            0.781728265
+          ],
+          "width": 3.92,
+          "depth": 5.968,
+          "name": "E 座",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "teaching0"
+        },
+        {
+          "point": [
+            55.694848,
+            -8.845269
+          ],
+          "forward": [
+            -0.609710906,
+            0.792623878
+          ],
+          "width": 3.92,
+          "depth": 5.968,
+          "name": "F 座",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "teaching1"
+        },
+        {
+          "point": [
+            111.706241,
+            -81.767251
+          ],
+          "forward": [
+            -0.602730098,
+            0.797945129
+          ],
+          "width": 3.92,
+          "depth": 5.968,
+          "name": "G 座",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "teaching2"
+        },
+        {
+          "point": [
+            46.7,
+            -36.3
+          ],
+          "forward": [
+            0.999937286,
+            -0.011199298
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "F 座南翼",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "teaching3"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -23.221307,
+            39.95775
+          ],
+          "forward": [
+            -0.011365294,
+            -0.999935413
+          ],
+          "width": 15.5,
+          "depth": 5.64,
+          "zone": "E",
+          "key": "teachingR0",
+          "first": 2,
+          "last": 5,
+          "door": -5.9,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "E204 · 教室",
+              "ref": "944533"
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "E301 · 教室",
+              "ref": "82551"
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -29.933881,
+            73.840053
+          ],
+          "forward": [
+            0.006158716,
+            0.999981035
+          ],
+          "width": 13.21,
+          "depth": 6.65,
+          "zone": "E 北",
+          "key": "teachingR1",
+          "first": 1,
+          "last": 5,
+          "door": -4.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -37.628015,
+            46.594113
+          ],
+          "forward": [
+            -0.99993649,
+            0.011270174
+          ],
+          "width": 14.07,
+          "depth": 5.4,
+          "zone": "E 西",
+          "key": "teachingR2",
+          "first": 1,
+          "last": 5,
+          "door": -5.185,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            21.071708,
+            -33.023279
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 14.04,
+          "depth": 5.93,
+          "zone": "F",
+          "key": "teachingR3",
+          "first": 2,
+          "last": 5,
+          "door": -5.17,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            24.776116,
+            0.359072
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 12.6,
+          "depth": 7.02,
+          "zone": "F 北",
+          "key": "teachingR4",
+          "first": 1,
+          "last": 5,
+          "door": -4.45,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            74.024046,
+            -106.239887
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 14.77,
+          "depth": 6.1,
+          "zone": "G",
+          "key": "teachingR5",
+          "first": 1,
+          "last": 5,
+          "door": -5.535,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "lecture",
+              "title": "多媒体教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            93.632768,
+            -106.463786
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 16.15,
+          "depth": 6.1,
+          "zone": "G 东",
+          "key": "teachingR6",
+          "first": 1,
+          "last": 5,
+          "door": -6.225,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "auditorium",
+              "title": "G307 · 报告厅",
+              "ref": "zcc7313"
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            78.289362,
+            -72.633113
+          ],
+          "forward": [
+            0.011316979,
+            0.999935961
+          ],
+          "width": 12.0,
+          "depth": 5.79,
+          "zone": "G 北",
+          "key": "teachingR7",
+          "first": 1,
+          "last": 5,
+          "door": -4.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [
+        {
+          "point": [
+            39.69,
+            -36.23
+          ],
+          "forward": [
+            -0.010999335,
+            -0.999939505
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "F 座客梯",
+          "key": "teachingL0"
+        }
+      ],
+      "wells": [],
+      "labels": [
+        "首层",
+        "教学层",
+        "教学层",
+        "教学层",
+        "教学层"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "lab",
+      "title": "崇实楼",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "示意层数",
+      "cores": [
+        {
+          "point": [
+            71.094669,
+            156.482749
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "临湖 1",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "lab0"
+        },
+        {
+          "point": [
+            100.473413,
+            118.903774
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "临湖 2",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "lab1"
+        },
+        {
+          "point": [
+            141.000068,
+            67.065272
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "临湖 3",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "lab2"
+        },
+        {
+          "point": [
+            166.806554,
+            34.055648
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "临湖 4",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "lab3"
+        },
+        {
+          "point": [
+            191.873953,
+            1.991407
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "临湖 5",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "lab4"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            86.31628,
+            143.377065
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 16,
+          "depth": 9.48,
+          "zone": "甲",
+          "key": "labR0",
+          "first": 2,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "court",
+              "title": "A302 · 小模拟法庭",
+              "ref": "1859"
+            },
+            {
+              "level": 4,
+              "kind": "pc",
+              "title": "A403 · 实验室",
+              "ref": "92091"
+            },
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            116.988428,
+            104.143669
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 20,
+          "depth": 9.48,
+          "zone": "乙",
+          "key": "labR1",
+          "first": 2,
+          "last": 5,
+          "door": -8.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "court",
+              "title": "B307 · 大模拟法庭",
+              "ref": "1859"
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            133.248363,
+            83.345243
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 15.0,
+          "depth": 9.48,
+          "zone": "丙",
+          "key": "labR2",
+          "first": 2,
+          "last": 5,
+          "door": -5.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "meeting",
+              "title": "C201 · 会议室",
+              "ref": "79421"
+            },
+            {
+              "level": 3,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "pc",
+              "title": "C401 · 实验室",
+              "ref": "zcc7313"
+            },
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            158.993258,
+            50.414401
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 16.52,
+          "depth": 9.48,
+          "zone": "丁",
+          "key": "labR3",
+          "first": 2,
+          "last": 5,
+          "door": -6.41,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            183.629522,
+            18.901634
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 16,
+          "depth": 9.48,
+          "zone": "戊",
+          "key": "labR4",
+          "first": 2,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            143.837813,
+            127.878588
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 17,
+          "depth": 8,
+          "zone": "侧翼",
+          "key": "labR5",
+          "first": 1,
+          "last": 5,
+          "door": -6.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            132.834607,
+            162.715395
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 16,
+          "depth": 7.34,
+          "zone": "侧翼",
+          "key": "labR6",
+          "first": 1,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            108.835394,
+            162.521026
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 16,
+          "depth": 7.34,
+          "zone": "侧翼",
+          "key": "labR7",
+          "first": 1,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            238.220111,
+            6.117574
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 17,
+          "depth": 7.8,
+          "zone": "侧翼",
+          "key": "labR8",
+          "first": 1,
+          "last": 5,
+          "door": -6.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            246.384007,
+            23.149849
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 15,
+          "depth": 8,
+          "zone": "侧翼",
+          "key": "labR9",
+          "first": 1,
+          "last": 5,
+          "door": -5.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            222.705402,
+            60.311978
+          ],
+          "forward": [
+            0.999936527,
+            0.01126689
+          ],
+          "width": 16,
+          "depth": 9,
+          "zone": "侧翼",
+          "key": "labR10",
+          "first": 1,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            167.601835,
+            77.164306
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 16,
+          "depth": 7.8,
+          "zone": "侧翼",
+          "key": "labR11",
+          "first": 1,
+          "last": 5,
+          "door": -6.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "计算机房",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "研讨室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "language",
+              "title": "语言实验室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [],
+      "wells": [],
+      "labels": [
+        "实验教学",
+        "计算机房",
+        "模拟法庭",
+        "语言实验",
+        "研讨室"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "library",
+      "title": "图书馆",
+      "count": 6,
+      "pitch": 4.36,
+      "base": 0.9,
+      "evidence": "校方南馆索引",
+      "cores": [
+        {
+          "point": [
+            -109.18691,
+            133.698599
+          ],
+          "forward": [
+            -0.614309878,
+            0.789064873
+          ],
+          "width": 4.62,
+          "depth": 5.968,
+          "name": "前厅",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "library0"
+        },
+        {
+          "point": [
+            -155.5,
+            97.6
+          ],
+          "forward": [
+            0.999872025,
+            0.015997952
+          ],
+          "width": 4.48,
+          "depth": 5.968,
+          "name": "侧翼",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "library1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -102.187887,
+            118.490177
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.8,
+          "depth": 10.1,
+          "zone": "主",
+          "key": "libraryR0",
+          "first": 2,
+          "last": 6,
+          "door": -7.55,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": "southIndex"
+            },
+            {
+              "level": 3,
+              "kind": "stacks",
+              "title": "中文借阅区 1",
+              "ref": "southIndex"
+            },
+            {
+              "level": 4,
+              "kind": "stacks",
+              "title": "外文借阅区 1",
+              "ref": "southIndex"
+            },
+            {
+              "level": 5,
+              "kind": "stacks",
+              "title": "精品图书区",
+              "ref": "southIndex"
+            },
+            {
+              "level": 6,
+              "kind": "reading",
+              "title": "过刊阅览区",
+              "ref": "southIndex"
+            }
+          ]
+        },
+        {
+          "point": [
+            -127.859263,
+            151.985294
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 21.6,
+          "depth": 9.78,
+          "zone": "阅览",
+          "key": "libraryR1",
+          "first": 1,
+          "last": 6,
+          "door": -8.95,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "悦读沙龙室",
+              "ref": "southIndex"
+            },
+            {
+              "level": 3,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "stacks",
+              "title": "借阅区",
+              "ref": null
+            },
+            {
+              "level": 6,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -142.452731,
+            172.813859
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 17.2,
+          "depth": 8.5,
+          "zone": "北",
+          "key": "libraryR2",
+          "first": 1,
+          "last": 4,
+          "door": -6.75,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -151.799723,
+            92.35707
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 19,
+          "depth": 9.5,
+          "zone": "藏书",
+          "key": "libraryR3",
+          "first": 1,
+          "last": 6,
+          "door": -7.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "stacks",
+              "title": "借阅区",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "stacks",
+              "title": "借阅区",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "stacks",
+              "title": "中文借阅区 2",
+              "ref": "southIndex"
+            },
+            {
+              "level": 5,
+              "kind": "stacks",
+              "title": "中文借阅区 3",
+              "ref": "southIndex"
+            },
+            {
+              "level": 6,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.941951,
+            95.12194
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 22,
+          "depth": 11.8,
+          "zone": "侧翼",
+          "key": "libraryR4",
+          "first": 1,
+          "last": 6,
+          "door": -9.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "stacks",
+              "title": "借阅区",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "stacks",
+              "title": "借阅区",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "stacks",
+              "title": "外文借阅区 2",
+              "ref": "southIndex"
+            },
+            {
+              "level": 6,
+              "kind": "exhibit",
+              "title": "校史馆 · 展示厅",
+              "ref": "southIndex"
+            }
+          ]
+        },
+        {
+          "point": [
+            -151.233858,
+            139.513337
+          ],
+          "forward": [
+            -0.997298841,
+            -0.073450815
+          ],
+          "width": 14,
+          "depth": 10.8,
+          "zone": "展陈",
+          "key": "libraryR5",
+          "first": 1,
+          "last": 6,
+          "door": -5.15,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": null
+            },
+            {
+              "level": 6,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [
+        {
+          "point": [
+            -96.790315,
+            107.845656
+          ],
+          "forward": [
+            -0.789064873,
+            -0.614309878
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "读者电梯 1",
+          "key": "libraryL0"
+        },
+        {
+          "point": [
+            -98.651673,
+            110.236522
+          ],
+          "forward": [
+            -0.789064873,
+            -0.614309878
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "读者电梯 2",
+          "key": "libraryL1"
+        }
+      ],
+      "wells": [],
+      "labels": [
+        "服务大厅",
+        "自修区",
+        "中文借阅区 1",
+        "外文借阅区 1",
+        "精品图书区",
+        "过刊阅览区"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。",
+      "terrace": {
+        "low": 4,
+        "edges": [
+          9,
+          0
+        ],
+        "upper": [
+          [
+            -145.81,
+            164.06
+          ],
+          [
+            -163.39,
+            150.45
+          ],
+          [
+            -161.59,
+            126.01
+          ],
+          [
+            -171.49,
+            125.99
+          ],
+          [
+            -170.73,
+            82.02
+          ],
+          [
+            -97.57,
+            83.24
+          ],
+          [
+            -86.95,
+            85.13
+          ],
+          [
+            -71.57,
+            96.45
+          ],
+          [
+            -132.35906,
+            174.53195
+          ]
+        ],
+        "roofs": [
+          [
+            [
+              -132.35906,
+              174.53195
+            ],
+            [
+              -147.57,
+              194.07
+            ],
+            [
+              -160.37,
+              183.16
+            ],
+            [
+              -145.81,
+              164.06
+            ]
+          ]
+        ],
+        "returns": [
+          [
+            [
+              -132.35906,
+              174.53195
+            ],
+            [
+              -145.81,
+              164.06
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hall",
+      "title": "凤鸣会堂",
+      "count": 3,
+      "pitch": 6.0,
+      "base": 1.5,
+      "evidence": "示意层数",
+      "cores": [
+        {
+          "point": [
+            -82.49015,
+            240.406772
+          ],
+          "forward": [
+            -0.796452722,
+            -0.604700804
+          ],
+          "width": 4.14,
+          "depth": 7.448,
+          "name": "左侧",
+          "run": 5.328,
+          "steps": 18,
+          "landing": 2.12,
+          "key": "hall0"
+        },
+        {
+          "point": [
+            -62.10096,
+            255.887113
+          ],
+          "forward": [
+            0.796452722,
+            0.604700804
+          ],
+          "width": 4.14,
+          "depth": 7.448,
+          "name": "右侧",
+          "run": 5.328,
+          "steps": 18,
+          "landing": 2.12,
+          "key": "hall1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            -76.22611,
+            253.323885
+          ],
+          "forward": [
+            0.604700804,
+            -0.796452722
+          ],
+          "width": 17.41,
+          "depth": 9.28,
+          "zone": "前厅",
+          "key": "hallR0",
+          "first": 2,
+          "last": 3,
+          "door": -6.855,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "foyer",
+              "title": "休息厅",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "project",
+              "title": "放映室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -112.656102,
+            258.309435
+          ],
+          "forward": [
+            -0.604700804,
+            0.796452722
+          ],
+          "width": 12.6,
+          "depth": 10.8,
+          "zone": "侧翼",
+          "key": "hallR1",
+          "first": 1,
+          "last": 2,
+          "door": -4.45,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "休息厅",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -71.240561,
+            289.753877
+          ],
+          "forward": [
+            -0.604700804,
+            0.796452722
+          ],
+          "width": 12.6,
+          "depth": 10.8,
+          "zone": "侧翼",
+          "key": "hallR2",
+          "first": 1,
+          "last": 2,
+          "door": -4.45,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "休息厅",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [],
+      "wells": [
+        {
+          "point": [
+            -80.156666,
+            258.500828
+          ],
+          "forward": [
+            -0.604700804,
+            0.796452722
+          ],
+          "width": 32,
+          "depth": 32
+        }
+      ],
+      "labels": [
+        "观众厅",
+        "楼座",
+        "上层看台"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。",
+      "terrace": {
+        "low": 2,
+        "edges": [
+          0,
+          4,
+          5,
+          6,
+          10,
+          11
+        ],
+        "upper": [
+          [
+            -88.8,
+            235.3
+          ],
+          [
+            -85.0,
+            230.34
+          ],
+          [
+            -51.73,
+            255.6
+          ],
+          [
+            -57.89,
+            263.63
+          ],
+          [
+            -84.63,
+            300.01
+          ],
+          [
+            -102.56,
+            323.36
+          ],
+          [
+            -145.2,
+            290.98
+          ],
+          [
+            -128.67,
+            269.45
+          ]
+        ],
+        "roofs": [
+          [
+            [
+              -128.67,
+              269.45
+            ],
+            [
+              -149.53,
+              253.62
+            ],
+            [
+              -118.28,
+              212.92
+            ],
+            [
+              -88.8,
+              235.3
+            ]
+          ],
+          [
+            [
+              -57.89,
+              263.63
+            ],
+            [
+              -39.03,
+              277.94
+            ],
+            [
+              -66.54,
+              313.75
+            ],
+            [
+              -84.63,
+              300.01
+            ]
+          ]
+        ],
+        "returns": [
+          [
+            [
+              -57.89,
+              263.63
+            ],
+            [
+              -84.63,
+              300.01
+            ]
+          ],
+          [
+            [
+              -128.67,
+              269.45
+            ],
+            [
+              -88.8,
+              235.3
+            ]
+          ]
+        ]
+      },
+      "audience": {
+        "point": [
+          -80.156666,
+          258.500828
+        ],
+        "forward": [
+          -0.604700804,
+          0.796452722
+        ],
+        "width": 32,
+        "depth": 32,
+        "lip": 23.53,
+        "rise": 1.02,
+        "run": 2.322,
+        "blocks": [
+          [
+            [
+              -105.71644,
+              265.722831
+            ],
+            [
+              -112.242371,
+              274.318149
+            ],
+            [
+              -112.019364,
+              274.487465
+            ],
+            [
+              -105.493433,
+              265.892148
+            ]
+          ],
+          [
+            [
+              -80.468888,
+              284.891847
+            ],
+            [
+              -86.994819,
+              293.487165
+            ],
+            [
+              -86.771813,
+              293.656481
+            ],
+            [
+              -80.245882,
+              285.061163
+            ]
+          ],
+          [
+            [
+              -85.093331,
+              256.086114
+            ],
+            [
+              -85.477921,
+              256.592658
+            ],
+            [
+              -76.888975,
+              263.113751
+            ],
+            [
+              -76.504385,
+              262.607208
+            ]
+          ],
+          [
+            [
+              -91.380529,
+              251.312606
+            ],
+            [
+              -91.765119,
+              251.81915
+            ],
+            [
+              -87.470646,
+              255.079697
+            ],
+            [
+              -87.086056,
+              254.573153
+            ]
+          ],
+          [
+            [
+              -74.51166,
+              264.120169
+            ],
+            [
+              -74.89625,
+              264.626713
+            ],
+            [
+              -70.601777,
+              267.88726
+            ],
+            [
+              -70.217187,
+              267.380716
+            ]
+          ],
+          [
+            [
+              -85.733709,
+              256.929557
+            ],
+            [
+              -86.118299,
+              257.436101
+            ],
+            [
+              -77.529353,
+              263.957195
+            ],
+            [
+              -77.144763,
+              263.450651
+            ]
+          ],
+          [
+            [
+              -92.020907,
+              252.156049
+            ],
+            [
+              -92.405497,
+              252.662593
+            ],
+            [
+              -88.111024,
+              255.92314
+            ],
+            [
+              -87.726434,
+              255.416596
+            ]
+          ],
+          [
+            [
+              -75.152039,
+              264.963612
+            ],
+            [
+              -75.536628,
+              265.470156
+            ],
+            [
+              -71.242155,
+              268.730703
+            ],
+            [
+              -70.857566,
+              268.224159
+            ]
+          ],
+          [
+            [
+              -86.374088,
+              257.773001
+            ],
+            [
+              -86.758677,
+              258.279545
+            ],
+            [
+              -78.169731,
+              264.800638
+            ],
+            [
+              -77.785141,
+              264.294094
+            ]
+          ],
+          [
+            [
+              -92.661285,
+              252.999493
+            ],
+            [
+              -93.045875,
+              253.506037
+            ],
+            [
+              -88.751402,
+              256.766583
+            ],
+            [
+              -88.366812,
+              256.26004
+            ]
+          ],
+          [
+            [
+              -75.792417,
+              265.807056
+            ],
+            [
+              -76.177006,
+              266.3136
+            ],
+            [
+              -71.882533,
+              269.574146
+            ],
+            [
+              -71.497944,
+              269.067603
+            ]
+          ],
+          [
+            [
+              -87.014466,
+              258.616444
+            ],
+            [
+              -87.399055,
+              259.122988
+            ],
+            [
+              -78.810109,
+              265.644082
+            ],
+            [
+              -78.42552,
+              265.137538
+            ]
+          ],
+          [
+            [
+              -93.301664,
+              253.842936
+            ],
+            [
+              -93.686253,
+              254.34948
+            ],
+            [
+              -89.39178,
+              257.610027
+            ],
+            [
+              -89.00719,
+              257.103483
+            ]
+          ],
+          [
+            [
+              -76.432795,
+              266.650499
+            ],
+            [
+              -76.817385,
+              267.157043
+            ],
+            [
+              -72.522912,
+              270.41759
+            ],
+            [
+              -72.138322,
+              269.911046
+            ]
+          ],
+          [
+            [
+              -87.654844,
+              259.459888
+            ],
+            [
+              -88.039434,
+              259.966432
+            ],
+            [
+              -79.450487,
+              266.487525
+            ],
+            [
+              -79.065898,
+              265.980981
+            ]
+          ],
+          [
+            [
+              -93.942042,
+              254.68638
+            ],
+            [
+              -94.326631,
+              255.192924
+            ],
+            [
+              -90.032158,
+              258.45347
+            ],
+            [
+              -89.647569,
+              257.946926
+            ]
+          ],
+          [
+            [
+              -77.073173,
+              267.493943
+            ],
+            [
+              -77.457763,
+              268.000487
+            ],
+            [
+              -73.16329,
+              271.261033
+            ],
+            [
+              -72.7787,
+              270.754489
+            ]
+          ],
+          [
+            [
+              -88.295222,
+              260.303331
+            ],
+            [
+              -88.679812,
+              260.809875
+            ],
+            [
+              -80.090866,
+              267.330969
+            ],
+            [
+              -79.706276,
+              266.824425
+            ]
+          ],
+          [
+            [
+              -94.58242,
+              255.529823
+            ],
+            [
+              -94.96701,
+              256.036367
+            ],
+            [
+              -90.672537,
+              259.296914
+            ],
+            [
+              -90.287947,
+              258.79037
+            ]
+          ],
+          [
+            [
+              -77.713551,
+              268.337386
+            ],
+            [
+              -78.098141,
+              268.84393
+            ],
+            [
+              -73.803668,
+              272.104477
+            ],
+            [
+              -73.419078,
+              271.597933
+            ]
+          ],
+          [
+            [
+              -88.9356,
+              261.146775
+            ],
+            [
+              -89.32019,
+              261.653319
+            ],
+            [
+              -80.731244,
+              268.174412
+            ],
+            [
+              -80.346654,
+              267.667868
+            ]
+          ],
+          [
+            [
+              -95.222798,
+              256.373267
+            ],
+            [
+              -95.607388,
+              256.87981
+            ],
+            [
+              -91.312915,
+              260.140357
+            ],
+            [
+              -90.928325,
+              259.633813
+            ]
+          ],
+          [
+            [
+              -78.353929,
+              269.18083
+            ],
+            [
+              -78.738519,
+              269.687373
+            ],
+            [
+              -74.444046,
+              272.94792
+            ],
+            [
+              -74.059456,
+              272.441376
+            ]
+          ],
+          [
+            [
+              -89.575978,
+              261.990218
+            ],
+            [
+              -89.960568,
+              262.496762
+            ],
+            [
+              -81.371622,
+              269.017855
+            ],
+            [
+              -80.987032,
+              268.511312
+            ]
+          ],
+          [
+            [
+              -95.863176,
+              257.21671
+            ],
+            [
+              -96.247766,
+              257.723254
+            ],
+            [
+              -91.953293,
+              260.983801
+            ],
+            [
+              -91.568703,
+              260.477257
+            ]
+          ],
+          [
+            [
+              -78.994308,
+              270.024273
+            ],
+            [
+              -79.378897,
+              270.530817
+            ],
+            [
+              -75.084424,
+              273.791364
+            ],
+            [
+              -74.699834,
+              273.28482
+            ]
+          ],
+          [
+            [
+              -90.216357,
+              262.833662
+            ],
+            [
+              -90.600946,
+              263.340205
+            ],
+            [
+              -82.012,
+              269.861299
+            ],
+            [
+              -81.62741,
+              269.354755
+            ]
+          ],
+          [
+            [
+              -96.503554,
+              258.060153
+            ],
+            [
+              -96.888144,
+              258.566697
+            ],
+            [
+              -92.593671,
+              261.827244
+            ],
+            [
+              -92.209081,
+              261.3207
+            ]
+          ],
+          [
+            [
+              -79.634686,
+              270.867716
+            ],
+            [
+              -80.019275,
+              271.37426
+            ],
+            [
+              -75.724802,
+              274.634807
+            ],
+            [
+              -75.340213,
+              274.128263
+            ]
+          ],
+          [
+            [
+              -90.856735,
+              263.677105
+            ],
+            [
+              -91.241324,
+              264.183649
+            ],
+            [
+              -82.652378,
+              270.704742
+            ],
+            [
+              -82.267789,
+              270.198198
+            ]
+          ],
+          [
+            [
+              -97.143932,
+              258.903597
+            ],
+            [
+              -97.528522,
+              259.410141
+            ],
+            [
+              -93.234049,
+              262.670687
+            ],
+            [
+              -92.849459,
+              262.164144
+            ]
+          ],
+          [
+            [
+              -80.275064,
+              271.71116
+            ],
+            [
+              -80.659654,
+              272.217704
+            ],
+            [
+              -76.36518,
+              275.47825
+            ],
+            [
+              -75.980591,
+              274.971707
+            ]
+          ],
+          [
+            [
+              -91.497113,
+              264.520548
+            ],
+            [
+              -91.881703,
+              265.027092
+            ],
+            [
+              -83.292756,
+              271.548186
+            ],
+            [
+              -82.908167,
+              271.041642
+            ]
+          ],
+          [
+            [
+              -97.784311,
+              259.74704
+            ],
+            [
+              -98.1689,
+              260.253584
+            ],
+            [
+              -93.874427,
+              263.514131
+            ],
+            [
+              -93.489838,
+              263.007587
+            ]
+          ],
+          [
+            [
+              -80.915442,
+              272.554603
+            ],
+            [
+              -81.300032,
+              273.061147
+            ],
+            [
+              -77.005559,
+              276.321694
+            ],
+            [
+              -76.620969,
+              275.81515
+            ]
+          ],
+          [
+            [
+              -92.137491,
+              265.363992
+            ],
+            [
+              -92.522081,
+              265.870536
+            ],
+            [
+              -83.933135,
+              272.391629
+            ],
+            [
+              -83.548545,
+              271.885085
+            ]
+          ],
+          [
+            [
+              -98.424689,
+              260.590484
+            ],
+            [
+              -98.809278,
+              261.097028
+            ],
+            [
+              -94.514805,
+              264.357574
+            ],
+            [
+              -94.130216,
+              263.85103
+            ]
+          ],
+          [
+            [
+              -81.55582,
+              273.398047
+            ],
+            [
+              -81.94041,
+              273.904591
+            ],
+            [
+              -77.645937,
+              277.165137
+            ],
+            [
+              -77.261347,
+              276.658593
+            ]
+          ],
+          [
+            [
+              -92.777869,
+              266.207435
+            ],
+            [
+              -93.162459,
+              266.713979
+            ],
+            [
+              -84.573513,
+              273.235073
+            ],
+            [
+              -84.188923,
+              272.728529
+            ]
+          ],
+          [
+            [
+              -99.065067,
+              261.433927
+            ],
+            [
+              -99.449657,
+              261.940471
+            ],
+            [
+              -95.155184,
+              265.201018
+            ],
+            [
+              -94.770594,
+              264.694474
+            ]
+          ],
+          [
+            [
+              -82.196198,
+              274.24149
+            ],
+            [
+              -82.580788,
+              274.748034
+            ],
+            [
+              -78.286315,
+              278.008581
+            ],
+            [
+              -77.901725,
+              277.502037
+            ]
+          ],
+          [
+            [
+              -93.418247,
+              267.050879
+            ],
+            [
+              -93.802837,
+              267.557423
+            ],
+            [
+              -85.213891,
+              274.078516
+            ],
+            [
+              -84.829301,
+              273.571972
+            ]
+          ],
+          [
+            [
+              -99.705445,
+              262.277371
+            ],
+            [
+              -100.090035,
+              262.783914
+            ],
+            [
+              -95.795562,
+              266.044461
+            ],
+            [
+              -95.410972,
+              265.537917
+            ]
+          ],
+          [
+            [
+              -82.836576,
+              275.084934
+            ],
+            [
+              -83.221166,
+              275.591477
+            ],
+            [
+              -78.926693,
+              278.852024
+            ],
+            [
+              -78.542103,
+              278.34548
+            ]
+          ],
+          [
+            [
+              -94.058625,
+              267.894322
+            ],
+            [
+              -94.443215,
+              268.400866
+            ],
+            [
+              -85.854269,
+              274.92196
+            ],
+            [
+              -85.469679,
+              274.415416
+            ]
+          ],
+          [
+            [
+              -100.345823,
+              263.120814
+            ],
+            [
+              -100.730413,
+              263.627358
+            ],
+            [
+              -96.43594,
+              266.887905
+            ],
+            [
+              -96.05135,
+              266.381361
+            ]
+          ],
+          [
+            [
+              -83.476955,
+              275.928377
+            ],
+            [
+              -83.861544,
+              276.434921
+            ],
+            [
+              -79.567071,
+              279.695468
+            ],
+            [
+              -79.182482,
+              279.188924
+            ]
+          ],
+          [
+            [
+              -94.699004,
+              268.737766
+            ],
+            [
+              -95.083593,
+              269.244309
+            ],
+            [
+              -86.494647,
+              275.765403
+            ],
+            [
+              -86.110057,
+              275.258859
+            ]
+          ],
+          [
+            [
+              -100.986201,
+              263.964257
+            ],
+            [
+              -101.370791,
+              264.470801
+            ],
+            [
+              -97.076318,
+              267.731348
+            ],
+            [
+              -96.691728,
+              267.224804
+            ]
+          ],
+          [
+            [
+              -84.117333,
+              276.77182
+            ],
+            [
+              -84.501922,
+              277.278364
+            ],
+            [
+              -80.207449,
+              280.538911
+            ],
+            [
+              -79.82286,
+              280.032367
+            ]
+          ],
+          [
+            [
+              -95.339382,
+              269.581209
+            ],
+            [
+              -95.723971,
+              270.087753
+            ],
+            [
+              -87.135025,
+              276.608846
+            ],
+            [
+              -86.750436,
+              276.102302
+            ]
+          ],
+          [
+            [
+              -101.62658,
+              264.807701
+            ],
+            [
+              -102.011169,
+              265.314245
+            ],
+            [
+              -97.716696,
+              268.574791
+            ],
+            [
+              -97.332106,
+              268.068248
+            ]
+          ],
+          [
+            [
+              -84.757711,
+              277.615264
+            ],
+            [
+              -85.142301,
+              278.121808
+            ],
+            [
+              -80.847828,
+              281.382355
+            ],
+            [
+              -80.463238,
+              280.875811
+            ]
+          ],
+          [
+            [
+              -84.647157,
+              254.903121
+            ],
+            [
+              -84.816473,
+              255.126128
+            ],
+            [
+              -75.654081,
+              262.082606
+            ],
+            [
+              -75.484765,
+              261.859599
+            ]
+          ],
+          [
+            [
+              -92.809204,
+              248.706147
+            ],
+            [
+              -92.978521,
+              248.929154
+            ],
+            [
+              -86.294689,
+              254.003803
+            ],
+            [
+              -86.125373,
+              253.780796
+            ]
+          ],
+          [
+            [
+              -74.006549,
+              262.981924
+            ],
+            [
+              -74.175865,
+              263.204931
+            ],
+            [
+              -67.492034,
+              268.27958
+            ],
+            [
+              -67.322717,
+              268.056573
+            ]
+          ],
+          [
+            [
+              -93.099023,
+              248.67444
+            ],
+            [
+              -112.449448,
+              274.160927
+            ],
+            [
+              -112.234406,
+              274.324196
+            ],
+            [
+              -92.88398,
+              248.837709
+            ]
+          ],
+          [
+            [
+              -67.429352,
+              268.163947
+            ],
+            [
+              -86.779777,
+              293.650434
+            ],
+            [
+              -86.564735,
+              293.813703
+            ],
+            [
+              -67.214309,
+              268.327216
+            ]
+          ],
+          [
+            [
+              -112.094322,
+              274.106617
+            ],
+            [
+              -112.264848,
+              274.331217
+            ],
+            [
+              -86.778361,
+              293.681643
+            ],
+            [
+              -86.607835,
+              293.457043
+            ]
+          ],
+          [
+            [
+              -107.231319,
+              267.701545
+            ],
+            [
+              -107.969054,
+              268.673217
+            ],
+            [
+              -103.532812,
+              272.0414
+            ],
+            [
+              -102.795077,
+              271.069728
+            ]
+          ],
+          [
+            [
+              -103.633486,
+              271.5952
+            ],
+            [
+              -103.868715,
+              271.90502
+            ],
+            [
+              -102.546603,
+              272.908823
+            ],
+            [
+              -102.311374,
+              272.599003
+            ]
+          ],
+          [
+            [
+              -104.224613,
+              272.80374
+            ],
+            [
+              -104.459842,
+              273.11356
+            ],
+            [
+              -103.13773,
+              274.117363
+            ],
+            [
+              -102.902502,
+              273.807543
+            ]
+          ],
+          [
+            [
+              -86.181073,
+              283.683787
+            ],
+            [
+              -86.918808,
+              284.655459
+            ],
+            [
+              -82.482566,
+              288.023643
+            ],
+            [
+              -81.744832,
+              287.05197
+            ]
+          ],
+          [
+            [
+              -87.784077,
+              283.628746
+            ],
+            [
+              -88.019305,
+              283.938566
+            ],
+            [
+              -86.697194,
+              284.942369
+            ],
+            [
+              -86.461965,
+              284.632549
+            ]
+          ],
+          [
+            [
+              -88.78936,
+              284.522841
+            ],
+            [
+              -89.024588,
+              284.832661
+            ],
+            [
+              -87.702477,
+              285.836465
+            ],
+            [
+              -87.467248,
+              285.526645
+            ]
+          ],
+          [
+            [
+              -100.634833,
+              273.293088
+            ],
+            [
+              -101.191762,
+              274.026621
+            ],
+            [
+              -100.068764,
+              274.879249
+            ],
+            [
+              -99.511835,
+              274.145717
+            ]
+          ]
+        ],
+        "planks": [
+          [
+            0,
+            21.208,
+            0.019
+          ],
+          [
+            21.208,
+            21.595,
+            0.17
+          ],
+          [
+            21.595,
+            21.982,
+            0.34
+          ],
+          [
+            21.982,
+            22.369,
+            0.51
+          ],
+          [
+            22.369,
+            22.756,
+            0.68
+          ],
+          [
+            22.756,
+            23.143,
+            0.85
+          ],
+          [
+            23.143,
+            23.53,
+            1.02
+          ],
+          [
+            23.53,
+            32,
+            1.02
+          ]
+        ],
+        "rows": [
+          {
+            "x": 0,
+            "t": 1.38,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 1.38,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 1.38,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 2.439,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 2.439,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 2.439,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 3.498,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 3.498,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 3.498,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 4.557,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 4.557,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 4.557,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 5.616,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 5.616,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 5.616,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 6.675,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 6.675,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 6.675,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 7.734,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 7.734,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 7.734,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 8.793,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 8.793,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 8.793,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 9.852,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 9.852,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 9.852,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 10.911,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 10.911,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 10.911,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 11.97,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 11.97,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 11.97,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 13.029,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 13.029,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 13.029,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 14.088,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 14.088,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 14.088,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 15.147,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 15.147,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 15.147,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 16.206,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 16.206,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 16.206,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 17.265,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 17.265,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 17.265,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 0,
+            "t": 18.324,
+            "z": 0.026,
+            "count": 16,
+            "spacing": 0.674
+          },
+          {
+            "x": -10.59,
+            "t": 18.324,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          },
+          {
+            "x": 10.59,
+            "t": 18.324,
+            "z": 0.026,
+            "count": 8,
+            "spacing": 0.674
+          }
+        ],
+        "steps": 6,
+        "placeholder": "舞台、幕布和座椅参考场地活动照片。席位、尺寸、通道和台阶均为推定占位。",
+        "screen": [
+          0,
+          31.463,
+          6.890000000000001,
+          14.03,
+          7.78
+        ],
+        "banner": [
+          0,
+          23.901,
+          13.34,
+          20.86,
+          0.975
+        ]
+      }
+    },
+    {
+      "id": "art",
+      "title": "德馨楼",
+      "count": 5,
+      "pitch": 4.2,
+      "base": 0,
+      "evidence": "修缮公告提及首层及二至五层",
+      "cores": [
+        {
+          "point": [
+            28.652203,
+            254.000559
+          ],
+          "forward": [
+            -0.788704041,
+            -0.614773076
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "左侧",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "art0"
+        },
+        {
+          "point": [
+            56.730067,
+            275.886481
+          ],
+          "forward": [
+            0.788704041,
+            0.614773076
+          ],
+          "width": 4.14,
+          "depth": 5.968,
+          "name": "右侧",
+          "run": 3.848,
+          "steps": 13,
+          "landing": 2.12,
+          "key": "art1"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            40.840461,
+            267.43147
+          ],
+          "forward": [
+            0.614773076,
+            -0.788704041
+          ],
+          "width": 20.4,
+          "depth": 7.58,
+          "zone": "主",
+          "key": "artR0",
+          "first": 2,
+          "last": 5,
+          "door": -8.35,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "rehearsal",
+              "title": "排练室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            42.897617,
+            321.793929
+          ],
+          "forward": [
+            -0.005451986,
+            0.999985138
+          ],
+          "width": 16.5,
+          "depth": 10,
+          "zone": "北",
+          "key": "artR1",
+          "first": 1,
+          "last": 5,
+          "door": -6.4,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "rehearsal",
+              "title": "排练室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            17.547994,
+            321.655721
+          ],
+          "forward": [
+            -0.005451986,
+            0.999985138
+          ],
+          "width": 19.5,
+          "depth": 10,
+          "zone": "北二",
+          "key": "artR2",
+          "first": 1,
+          "last": 5,
+          "door": -7.9,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "rehearsal",
+              "title": "排练室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "rehearsal",
+              "title": "排练室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            4.501987,
+            267.520947
+          ],
+          "forward": [
+            -0.785138391,
+            -0.619320359
+          ],
+          "width": 12.2,
+          "depth": 6.45,
+          "zone": "西",
+          "key": "artR3",
+          "first": 1,
+          "last": 5,
+          "door": -4.25,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 3,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            },
+            {
+              "level": 4,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            },
+            {
+              "level": 5,
+              "kind": "art",
+              "title": "画室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [
+        {
+          "point": [
+            55.71,
+            324.33
+          ],
+          "forward": [
+            0.999984875,
+            0.005499917
+          ],
+          "width": 2.73,
+          "depth": 2.74,
+          "name": "作品货梯（模拟）",
+          "key": "artL0"
+        }
+      ],
+      "wells": [],
+      "labels": [
+        "展览大厅",
+        "美术教室",
+        "排练室",
+        "画室",
+        "展廊"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+    },
+    {
+      "id": "b8",
+      "title": "语心报告厅",
+      "count": 2,
+      "pitch": 5.2,
+      "base": 0.75,
+      "evidence": "示意层数",
+      "cores": [
+        {
+          "point": [
+            84.137191,
+            215.914182
+          ],
+          "forward": [
+            0.808503456,
+            0.588491429
+          ],
+          "width": 4.14,
+          "depth": 6.56,
+          "name": "左侧",
+          "run": 4.44,
+          "steps": 15,
+          "landing": 2.12,
+          "key": "b80"
+        },
+        {
+          "point": [
+            65.541611,
+            202.378879
+          ],
+          "forward": [
+            -0.808503456,
+            -0.588491429
+          ],
+          "width": 4.14,
+          "depth": 6.56,
+          "name": "右侧",
+          "run": 4.44,
+          "steps": 15,
+          "landing": 2.12,
+          "key": "b81"
+        }
+      ],
+      "rooms": [
+        {
+          "point": [
+            75.492627,
+            208.249091
+          ],
+          "forward": [
+            -0.588491429,
+            0.808503456
+          ],
+          "width": 15.44,
+          "depth": 5.42,
+          "zone": "前厅",
+          "key": "b8R0",
+          "first": 2,
+          "last": 2,
+          "door": -5.87,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "project",
+              "title": "放映室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            95.348922,
+            216.65383
+          ],
+          "forward": [
+            0.588491429,
+            -0.808503456
+          ],
+          "width": 11.3,
+          "depth": 9.15,
+          "zone": "侧翼",
+          "key": "b8R1",
+          "first": 1,
+          "last": 2,
+          "door": -3.8,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "休息厅",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            61.391777,
+            191.93719
+          ],
+          "forward": [
+            0.588491429,
+            -0.808503456
+          ],
+          "width": 11.3,
+          "depth": 9.15,
+          "zone": "侧翼",
+          "key": "b8R2",
+          "first": 1,
+          "last": 2,
+          "door": -3.8,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "休息厅",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "exhibit",
+              "title": "展览室",
+              "ref": null
+            }
+          ]
+        }
+      ],
+      "lifts": [],
+      "wells": [
+        {
+          "point": [
+            77.252216,
+            205.831666
+          ],
+          "forward": [
+            0.588491429,
+            -0.808503456
+          ],
+          "width": 24,
+          "depth": 12.97
+        }
+      ],
+      "labels": [
+        "报告厅",
+        "楼座"
+      ],
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。",
+      "audience": {
+        "point": [
+          77.252216,
+          205.831666
+        ],
+        "forward": [
+          0.588491429,
+          -0.808503456
+        ],
+        "width": 24,
+        "depth": 12.97,
+        "lip": 9.59,
+        "rise": 0.44,
+        "run": 1.161,
+        "blocks": [
+          [
+            [
+              86.930857,
+              212.851794
+            ],
+            [
+              91.815336,
+              206.141215
+            ],
+            [
+              91.605934,
+              205.988796
+            ],
+            [
+              86.721455,
+              212.699374
+            ]
+          ],
+          [
+            [
+              67.806517,
+              198.931617
+            ],
+            [
+              72.690996,
+              192.221039
+            ],
+            [
+              72.481593,
+              192.068619
+            ],
+            [
+              67.597114,
+              198.779198
+            ]
+          ],
+          [
+            [
+              91.906567,
+              206.072803
+            ],
+            [
+              94.578906,
+              202.401388
+            ],
+            [
+              94.352525,
+              202.236611
+            ],
+            [
+              91.680186,
+              205.908025
+            ]
+          ],
+          [
+            [
+              72.745035,
+              192.125556
+            ],
+            [
+              75.417374,
+              188.454142
+            ],
+            [
+              75.190993,
+              188.289364
+            ],
+            [
+              72.518654,
+              191.960778
+            ]
+          ],
+          [
+            [
+              81.539827,
+              206.423775
+            ],
+            [
+              82.075943,
+              205.687229
+            ],
+            [
+              75.907062,
+              201.197039
+            ],
+            [
+              75.370946,
+              201.933586
+            ]
+          ],
+          [
+            [
+              86.50323,
+              210.036524
+            ],
+            [
+              87.039346,
+              209.299978
+            ],
+            [
+              83.338017,
+              206.605864
+            ],
+            [
+              82.801901,
+              207.342411
+            ]
+          ],
+          [
+            [
+              74.108872,
+              201.014951
+            ],
+            [
+              74.644988,
+              200.278404
+            ],
+            [
+              70.943659,
+              197.58429
+            ],
+            [
+              70.407543,
+              198.320837
+            ]
+          ],
+          [
+            [
+              82.15127,
+              205.58374
+            ],
+            [
+              82.687386,
+              204.847194
+            ],
+            [
+              76.518504,
+              200.357004
+            ],
+            [
+              75.982389,
+              201.093551
+            ]
+          ],
+          [
+            [
+              87.114673,
+              209.196489
+            ],
+            [
+              87.650788,
+              208.459943
+            ],
+            [
+              83.94946,
+              205.765829
+            ],
+            [
+              83.413344,
+              206.502376
+            ]
+          ],
+          [
+            [
+              74.720315,
+              200.174916
+            ],
+            [
+              75.25643,
+              199.438369
+            ],
+            [
+              71.555102,
+              196.744255
+            ],
+            [
+              71.018986,
+              197.480802
+            ]
+          ],
+          [
+            [
+              82.762713,
+              204.743705
+            ],
+            [
+              83.298828,
+              204.007159
+            ],
+            [
+              77.129947,
+              199.516969
+            ],
+            [
+              76.593831,
+              200.253516
+            ]
+          ],
+          [
+            [
+              87.726115,
+              208.356454
+            ],
+            [
+              88.262231,
+              207.619908
+            ],
+            [
+              84.560902,
+              204.925794
+            ],
+            [
+              84.024786,
+              205.66234
+            ]
+          ],
+          [
+            [
+              75.331757,
+              199.334881
+            ],
+            [
+              75.867873,
+              198.598334
+            ],
+            [
+              72.166544,
+              195.90422
+            ],
+            [
+              71.630429,
+              196.640767
+            ]
+          ],
+          [
+            [
+              83.374155,
+              203.90367
+            ],
+            [
+              83.910271,
+              203.167124
+            ],
+            [
+              77.74139,
+              198.676934
+            ],
+            [
+              77.205274,
+              199.413481
+            ]
+          ],
+          [
+            [
+              88.337558,
+              207.516419
+            ],
+            [
+              88.873674,
+              206.779872
+            ],
+            [
+              85.172345,
+              204.085759
+            ],
+            [
+              84.636229,
+              204.822305
+            ]
+          ],
+          [
+            [
+              75.9432,
+              198.494845
+            ],
+            [
+              76.479316,
+              197.758299
+            ],
+            [
+              72.777987,
+              195.064185
+            ],
+            [
+              72.241871,
+              195.800732
+            ]
+          ],
+          [
+            [
+              83.985598,
+              203.063635
+            ],
+            [
+              84.521713,
+              202.327088
+            ],
+            [
+              78.352832,
+              197.836899
+            ],
+            [
+              77.816716,
+              198.573446
+            ]
+          ],
+          [
+            [
+              88.949001,
+              206.676384
+            ],
+            [
+              89.485116,
+              205.939837
+            ],
+            [
+              85.783787,
+              203.245724
+            ],
+            [
+              85.247672,
+              203.98227
+            ]
+          ],
+          [
+            [
+              76.554643,
+              197.65481
+            ],
+            [
+              77.090758,
+              196.918264
+            ],
+            [
+              73.389429,
+              194.22415
+            ],
+            [
+              72.853314,
+              194.960697
+            ]
+          ],
+          [
+            [
+              80.243128,
+              208.194211
+            ],
+            [
+              80.407905,
+              207.96783
+            ],
+            [
+              74.249534,
+              203.485291
+            ],
+            [
+              74.084757,
+              203.711672
+            ]
+          ],
+          [
+            [
+              86.865984,
+              213.014839
+            ],
+            [
+              87.030761,
+              212.788458
+            ],
+            [
+              81.752447,
+              208.946491
+            ],
+            [
+              81.587669,
+              209.172872
+            ]
+          ],
+          [
+            [
+              72.740216,
+              202.733011
+            ],
+            [
+              72.904993,
+              202.50663
+            ],
+            [
+              67.626678,
+              198.664663
+            ],
+            [
+              67.461901,
+              198.891044
+            ]
+          ],
+          [
+            [
+              87.156383,
+              213.040686
+            ],
+            [
+              94.789117,
+              202.554396
+            ],
+            [
+              94.570821,
+              202.395503
+            ],
+            [
+              86.938087,
+              212.881793
+            ]
+          ],
+          [
+            [
+              67.566345,
+              198.781539
+            ],
+            [
+              75.199078,
+              188.295249
+            ],
+            [
+              74.980782,
+              188.136356
+            ],
+            [
+              67.348049,
+              198.622646
+            ]
+          ],
+          [
+            [
+              94.435161,
+              202.615867
+            ],
+            [
+              94.601115,
+              202.387869
+            ],
+            [
+              75.197032,
+              188.264075
+            ],
+            [
+              75.031078,
+              188.492073
+            ]
+          ],
+          [
+            [
+              92.697934,
+              205.002569
+            ],
+            [
+              93.415893,
+              204.016195
+            ],
+            [
+              90.286985,
+              201.738733
+            ],
+            [
+              89.569025,
+              202.725108
+            ]
+          ],
+          [
+            [
+              90.39665,
+              202.18281
+            ],
+            [
+              90.625574,
+              201.868302
+            ],
+            [
+              89.283458,
+              200.891406
+            ],
+            [
+              89.054535,
+              201.205914
+            ]
+          ],
+          [
+            [
+              90.963248,
+              200.962577
+            ],
+            [
+              91.192171,
+              200.648069
+            ],
+            [
+              89.850056,
+              199.671174
+            ],
+            [
+              89.621133,
+              199.985682
+            ]
+          ],
+          [
+            [
+              76.422759,
+              193.156237
+            ],
+            [
+              77.140719,
+              192.169863
+            ],
+            [
+              74.01181,
+              189.892401
+            ],
+            [
+              73.293851,
+              190.878775
+            ]
+          ],
+          [
+            [
+              78.026548,
+              193.178891
+            ],
+            [
+              78.255471,
+              192.864383
+            ],
+            [
+              76.913355,
+              191.887487
+            ],
+            [
+              76.684432,
+              192.201995
+            ]
+          ],
+          [
+            [
+              79.013567,
+              192.264674
+            ],
+            [
+              79.24249,
+              191.950166
+            ],
+            [
+              77.900375,
+              190.97327
+            ],
+            [
+              77.671451,
+              191.287778
+            ]
+          ],
+          [
+            [
+              87.849419,
+              200.898926
+            ],
+            [
+              88.391419,
+              200.154295
+            ],
+            [
+              87.251429,
+              199.324522
+            ],
+            [
+              86.709429,
+              200.069153
+            ]
+          ]
+        ],
+        "planks": [
+          [
+            0.0,
+            0.407,
+            0.137
+          ],
+          [
+            0.407,
+            0.814,
+            0.274
+          ],
+          [
+            0.814,
+            1.221,
+            0.411
+          ],
+          [
+            1.221,
+            1.628,
+            0.548
+          ],
+          [
+            1.628,
+            2.035,
+            0.685
+          ],
+          [
+            2.035,
+            3.074,
+            0.685
+          ],
+          [
+            3.074,
+            4.113,
+            0.548
+          ],
+          [
+            4.113,
+            5.152,
+            0.411
+          ],
+          [
+            5.152,
+            6.191,
+            0.274
+          ],
+          [
+            6.191,
+            7.23,
+            0.137
+          ],
+          [
+            7.23,
+            8.429,
+            0.018
+          ],
+          [
+            8.429,
+            8.816,
+            0.14667
+          ],
+          [
+            8.816,
+            9.203,
+            0.29333
+          ],
+          [
+            9.203,
+            9.59,
+            0.44
+          ],
+          [
+            9.59,
+            12.97,
+            0.44
+          ]
+        ],
+        "rows": [
+          {
+            "x": 0,
+            "t": 2.39,
+            "z": 0.685,
+            "count": 10,
+            "spacing": 0.763
+          },
+          {
+            "x": -7.665,
+            "t": 2.39,
+            "z": 0.685,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 7.665,
+            "t": 2.39,
+            "z": 0.685,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 0,
+            "t": 3.429,
+            "z": 0.548,
+            "count": 10,
+            "spacing": 0.763
+          },
+          {
+            "x": -7.665,
+            "t": 3.429,
+            "z": 0.548,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 7.665,
+            "t": 3.429,
+            "z": 0.548,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 0,
+            "t": 4.468,
+            "z": 0.411,
+            "count": 10,
+            "spacing": 0.763
+          },
+          {
+            "x": -7.665,
+            "t": 4.468,
+            "z": 0.411,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 7.665,
+            "t": 4.468,
+            "z": 0.411,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 0,
+            "t": 5.507,
+            "z": 0.274,
+            "count": 10,
+            "spacing": 0.763
+          },
+          {
+            "x": -7.665,
+            "t": 5.507,
+            "z": 0.274,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 7.665,
+            "t": 5.507,
+            "z": 0.274,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 0,
+            "t": 6.546,
+            "z": 0.137,
+            "count": 10,
+            "spacing": 0.763
+          },
+          {
+            "x": -7.665,
+            "t": 6.546,
+            "z": 0.137,
+            "count": 6,
+            "spacing": 0.763
+          },
+          {
+            "x": 7.665,
+            "t": 6.546,
+            "z": 0.137,
+            "count": 6,
+            "spacing": 0.763
+          }
+        ],
+        "steps": 3,
+        "placeholder": "舞台、幕布和座椅参考场地活动照片。席位、尺寸、通道和台阶均为推定占位。",
+        "screen": [
+          0,
+          12.433,
+          3.264,
+          13.42,
+          4.48
+        ],
+        "banner": [
+          0,
+          9.961,
+          7.84,
+          16.26,
+          0.975
+        ]
+      }
+    }
+  ],
+  "links": {
+    "AB": [
+      [
+        "A",
+        5
+      ],
+      [
+        "B",
+        0
+      ]
+    ],
+    "CD": [
+      [
+        "C",
+        15
+      ],
+      [
+        "D",
+        19
+      ]
+    ]
+  },
+  "landmarks": {
+    "blocks": [
+      [
+        [
+          -42.582115,
+          -184.067596
+        ],
+        [
+          -40.046925,
+          -187.161606
+        ],
+        [
+          -39.799404,
+          -186.958786
+        ],
+        [
+          -42.334595,
+          -183.864777
+        ]
+      ],
+      [
+        [
+          -23.200594,
+          -207.721207
+        ],
+        [
+          -20.665405,
+          -210.815216
+        ],
+        [
+          -20.417885,
+          -210.612396
+        ],
+        [
+          -22.953074,
+          -207.518387
+        ]
+      ],
+      [
+        [
+          -42.563736,
+          -187.103622
+        ],
+        [
+          -39.014473,
+          -191.435211
+        ],
+        [
+          -35.812187,
+          -188.811279
+        ],
+        [
+          -39.36145,
+          -184.479691
+        ]
+      ],
+      [
+        [
+          -28.959278,
+          -203.706787
+        ],
+        [
+          -25.745926,
+          -207.628418
+        ],
+        [
+          -22.54364,
+          -205.004486
+        ],
+        [
+          -25.756992,
+          -201.082855
+        ]
+      ],
+      [
+        [
+          -33.117111,
+          -192.621078
+        ],
+        [
+          -32.667118,
+          -193.170258
+        ],
+        [
+          -32.14114,
+          -192.739288
+        ],
+        [
+          -32.591133,
+          -192.190109
+        ]
+      ],
+      [
+        [
+          -36.334869,
+          -195.257675
+        ],
+        [
+          -35.884876,
+          -195.806854
+        ],
+        [
+          -35.358898,
+          -195.375885
+        ],
+        [
+          -35.808891,
+          -194.826706
+        ]
+      ],
+      [
+        [
+          -37.301666,
+          -191.095749
+        ],
+        [
+          -36.899841,
+          -191.586151
+        ],
+        [
+          -36.327454,
+          -191.117142
+        ],
+        [
+          -36.729279,
+          -190.62674
+        ]
+      ],
+      [
+        [
+          -36.268578,
+          -192.356552
+        ],
+        [
+          -35.866749,
+          -192.846954
+        ],
+        [
+          -35.294361,
+          -192.377945
+        ],
+        [
+          -35.69619,
+          -191.887543
+        ]
+      ],
+      [
+        [
+          -28.680439,
+          -201.617264
+        ],
+        [
+          -27.559254,
+          -202.985596
+        ],
+        [
+          -26.986864,
+          -202.516586
+        ],
+        [
+          -28.108049,
+          -201.148254
+        ]
+      ],
+      [
+        [
+          -64.953323,
+          -112.580116
+        ],
+        [
+          -65.013229,
+          -117.819771
+        ],
+        [
+          -63.733311,
+          -117.834404
+        ],
+        [
+          -63.673405,
+          -112.594749
+        ]
+      ],
+      [
+        [
+          29.844023,
+          132.256042
+        ],
+        [
+          29.002272,
+          130.27655
+        ],
+        [
+          29.204729,
+          130.19046
+        ],
+        [
+          30.04648,
+          132.169952
+        ]
+      ],
+      [
+        [
+          29.013765,
+          130.297119
+        ],
+        [
+          27.774263,
+          128.548889
+        ],
+        [
+          27.953733,
+          128.421631
+        ],
+        [
+          29.193235,
+          130.169861
+        ]
+      ],
+      [
+        [
+          27.789604,
+          128.566284
+        ],
+        [
+          26.207855,
+          127.114014
+        ],
+        [
+          26.356644,
+          126.951965
+        ],
+        [
+          27.938393,
+          128.404236
+        ]
+      ],
+      [
+        [
+          26.22621,
+          127.127647
+        ],
+        [
+          24.366961,
+          126.026909
+        ],
+        [
+          24.47904,
+          125.837593
+        ],
+        [
+          26.338289,
+          126.938332
+        ]
+      ],
+      [
+        [
+          24.38765,
+          126.036415
+        ],
+        [
+          22.343399,
+          125.342659
+        ],
+        [
+          22.414101,
+          125.134331
+        ],
+        [
+          24.458351,
+          125.828087
+        ]
+      ],
+      [
+        [
+          22.36598,
+          125.347748
+        ],
+        [
+          20.229231,
+          125.098007
+        ],
+        [
+          20.25477,
+          124.879501
+        ],
+        [
+          22.39152,
+          125.129242
+        ]
+      ],
+      [
+        [
+          20.251875,
+          125.098312
+        ],
+        [
+          18.096624,
+          125.292557
+        ],
+        [
+          18.076876,
+          125.073441
+        ],
+        [
+          20.232126,
+          124.879196
+        ]
+      ],
+      [
+        [
+          18.118967,
+          125.288177
+        ],
+        [
+          16.06547,
+          125.917175
+        ],
+        [
+          16.001036,
+          125.706818
+        ],
+        [
+          18.054533,
+          125.07782
+        ]
+      ],
+      [
+        [
+          16.086912,
+          125.90802
+        ],
+        [
+          14.199911,
+          126.962524
+        ],
+        [
+          14.09259,
+          126.770477
+        ],
+        [
+          15.97959,
+          125.715973
+        ]
+      ],
+      [
+        [
+          14.218385,
+          126.949547
+        ],
+        [
+          12.599633,
+          128.35556
+        ],
+        [
+          12.455367,
+          128.189453
+        ],
+        [
+          14.074119,
+          126.783455
+        ]
+      ],
+      [
+        [
+          12.615386,
+          128.338654
+        ],
+        [
+          11.320388,
+          130.059143
+        ],
+        [
+          11.144616,
+          129.926849
+        ],
+        [
+          12.439614,
+          128.20636
+        ]
+      ],
+      [
+        [
+          11.332182,
+          130.03952
+        ],
+        [
+          10.42568,
+          131.982025
+        ],
+        [
+          10.22632,
+          131.888977
+        ],
+        [
+          11.132822,
+          129.946472
+        ]
+      ],
+      [
+        [
+          10.433302,
+          131.959702
+        ],
+        [
+          9.961552,
+          134.050217
+        ],
+        [
+          9.746948,
+          134.001785
+        ],
+        [
+          10.218699,
+          131.91127
+        ]
+      ],
+      [
+        [
+          8.134999,
+          -62.870003
+        ],
+        [
+          9.684999,
+          -62.870003
+        ],
+        [
+          9.684999,
+          -57.420002
+        ],
+        [
+          8.134999,
+          -57.420002
+        ]
+      ],
+      [
+        [
+          8.134999,
+          -85.360001
+        ],
+        [
+          9.684999,
+          -85.360001
+        ],
+        [
+          9.684999,
+          -79.910004
+        ],
+        [
+          8.134999,
+          -79.910004
+        ]
+      ],
+      [
+        [
+          8.134999,
+          -99.669998
+        ],
+        [
+          9.684999,
+          -99.669998
+        ],
+        [
+          9.684999,
+          -94.220001
+        ],
+        [
+          8.134999,
+          -94.220001
+        ]
+      ],
+      [
+        [
+          8.134999,
+          -122.160004
+        ],
+        [
+          9.684999,
+          -122.160004
+        ],
+        [
+          9.684999,
+          -116.709999
+        ],
+        [
+          8.134999,
+          -116.709999
+        ]
+      ],
+      [
+        [
+          33.074997,
+          -62.870003
+        ],
+        [
+          34.625,
+          -62.870003
+        ],
+        [
+          34.625,
+          -57.420002
+        ],
+        [
+          33.074997,
+          -57.420002
+        ]
+      ],
+      [
+        [
+          33.074997,
+          -85.360001
+        ],
+        [
+          34.625,
+          -85.360001
+        ],
+        [
+          34.625,
+          -79.910004
+        ],
+        [
+          33.074997,
+          -79.910004
+        ]
+      ],
+      [
+        [
+          33.074997,
+          -99.669998
+        ],
+        [
+          34.625,
+          -99.669998
+        ],
+        [
+          34.625,
+          -94.220001
+        ],
+        [
+          33.074997,
+          -94.220001
+        ]
+      ],
+      [
+        [
+          33.074997,
+          -122.160004
+        ],
+        [
+          34.625,
+          -122.160004
+        ],
+        [
+          34.625,
+          -116.709999
+        ],
+        [
+          33.074997,
+          -116.709999
+        ]
+      ],
+      [
+        [
+          19.439999,
+          -91.379997
+        ],
+        [
+          23.32,
+          -91.379997
+        ],
+        [
+          23.32,
+          -88.200005
+        ],
+        [
+          19.439999,
+          -88.200005
+        ]
+      ],
+      [
+        [
+          2.27131,
+          -148.793564
+        ],
+        [
+          8.409931,
+          -148.861771
+        ],
+        [
+          8.414263,
+          -148.471786
+        ],
+        [
+          2.275642,
+          -148.40358
+        ]
+      ],
+      [
+        [
+          94.272758,
+          262.281647
+        ],
+        [
+          93.152107,
+          263.728363
+        ],
+        [
+          86.859207,
+          258.853821
+        ],
+        [
+          87.979858,
+          257.407104
+        ]
+      ],
+      [
+        [
+          89.839134,
+          268.005341
+        ],
+        [
+          88.718483,
+          269.452057
+        ],
+        [
+          82.425583,
+          264.577515
+        ],
+        [
+          83.546234,
+          263.130798
+        ]
+      ],
+      [
+        [
+          93.417107,
+          263.794495
+        ],
+        [
+          89.969414,
+          268.245361
+        ],
+        [
+          89.068169,
+          267.547272
+        ],
+        [
+          92.515862,
+          263.096405
+        ]
+      ],
+      [
+        [
+          8.196964,
+          -157.72493
+        ],
+        [
+          12.466701,
+          -157.772369
+        ],
+        [
+          12.508469,
+          -154.012589
+        ],
+        [
+          8.238732,
+          -153.965149
+        ]
+      ],
+      [
+        [
+          -4.252811,
+          -163.036972
+        ],
+        [
+          0.016926,
+          -163.084396
+        ],
+        [
+          0.058694,
+          -159.324631
+        ],
+        [
+          -4.211043,
+          -159.277206
+        ]
+      ],
+      [
+        [
+          -14.361531,
+          -157.464325
+        ],
+        [
+          -10.091794,
+          -157.511749
+        ],
+        [
+          -10.050027,
+          -153.751984
+        ],
+        [
+          -14.319764,
+          -153.704559
+        ]
+      ],
+      [
+        [
+          25.855873,
+          -157.921112
+        ],
+        [
+          30.12561,
+          -157.968552
+        ],
+        [
+          30.167377,
+          -154.208771
+        ],
+        [
+          25.89764,
+          -154.161331
+        ]
+      ],
+      [
+        [
+          38.18457,
+          -163.508408
+        ],
+        [
+          42.454308,
+          -163.555832
+        ],
+        [
+          42.496075,
+          -159.796066
+        ],
+        [
+          38.226337,
+          -159.748642
+        ]
+      ],
+      [
+        [
+          48.414593,
+          -158.161713
+        ],
+        [
+          52.68433,
+          -158.209137
+        ],
+        [
+          52.726097,
+          -154.449371
+        ],
+        [
+          48.45636,
+          -154.401947
+        ]
+      ],
+      [
+        [
+          -73.133118,
+          110.67485
+        ],
+        [
+          -77.511322,
+          116.2985
+        ],
+        [
+          -79.239372,
+          114.953156
+        ],
+        [
+          -74.861168,
+          109.329506
+        ]
+      ],
+      [
+        [
+          -96.532898,
+          143.775146
+        ],
+        [
+          -99.838509,
+          148.021103
+        ],
+        [
+          -101.566559,
+          146.675766
+        ],
+        [
+          -98.260948,
+          142.42981
+        ]
+      ],
+      [
+        [
+          -106.976654,
+          158.524628
+        ],
+        [
+          -112.427437,
+          165.525986
+        ],
+        [
+          -114.155487,
+          164.180649
+        ],
+        [
+          -108.704704,
+          157.179291
+        ]
+      ],
+      [
+        [
+          -82.377701,
+          218.638916
+        ],
+        [
+          -76.701385,
+          222.948639
+        ],
+        [
+          -78.025688,
+          224.692871
+        ],
+        [
+          -83.702003,
+          220.383148
+        ]
+      ]
+    ],
+    "paths": [
+      [
+        [
+          -48.988998,
+          -190.985077
+        ],
+        [
+          -28.707485,
+          -215.737061
+        ],
+        [
+          -17.491747,
+          -206.546997
+        ],
+        [
+          -37.773258,
+          -181.795013
+        ]
+      ],
+      [
+        [
+          -54.074287,
+          -193.859085
+        ],
+        [
+          -32.525177,
+          -220.158066
+        ],
+        [
+          -26.159277,
+          -214.94191
+        ],
+        [
+          -47.708389,
+          -188.642929
+        ]
+      ],
+      [
+        [
+          -70.56321,
+          -111.225883
+        ],
+        [
+          -70.652611,
+          -119.045372
+        ],
+        [
+          -64.123032,
+          -119.120033
+        ],
+        [
+          -64.03363,
+          -111.300545
+        ]
+      ],
+      [
+        [
+          -69.881195,
+          -114.038063
+        ],
+        [
+          -72.818253,
+          -117.440132
+        ],
+        [
+          -70.221939,
+          -119.681572
+        ],
+        [
+          -67.284882,
+          -116.279503
+        ]
+      ],
+      [
+        [
+          14.981484,
+          -197.801239
+        ],
+        [
+          22.336033,
+          -197.518005
+        ],
+        [
+          21.951206,
+          -187.525421
+        ],
+        [
+          14.596658,
+          -187.808655
+        ]
+      ],
+      [
+        [
+          12.60844,
+          -179.239822
+        ],
+        [
+          23.308273,
+          -179.706406
+        ],
+        [
+          24.600117,
+          -150.080521
+        ],
+        [
+          13.900284,
+          -149.613937
+        ]
+      ],
+      [
+        [
+          19.179998,
+          -43.790005
+        ],
+        [
+          19.179998,
+          -136.790009
+        ],
+        [
+          23.58,
+          -136.790009
+        ],
+        [
+          23.58,
+          -43.790005
+        ]
+      ],
+      [
+        [
+          -2.620003,
+          -90.945
+        ],
+        [
+          50.379997,
+          -90.945
+        ],
+        [
+          50.379997,
+          -88.635002
+        ],
+        [
+          -2.620003,
+          -88.635002
+        ]
+      ],
+      [
+        [
+          -2.097001,
+          -64.141594
+        ],
+        [
+          43.153,
+          -116.941597
+        ],
+        [
+          44.906998,
+          -115.438408
+        ],
+        [
+          -0.343001,
+          -62.638405
+        ]
+      ],
+      [
+        [
+          -0.393163,
+          -116.941788
+        ],
+        [
+          44.876835,
+          -64.141785
+        ],
+        [
+          43.123165,
+          -62.638214
+        ],
+        [
+          -2.146834,
+          -115.438217
+        ]
+      ],
+      [
+        [
+          -76.04216,
+          205.124115
+        ],
+        [
+          -29.847992,
+          240.196869
+        ],
+        [
+          -45.570263,
+          260.904602
+        ],
+        [
+          -91.764435,
+          225.831848
+        ]
+      ],
+      [
+        [
+          74.67569,
+          289.071045
+        ],
+        [
+          68.217583,
+          321.432922
+        ],
+        [
+          56.449619,
+          319.084534
+        ],
+        [
+          62.907722,
+          286.722656
+        ]
+      ],
+      [
+        [
+          76.035995,
+          228.743408
+        ],
+        [
+          55.823349,
+          214.031189
+        ],
+        [
+          61.708229,
+          205.946136
+        ],
+        [
+          81.920876,
+          220.658356
+        ]
+      ],
+      [
+        [
+          -22.083714,
+          -161.668793
+        ],
+        [
+          60.311199,
+          -162.584137
+        ],
+        [
+          60.44561,
+          -150.484894
+        ],
+        [
+          -21.949301,
+          -149.56955
+        ]
+      ],
+      [
+        [
+          -72.89933,
+          110.666756
+        ],
+        [
+          -77.461823,
+          116.52713
+        ],
+        [
+          -79.473145,
+          114.96125
+        ],
+        [
+          -74.91066,
+          109.100876
+        ]
+      ],
+      [
+        [
+          -96.299118,
+          143.767059
+        ],
+        [
+          -99.789017,
+          148.249725
+        ],
+        [
+          -101.800339,
+          146.683838
+        ],
+        [
+          -98.31044,
+          142.201172
+        ]
+      ],
+      [
+        [
+          -106.742874,
+          158.516556
+        ],
+        [
+          -112.377945,
+          165.754623
+        ],
+        [
+          -114.389275,
+          164.188736
+        ],
+        [
+          -108.754196,
+          156.950668
+        ]
+      ],
+      [
+        [
+          -82.388618,
+          218.405258
+        ],
+        [
+          -76.473381,
+          222.896378
+        ],
+        [
+          -78.014771,
+          224.926529
+        ],
+        [
+          -83.930008,
+          220.43541
+        ]
+      ]
+    ],
+    "palms": [
+      [
+        91.531799,
+        261.10083
+      ],
+      [
+        88.285736,
+        260.180206
+      ],
+      [
+        82.89138,
+        254.635559
+      ],
+      [
+        86.889969,
+        267.093323
+      ],
+      [
+        85.187103,
+        264.18045
+      ],
+      [
+        78.470009,
+        260.343445
+      ],
+      [
+        -81.998924,
+        115.575752
+      ],
+      [
+        -78.9058,
+        117.983856
+      ],
+      [
+        -75.812668,
+        120.39196
+      ],
+      [
+        -99.027657,
+        137.448593
+      ],
+      [
+        -95.934532,
+        139.856689
+      ],
+      [
+        -92.8414,
+        142.264786
+      ],
+      [
+        -32.632324,
+        -185.339554
+      ],
+      [
+        -19.956377,
+        -200.809525
+      ],
+      [
+        -77.083679,
+        230.160416
+      ],
+      [
+        -80.643822,
+        227.457397
+      ],
+      [
+        -53.683941,
+        247.92659
+      ],
+      [
+        -50.123806,
+        250.629608
+      ],
+      [
+        10.352716,
+        -155.868774
+      ],
+      [
+        -2.097059,
+        -161.180801
+      ],
+      [
+        -12.205779,
+        -155.608154
+      ],
+      [
+        28.011625,
+        -156.064941
+      ],
+      [
+        40.340317,
+        -161.652237
+      ],
+      [
+        50.570343,
+        -156.305542
+      ]
+    ],
+    "placeholder": "西南门、B 座打印店和横道采用 OSM 点位，设施细节、景观和步道为占位。",
+    "southwest": {
+      "center": [
+        -31.5,
+        -197.339996
+      ],
+      "out": [
+        -0.7735,
+        -0.633797
+      ]
+    },
+    "copy": {
+      "center": [
+        -63.953342,
+        -115.211716
+      ],
+      "out": [
+        -0.999935,
+        0.011432
+      ]
+    },
+    "crossing": {
+      "center": [
+        18.120001,
+        -183.669998
+      ],
+      "out": [
+        0.038475,
+        -0.99926
+      ]
+    },
+    "shore": {
+      "center": [
+        20.02,
+        135.580002
+      ],
+      "radii": [
+        10.7,
+        11.32,
+        11.94,
+        12.56,
+        13.18,
+        15.62,
+        16.24,
+        16.86,
+        17.48
+      ],
+      "heights": [
+        0.175,
+        0.315,
+        0.455,
+        0.595,
+        0.595,
+        0.455,
+        0.315,
+        0.175,
+        0.065
+      ]
+    },
+    "court": {
+      "center": [
+        21.379999,
+        -89.790001
+      ]
+    },
+    "notice": {
+      "center": [
+        5.342787,
+        -148.632675
+      ],
+      "out": [
+        -0.011108,
+        -0.999938
+      ]
+    },
+    "racks": [
+      {
+        "site": "library",
+        "center": [
+          -76.186249,
+          112.813995
+        ],
+        "out": [
+          0.789065,
+          0.61431
+        ],
+        "width": 7.127,
+        "count": 8
+      },
+      {
+        "site": "library",
+        "center": [
+          -99.049728,
+          145.225449
+        ],
+        "out": [
+          0.789065,
+          0.61431
+        ],
+        "width": 5.381,
+        "count": 6
+      },
+      {
+        "site": "library",
+        "center": [
+          -110.566078,
+          161.352646
+        ],
+        "out": [
+          0.789065,
+          0.61431
+        ],
+        "width": 8.873,
+        "count": 10
+      },
+      {
+        "site": "hall",
+        "center": [
+          -80.201691,
+          221.665894
+        ],
+        "out": [
+          0.604701,
+          -0.796453
+        ],
+        "width": 7.127,
+        "count": 8
+      }
+    ]
+  },
   "doors": [
     {
       "id": "A",
       "center": [
-        27.4250011,
-        -140.9649963
+        19.2501545,
+        -149.847229
       ],
       "out": [
-        0.0111578,
-        0.9999378
+        -0.0111077,
+        -0.9999383
       ],
-      "edge": 4
+      "edge": 2,
+      "open": true,
+      "shift": -2.5
     },
     {
       "id": "B",
@@ -38,7 +7194,8 @@
         0.0111474,
         0.9999378
       ],
-      "edge": 12
+      "edge": 12,
+      "open": true
     },
     {
       "id": "D",
@@ -79,19 +7236,20 @@
     {
       "id": "library",
       "center": [
-        -109.5700073,
-        145.2600098
+        -93.2907944,
+        124.3497925
       ],
       "out": [
         0.7890649,
         0.6143099
       ],
       "edge": 8,
+      "shift": -26.5,
       "stairs": {
-        "width": 18.4,
+        "width": 24.6,
         "count": 6,
         "rise": 0.9,
-        "landing": 2.1,
+        "landing": 3.12,
         "run": 3.3
       }
     },
@@ -105,19 +7263,27 @@
         0.6047009,
         -0.7964526
       ],
-      "edge": 2
+      "edge": 2,
+      "stairs": {
+        "width": 20.8,
+        "count": 10,
+        "rise": 1.5,
+        "landing": 3.46,
+        "run": 5.4
+      }
     },
     {
       "id": "art",
       "center": [
-        45.7649994,
-        261.0
+        61.6399994,
+        303.2949829
       ],
       "out": [
-        0.6147732,
-        -0.788704
+        0.980664,
+        0.1956991
       ],
-      "edge": 3
+      "edge": 7,
+      "width": 3.48
     },
     {
       "id": "b8",
@@ -287,131 +7453,483 @@
   "posts": [
     {
       "center": [
-        57.458649,
-        -139.780029
+        -19.015709,
+        -148.362091
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        51.455307,
-        -139.713043
+        -18.939732,
+        -141.522522
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        45.451973,
-        -139.646042
+        -12.056139,
+        -148.439407
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        39.448635,
-        -139.579056
+        -11.980163,
+        -141.599838
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        33.445297,
-        -139.51207
+        -5.096569,
+        -148.516708
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        21.438625,
-        -139.378098
+        -5.020592,
+        -141.677139
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        15.435287,
-        -139.311111
+        1.938979,
+        -141.754456
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        9.43195,
-        -139.244125
+        8.822573,
+        -148.671326
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        3.428613,
-        -139.177124
+        8.898549,
+        -141.831757
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -2.574724,
-        -139.110138
+        15.782143,
+        -148.748642
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -55.978043,
-        -29.434378
+        15.858119,
+        -141.909073
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -61.598045,
-        -29.371725
+        22.741714,
+        -148.825943
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -67.218048,
-        -29.309074
+        22.817692,
+        -141.986374
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -84.078064,
-        -29.121117
+        29.777262,
+        -142.06369
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -89.698067,
-        -29.058466
+        36.660854,
+        -148.98056
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
     },
     {
       "center": [
-        -95.318069,
-        -28.995813
+        36.736828,
+        -142.140991
       ],
-      "radius": 0.402,
-      "kind": "廊柱"
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        43.620426,
+        -149.057877
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        43.6964,
+        -142.218307
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        50.579998,
+        -149.135178
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        50.655972,
+        -142.295609
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        57.53957,
+        -149.212494
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        57.615543,
+        -142.372925
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 A 座架空层方柱"
+    },
+    {
+      "center": [
+        -128.038177,
+        -46.034203
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -127.956535,
+        -38.684654
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -121.078598,
+        -46.111511
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -120.996956,
+        -38.761963
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -120.915314,
+        -31.412416
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -114.119034,
+        -46.18882
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -114.037392,
+        -38.839272
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -113.95575,
+        -31.489727
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -107.159462,
+        -46.266129
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -107.07782,
+        -38.91658
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -106.996178,
+        -31.567036
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -106.914536,
+        -24.217487
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -100.19989,
+        -46.343437
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -100.118248,
+        -38.993889
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -100.036606,
+        -31.644344
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -93.240318,
+        -46.420746
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -93.158676,
+        -39.071201
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -93.077034,
+        -31.721655
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -86.117462,
+        -31.798964
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -79.239532,
+        -39.225819
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -79.15789,
+        -31.876274
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -72.279968,
+        -39.303127
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -72.198326,
+        -31.953583
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -65.238754,
+        -32.030891
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -58.360825,
+        -39.457748
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -58.279182,
+        -32.1082
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -51.646175,
+        -61.583698
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -51.564533,
+        -54.234154
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -51.482895,
+        -46.884605
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -51.401253,
+        -39.535057
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -51.319611,
+        -32.185513
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -44.686604,
+        -61.661007
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -44.604961,
+        -54.311462
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -44.523323,
+        -46.961914
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -44.441681,
+        -39.612366
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -37.645393,
+        -54.388771
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -37.563755,
+        -47.039223
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
+    },
+    {
+      "center": [
+        -30.685823,
+        -54.46608
+      ],
+      "radius": 0.5,
+      "kind": "博学楼 C 座架空层方柱"
     },
     {
       "center": [
@@ -473,70 +7991,6 @@
       "center": [
         -45.135853,
         40.617119
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        7.42479,
-        -40.83939
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        13.291795,
-        -40.905769
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        19.158796,
-        -40.972145
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        25.025799,
-        -41.038525
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        36.759808,
-        -41.171276
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        42.626808,
-        -41.237656
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        48.493813,
-        -41.304031
-      ],
-      "radius": 0.402,
-      "kind": "廊柱"
-    },
-    {
-      "center": [
-        54.360817,
-        -41.370411
       ],
       "radius": 0.402,
       "kind": "廊柱"
@@ -1007,6 +8461,246 @@
     },
     {
       "center": [
+        -84.909447,
+        116.465454
+      ],
+      "radius": 0.6,
+      "kind": "图书馆 · 金属圆柱"
+    },
+    {
+      "center": [
+        -89.56591,
+        122.446564
+      ],
+      "radius": 0.6,
+      "kind": "图书馆 · 金属圆柱"
+    },
+    {
+      "center": [
+        -94.222389,
+        128.427673
+      ],
+      "radius": 0.6,
+      "kind": "图书馆 · 金属圆柱"
+    },
+    {
+      "center": [
+        -98.878853,
+        134.408783
+      ],
+      "radius": 0.6,
+      "kind": "图书馆 · 金属圆柱"
+    },
+    {
+      "center": [
+        -74.434586,
+        235.072128
+      ],
+      "radius": 0.51,
+      "kind": "凤鸣会堂 · 正面白柱"
+    },
+    {
+      "center": [
+        -69.55233,
+        238.778946
+      ],
+      "radius": 0.51,
+      "kind": "凤鸣会堂 · 正面白柱"
+    },
+    {
+      "center": [
+        -64.009026,
+        242.987656
+      ],
+      "radius": 0.51,
+      "kind": "凤鸣会堂 · 正面白柱"
+    },
+    {
+      "center": [
+        -59.126774,
+        246.694473
+      ],
+      "radius": 0.51,
+      "kind": "凤鸣会堂 · 正面白柱"
+    },
+    {
+      "center": [
+        -68.881111,
+        237.894882
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -63.337811,
+        242.103592
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -68.554573,
+        237.464798
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -63.011272,
+        241.673508
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -68.228035,
+        237.034714
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -62.684731,
+        241.243423
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -67.901497,
+        236.60463
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -62.358192,
+        240.813339
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -67.574959,
+        236.174545
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -62.031654,
+        240.383255
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -67.248421,
+        235.744461
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -61.705116,
+        239.953171
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -66.921883,
+        235.314377
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -61.378578,
+        239.523087
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -66.595345,
+        234.884293
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -61.05204,
+        239.093002
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -66.268806,
+        234.454208
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -60.725498,
+        238.662918
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -65.942268,
+        234.024124
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        -60.39896,
+        238.232834
+      ],
+      "radius": 0.42,
+      "kind": "凤鸣会堂 · 台阶花池"
+    },
+    {
+      "center": [
+        64.625336,
+        299.730286
+      ],
+      "radius": 0.51,
+      "kind": "德馨楼 · 入口屏幕立柱"
+    },
+    {
+      "center": [
+        63.028427,
+        307.732483
+      ],
+      "radius": 0.51,
+      "kind": "德馨楼 · 入口屏幕立柱"
+    },
+    {
+      "center": [
         -99.0,
         186.0
       ],
@@ -1052,14 +8746,6 @@
       ],
       "radius": 1.4,
       "kind": "树池"
-    },
-    {
-      "center": [
-        8.0,
-        -90.0
-      ],
-      "radius": 1.42,
-      "kind": "旗杆基座"
     },
     {
       "center": [
@@ -1180,6 +8866,294 @@
       ],
       "radius": 0.306,
       "kind": "秋千支架"
+    },
+    {
+      "center": [
+        -42.675426,
+        -189.302444
+      ],
+      "radius": 0.08,
+      "kind": "门前立柱"
+    },
+    {
+      "center": [
+        -40.647274,
+        -191.777634
+      ],
+      "radius": 0.08,
+      "kind": "门前立柱"
+    },
+    {
+      "center": [
+        -37.395893,
+        -195.745697
+      ],
+      "radius": 0.08,
+      "kind": "门前立柱"
+    },
+    {
+      "center": [
+        -29.524132,
+        -205.352554
+      ],
+      "radius": 0.08,
+      "kind": "门前立柱"
+    },
+    {
+      "center": [
+        -26.976267,
+        -208.462021
+      ],
+      "radius": 0.08,
+      "kind": "门前立柱"
+    },
+    {
+      "center": [
+        4.02,
+        140.580002
+      ],
+      "radius": 0.15,
+      "kind": "亲水台灯杆"
+    },
+    {
+      "center": [
+        36.02,
+        140.580002
+      ],
+      "radius": 0.15,
+      "kind": "亲水台灯杆"
+    },
+    {
+      "center": [
+        91.531799,
+        261.10083
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        88.285736,
+        260.180206
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        82.89138,
+        254.635559
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        86.889969,
+        267.093323
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        85.187103,
+        264.18045
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        78.470009,
+        260.343445
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -81.998924,
+        115.575752
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -78.9058,
+        117.983856
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -75.812668,
+        120.39196
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -99.027657,
+        137.448593
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -95.934532,
+        139.856689
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -92.8414,
+        142.264786
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -32.632324,
+        -185.339554
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -19.956377,
+        -200.809525
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -77.083679,
+        230.160416
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -80.643822,
+        227.457397
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -53.683941,
+        247.92659
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -50.123806,
+        250.629608
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        10.352716,
+        -155.868774
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -2.097059,
+        -161.180801
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -12.205779,
+        -155.608154
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        28.011625,
+        -156.064941
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        40.340317,
+        -161.652237
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        50.570343,
+        -156.305542
+      ],
+      "radius": 0.29,
+      "kind": "棕榈"
+    },
+    {
+      "center": [
+        -68.335052,
+        117.038094
+      ],
+      "radius": 0.174,
+      "kind": "广场路灯"
+    },
+    {
+      "center": [
+        -96.654831,
+        153.41391
+      ],
+      "radius": 0.174,
+      "kind": "广场路灯"
+    },
+    {
+      "center": [
+        -114.469879,
+        176.296753
+      ],
+      "radius": 0.174,
+      "kind": "广场路灯"
+    },
+    {
+      "center": [
+        -76.655647,
+        214.200653
+      ],
+      "radius": 0.174,
+      "kind": "广场路灯"
+    },
+    {
+      "center": [
+        -38.425987,
+        243.226395
+      ],
+      "radius": 0.174,
+      "kind": "广场路灯"
     },
     {
       "center": [
@@ -2078,6 +10052,48 @@
         "kind": "方形树池",
         "ring": [
           [
+            56.09016,
+            257.875397
+          ],
+          [
+            57.64082,
+            259.074188
+          ],
+          [
+            56.442047,
+            260.624847
+          ],
+          [
+            54.891388,
+            259.426086
+          ]
+        ]
+      },
+      {
+        "kind": "方形树池",
+        "ring": [
+          [
+            49.539417,
+            252.811218
+          ],
+          [
+            51.090076,
+            254.009979
+          ],
+          [
+            49.891304,
+            255.560638
+          ],
+          [
+            48.340645,
+            254.361877
+          ]
+        ]
+      },
+      {
+        "kind": "方形树池",
+        "ring": [
+          [
             42.98867,
             247.747009
           ],
@@ -2521,44 +10537,60 @@
       -96.0708008
     ],
     [
-      -164.196701,
-      -105.0563965
+      -164.7375031,
+      -105.2423019
     ],
     [
-      -149.0933075,
-      -120.0635986
+      -152.7125092,
+      -121.3076935
     ],
     [
-      -135.6656036,
-      -131.3580017
+      -142.904007,
+      -133.8461914
     ],
     [
-      -74.3343964,
-      -180.6419983
+      -99.0960083,
+      -189.1537933
     ],
     [
-      -59.588501,
-      -191.277298
+      -89.3044052,
+      -200.9486847
     ],
     [
-      -36.9815025,
-      -202.5326843
+      -77.3755951,
+      -212.781311
     ],
     [
-      -21.1774025,
-      -207.1073914
+      -71.0471954,
+      -216.9764099
     ],
     [
-      46.1773987,
-      -221.8926086
+      -46.9527969,
+      -229.0235901
     ],
     [
-      61.0519981,
-      -224.3547974
+      -40.1004982,
+      -231.4104004
     ],
     [
-      78.3679962,
-      -223.5852051
+      -25.1894989,
+      -232.9496002
+    ],
+    [
+      -11.8918018,
+      -232.6427917
+    ],
+    [
+      48.8917961,
+      -229.3572083
+    ],
+    [
+      62.4091949,
+      -228.0870972
+    ],
+    [
+      78.5708008,
+      -224.1428986
     ],
     [
       86.8934021,
@@ -2723,24 +10755,24 @@
   ],
   "trees": [
     [
-      10.0,
-      -99.0
+      11.0,
+      -95.0
     ],
     [
-      6.0,
-      -116.0
+      5.0,
+      -113.0
     ],
     [
       -23.0,
       -121.0
     ],
     [
-      19.0,
-      -92.0
+      11.0,
+      -107.0
     ],
     [
-      10.0,
-      -79.0
+      7.0,
+      -77.0
     ],
     [
       1.0,
@@ -2748,7 +10780,7 @@
     ],
     [
       2.0,
-      -90.0
+      -96.0
     ],
     [
       -17.0,
@@ -2759,20 +10791,20 @@
       -51.0
     ],
     [
-      21.0,
-      -53.0
+      33.0,
+      -72.0
     ],
     [
       44.0,
-      -91.0
+      -94.0
     ],
     [
-      15.0,
-      -110.0
+      11.0,
+      -119.0
     ],
     [
       32.0,
-      -111.0
+      -109.0
     ],
     [
       47.0,
@@ -2787,12 +10819,24 @@
       -129.0
     ],
     [
-      4.0,
-      -53.0
+      32.0,
+      -97.0
     ],
     [
-      -81.0,
-      141.0
+      30.0,
+      -116.0
+    ],
+    [
+      30.0,
+      -128.0
+    ],
+    [
+      11.0,
+      -59.0
+    ],
+    [
+      4.0,
+      -53.0
     ],
     [
       -99.0,
@@ -3115,14 +11159,6 @@
       -93.2720032
     ],
     [
-      -81.7684631,
-      -102.4207458
-    ],
-    [
-      -71.1712723,
-      -111.5694885
-    ],
-    [
       -127.9366455,
       -91.6272583
     ],
@@ -3137,10 +11173,6 @@
     [
       -96.1450653,
       -119.0734863
-    ],
-    [
-      -85.5478745,
-      -128.222229
     ],
     [
       -73.7815399,
@@ -3159,28 +11191,8 @@
       -161.4794617
     ],
     [
-      -23.9897308,
-      -156.4118805
-    ],
-    [
       -41.1223145,
       -170.21315
-    ],
-    [
-      -18.4224052,
-      -163.5965271
-    ],
-    [
-      -35.933094,
-      -176.9147644
-    ],
-    [
-      -11.5425911,
-      -172.9398651
-    ],
-    [
-      -29.4355431,
-      -185.7399445
     ],
     [
       81.7708893,
@@ -3205,10 +11217,6 @@
     [
       98.0825653,
       298.1047974
-    ],
-    [
-      72.0469818,
-      296.6391907
     ],
     [
       103.677681,
@@ -3467,14 +11475,6 @@
       169.159668
     ],
     [
-      31.0864868,
-      158.1164856
-    ],
-    [
-      39.6916046,
-      147.0733032
-    ],
-    [
       48.2967224,
       136.0301208
     ],
@@ -3583,44 +11583,36 @@
       -194.1228943
     ],
     [
-      31.6808376,
-      -172.1392212
+      -165.4386139,
+      65.4259109
     ],
     [
-      12.5474482,
-      -194.8925934
+      -167.1138763,
+      58.4157181
     ],
     [
-      -1.4421965,
-      -195.4309692
+      -177.7265167,
+      69.8721008
     ],
     [
-      11.7014303,
-      -172.9088593
+      -179.0580597,
+      85.9667969
     ],
     [
-      -2.2882149,
-      -173.4472351
+      95.0770416,
+      -139.8684235
     ],
     [
-      193.8336639,
-      109.0302811
+      -93.2355194,
+      355.3371582
     ],
     [
-      179.5700836,
-      115.4456863
+      -63.4719849,
+      352.9746704
     ],
     [
-      191.7096863,
-      97.2562027
-    ],
-    [
-      198.4266663,
-      -73.1841736
-    ],
-    [
-      -43.8002777,
-      264.0699768
+      -105.7886276,
+      -121.0031357
     ],
     [
       -0.8618636,
@@ -3643,8 +11635,8 @@
       -140.5822601
     ],
     [
-      -37.4212265,
-      138.5898743
+      -109.1776199,
+      -149.0730133
     ],
     [
       277.7709961,
@@ -3705,6 +11697,10 @@
     [
       240.5815125,
       -63.2268295
+    ],
+    [
+      -128.7888489,
+      -140.8596191
     ],
     [
       -2.6571631,
@@ -3855,10 +11851,6 @@
       -53.4101143
     ],
     [
-      8.1123323,
-      142.9250488
-    ],
-    [
       -46.1208992,
       -25.0374069
     ],
@@ -3879,6 +11871,14 @@
       75.2493057
     ],
     [
+      -85.2182922,
+      -185.6118774
+    ],
+    [
+      -91.8461533,
+      -178.87323
+    ],
+    [
       26.1926079,
       275.9708862
     ],
@@ -3897,18 +11897,6 @@
     [
       -51.4243355,
       86.119751
-    ],
-    [
-      25.4384003,
-      137.5522766
-    ],
-    [
-      16.6303062,
-      140.3211975
-    ],
-    [
-      19.4764137,
-      160.5764313
     ],
     [
       -6.8988276,
@@ -3945,6 +11933,10 @@
     [
       36.6986847,
       53.7631149
+    ],
+    [
+      -74.4123077,
+      -192.3976135
     ],
     [
       -55.5608559,
@@ -3989,6 +11981,10 @@
     [
       263.9353943,
       -59.8359032
+    ],
+    [
+      -83.6303329,
+      -132.4031677
     ],
     [
       -79.5127335,
@@ -4120,24 +12116,27 @@
     ]
   ],
   "treeRadii": [
-    5.65,
-    4.5,
+    6.35,
+    5.6,
     4.8,
-    4.1,
-    5.75,
+    5.61,
+    6.65,
     4.55,
-    4.3,
+    5.3,
     4.23,
     4.05,
-    4.38,
+    6.38,
     4.62,
-    4.6,
-    5.2,
-    4.23,
+    6.06,
+    5.82,
+    5.73,
     4.81,
-    4.5,
+    5.63,
+    6.82,
+    5.86,
+    6.17,
+    5.71,
     5.25,
-    4.03,
     4.46,
     4.24,
     4.49,
@@ -4218,30 +12217,21 @@
     4.095,
     3.404,
     4.207,
-    4.326,
-    3.82,
     4.33,
     3.857,
     3.504,
     4.478,
-    4.285,
     3.72,
     4.249,
     3.818,
     4.588,
-    3.888,
     3.719,
-    4.177,
-    3.465,
-    4.689,
-    4.252,
     3.405,
     4.283,
     4.48,
     3.757,
     3.722,
     4.026,
-    3.676,
     4.663,
     3.915,
     3.672,
@@ -4306,8 +12296,6 @@
     4.638,
     3.883,
     3.884,
-    4.409,
-    4.1,
     3.537,
     4.509,
     4.381,
@@ -4335,22 +12323,20 @@
     3.578,
     3.555,
     4.586,
-    4.156,
-    4.638,
-    4.388,
-    4.474,
-    4.348,
-    3.023,
-    2.901,
-    5.101,
-    3.108,
-    5.801,
+    3.04,
+    5.2,
+    4.762,
+    5.739,
+    4.94,
+    3.81,
+    5.287,
+    5.018,
     3.684,
     4.377,
     4.515,
     3.2,
     3.473,
-    4.949,
+    3.517,
     4.644,
     3.888,
     3.019,
@@ -4366,6 +12352,7 @@
     4.691,
     5.47,
     5.23,
+    3.672,
     4.074,
     4.761,
     4.297,
@@ -4403,20 +12390,18 @@
     5.429,
     4.158,
     4.028,
-    5.222,
     4.34,
     3.619,
     4.579,
     3.696,
     3.452,
+    5.651,
+    5.194,
     3.251,
     3.157,
     5.206,
     3.602,
     3.744,
-    5.076,
-    4.147,
-    3.562,
     4.346,
     3.974,
     2.874,
@@ -4426,6 +12411,7 @@
     3.334,
     3.741,
     4.082,
+    5.131,
     2.884,
     5.372,
     3.115,
@@ -4437,6 +12423,7 @@
     5.065,
     4.237,
     4.99,
+    3.997,
     3.808,
     3.04,
     3.3,

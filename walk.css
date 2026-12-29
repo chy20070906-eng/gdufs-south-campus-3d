@@ -19,6 +19,18 @@ header #views button { padding:8px 15px }
 .placing #gesture { display:none }
 #hud { position:absolute; inset:0; pointer-events:none; user-select:none; -webkit-user-select:none }
 #hud button,#destinations,#pad { pointer-events:auto; touch-action:manipulation }
+#camera-tools { display:none }
+.help-options { display:flex; gap:9px; margin:7px 0 17px; flex-wrap:wrap }
+.help-options button,#camera-tools button { border-radius:9px; padding:10px 13px; color:white; background:#13564e; font-size:13px }
+.help-options button[aria-pressed=true] { background:#dfede5; color:#103a30 }
+body.clear-view header,.clear-view #hud>:not(#pad,#camera-tools) { display:none }
+.clear-view main { height:100% }
+.clear-view #camera-tools { position:absolute; display:flex; gap:7px; right:var(--pad); top:var(--pad); pointer-events:auto }
+.clear-view #pad { opacity:.27 }
+.clear-view #pad:active { opacity:1 }
+@media (hover:hover) and (pointer:fine) {
+  .clear-view #camera-tools:not(:hover,:focus-within) { opacity:0 }
+}
 main.walking { --left:0px; background:linear-gradient(#97c9eb,#f4f4d8) }
 .walking :is(aside,#expand,#tools,#compass,#gesture,#detail,#pins) { display:none }
 .walking footer { left:var(--pad); right:var(--pad); justify-content:space-between; pointer-events:none }
@@ -59,6 +71,10 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #stick { width:46px; height:46px; border:2px solid white; background:#fffd; border-radius:50%; margin:33px; box-shadow:0 4px 10px #1533314d }
 #reading p { white-space:pre-line; margin:16px 0 20px }
 #reading small { color:#738277 }
+#keepsake { width:min(93vw,595px); padding:18px 24px; text-align:center }
+#keepsake h2 { margin:6px 0 }
+#keepsake img { max-height:55dvh; max-width:100%; display:block; margin:auto; border:1px solid #dcddd7; border-radius:9px }
+#save-map { display:inline-flex; padding:12px 19px; border-radius:14px; font-size:14px; font-weight:bold; margin:12px auto; background:#155348; color:white }
 @media(max-width:1080px) {
   header .phase { display:none }
   header #views button { padding:8px 12px }
@@ -134,6 +150,9 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #travel { width:min(96vw,calc(100dvh + 13px),835px); min-width:min(94vw,278px); max-width:none; max-height:96dvh; padding:15px 19px 12px; border-radius:22px; overflow:auto; overscroll-behavior:contain }
 .travel-head,.travel-head h2,.travel-legend { display:flex; align-items:center }
 .travel-head { justify-content:space-between }
+.travel-head .via { display:flex; align-items:center; gap:6px; padding:5px 7px; background:#e7f1e8; border:0; border-radius:9px; margin:0 8px 0 auto; font-size:13px; cursor:pointer; white-space:nowrap }
+.travel-head .via:has(:checked) { background:#145047; color:white }
+.via input { width:16px;height:16px;margin:0;padding:0;accent-color:#24645a;cursor:pointer }
 .travel-head h2 { gap:8px; margin:0; font-size:19px }
 .travel-head button { background:#f3f6f4; border-radius:50% }
 #travel-status { font-size:14px; line-height:1.5; margin:4px 0 12px; color:#37574a }
@@ -156,7 +175,13 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #atlas-labels button { position:absolute; transform:translate(-50%,-50%); display:flex; justify-content:center; font:650 clamp(11px,1.5vw,13px)/1.2 system-ui; white-space:nowrap;
   background:#fffdf7ee; color:#463627; padding:5px 7px; min-width:23px; box-shadow:0 1px 5px #40382a36; border:1px solid #a362342d; pointer-events:auto; border-radius:7px }
 #atlas-labels button:is(:hover,:focus-visible) { background:#165a50; color:white; z-index:1 }
-#atlas-labels [data-site=park]:not(:hover,:focus-visible) { color:#155348; background:#edfff3; border-color:#9fcbb8 }
+#atlas-labels :is([data-site=park],[data-site=cycling]):not(:hover,:focus-visible) { color:#155348; background:#edfff3; border-color:#9fcbb8 }
+.riding #guide { font-size:0; gap:0 }
+.riding #guide>* { display:none }
+.riding #guide::after { content:'W 加速 · S 刹车 · A D 转向 · F 回正 · E 下车'; font-size:12px }
+@media (max-width:780px) {
+  .riding #guide::after { content:'W 骑行 · S 刹车 · A D 转向' }
+}
 #map-north { pointer-events:none; position:absolute; right:12px; top:12px; color:#07574a; background:white; padding:4px 8px; border-radius:7px; font-weight:700; font-size:13px }
 .travel-legend { justify-content:center; gap:16px; font-size:12px; color:#42574e; margin:10px auto 6px }
 .travel-legend span::before { content:''; display:inline-block; width:9px; height:9px; vertical-align:middle; background:#146d60; margin-right:5px; border-radius:50% }
@@ -175,21 +200,24 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
   #atlas-labels button { min-width:19px; padding:3px 4px; font-size:10px }
   .travel-legend { font-size:10px; gap:10px; margin:8px 0 3px }
 }
-#viewpoints { display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:11px }
+#viewpoints { display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)); margin:11px 0 0 }
 #viewpoints strong { display:none; font-size:12px; align-self:center; text-align:center; color:#516e62 }
 #viewpoints button { min-height:35px; font-size:clamp(10px,2.8vw,13px); padding:5px 2px; background:#eaf2ee; color:#255d51; white-space:nowrap }
 #viewpoints button:is(:hover,:focus-visible) { background:#155348; color:white }
 @media (min-width:680px) and (min-height:560px) {
   #travel[open] { display:grid; grid-template-columns:1fr 141px; column-gap:17px; align-items:start }
   #travel :is(.travel-head,#travel-status,.atlas-credit,.travel-legend) { grid-column:1/-1 }
-  #viewpoints { grid-template-columns:1fr; gap:clamp(4px,1.1dvh,14px); margin-top:0 }
-  #viewpoints button { font-size:14px; min-height:clamp(32px,6.2dvh,48px) }
+  #viewpoints { grid-template-columns:1fr; gap:clamp(3px,.54dvh,9px); margin-top:0 }
+  #viewpoints button { font-size:13px; min-height:clamp(24px,calc(7.13dvh - 14px),46px); padding-block:2px }
   #viewpoints strong { display:block; font-size:14px; text-align:left; margin:4px 0 6px }
 }
 @media (max-width:679px) and (min-height:560px) {
-  #travel { width:min(96vw,calc(100dvh - 194px)) }
+  #travel { width:min(96vw,calc(100dvh - 235px)) }
 }
 @media (max-height:559px) and (orientation:landscape) {
+  .travel-head h2 { font-size:15px;gap:4px }
+  .travel-head h2 svg { width:16px }
+  .travel-head .via { font-size:11px;gap:3px;padding:4px 5px;margin-right:3px }
   #travel[open] { display:grid; width:min(96vw,calc(100dvh + 226px)); grid-template-columns:1fr min(54vw,87dvh); grid-template-rows:auto auto 1fr auto auto; gap:4px 11px; padding:10px }
   #travel-status { margin:0 }
   #atlas-wrap { grid-row:1/6; grid-column:2 }
@@ -197,4 +225,62 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
   #viewpoints button { min-height:27px; font-size:11px; padding:3px }
   .travel-legend { gap:4px }
   #atlas-labels button { min-width:16px; padding:2px 3px; font-size:9px }
+}
+
+/* Indoor navigation shares the outside map's colour language. */
+#level-tools { position:absolute; display:flex; gap:7px; top:calc(var(--pad) + 70px); left:var(--pad); flex-wrap:wrap; max-width:calc(100% - 175px) }
+#level-tools button { background:#143b36ec; color:white; border:1px solid #ffffff45; border-radius:12px; padding:9px 13px; font-size:13px; box-shadow:0 4px 13px #122c2530 }
+#level-tools button:hover { background:#135747 }
+#level-tools svg { width:16px;height:16px }
+#level-tools kbd { font-size:11px; padding:2px 5px; color:inherit; background:#ffffff20; border-color:#ffffff32 }
+#level-tools #device { background:#175c51 }
+#places[aria-expanded=true]+#level-tools { visibility:hidden }
+#floors { width:min(94vw,863px); max-height:94dvh; padding:20px 22px; overflow:auto; overscroll-behavior:contain }
+.floor-toolbar,.floor-body,#floor-tabs,.floor-key { display:flex; gap:9px; align-items:center }
+.floor-toolbar { margin:16px 0; gap:18px; flex-wrap:wrap }
+#floor-site { background:#f2f5f2; padding:9px 14px; font:600 14px system-ui,sans-serif; border-radius:9px; border:1px solid #cddcd4; color:var(--pine) }
+#floor-tabs button { width:46px; height:39px; border:1px solid #d4e0d9; font:650 15px system-ui }
+#floor-tabs button[aria-pressed=true] { background:var(--pine); color:white }
+.floor-body { align-items:stretch; display:grid; grid-template-columns:minmax(0,1fr) 218px; gap:14px }
+.floor-chart { background:#f7faf7; border:1px solid #d8dfd9; border-radius:14px; overflow:hidden; display:grid; align-content:center }
+#floor-diagram { width:100%; height:auto; position:static; touch-action:manipulation; cursor:default }
+.floor-key { gap:15px; justify-content:center; font-size:12px; padding:8px 6px 12px; color:#476456 }
+.floor-key span::before { content:''; display:inline-block; vertical-align:middle; width:9px; height:9px; border-radius:50%; margin-right:4px; background:#b36531 }
+.floor-key span:nth-child(2)::before { background:#32705e }
+.floor-key span:nth-child(3)::before { background:#445f98 }
+.floor-key span:nth-child(4)::before { background:#de4853 }
+#floor-stops { display:grid; align-content:start; gap:4px; max-height:min(385px,56dvh); overflow:auto }
+#floor-stops button { padding:8px 9px; font-size:13px; text-align:left; justify-content:start; color:#29463c; line-height:1.35 }
+#floor-stops button.hot { background:#e6efe9 }
+#floor-stops>div { display:flex; gap:2px }
+#floor-stops>div button { flex:1; min-width:0 }
+#floor-stops>div a { display:grid; place-items:center; width:31px; flex:none; border-radius:8px; background:#edf4ef; font-size:17px }
+#floor-stops>div a:hover { background:#dcece0 }
+#floor-stops b { display:grid; place-items:center; color:white; width:27px; flex:0 0 27px; height:27px; font:600 12px system-ui; border-radius:50% }
+#floor-tip { font-size:12px; line-height:1.6; margin:13px 0 7px }
+#car-keys { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 }
+#car-keys button { color:#164937;background:#e3eee9;min-height:50px }
+#car-keys button:hover { background:var(--pine); color:white }
+#car-keys button:disabled { background:#f4f5f4;color:#85978c;cursor:default }
+#lift-dialog small { color:#688174 }
+#lift-dialog .travel-head { margin-bottom:13px }
+@media (max-width:660px) {
+  #floors { padding:15px }
+  .floor-toolbar { gap:8px;margin:11px 0 }
+  #floor-tabs { gap:5px }
+  #floor-tabs button { width:37px; height:34px; font-size:13px }
+  .floor-body { grid-template-columns:1fr; gap:7px }
+  #floor-stops { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; max-height:27dvh }
+  #floor-stops button { font-size:12px; padding:5px; min-height:40px; border:1px solid #e6efe9; gap:6px }
+  #floor-stops b { width:23px; height:23px; flex-basis:23px; font-size:11px }
+  .floor-key { font-size:10px;gap:8px }
+  #level-tools { top:calc(var(--pad) + 57px); max-width:calc(100% - 135px) }
+  #level-tools button { font-size:12px; padding:8px; border-radius:10px; gap:5px }
+  #level-tools kbd { display:none }
+  #places { max-width:calc(100vw - 132px - var(--pad)) }
+  .where small,.where strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+}
+@media (any-pointer:coarse) {
+  #level-tools kbd { display:none }
+  #interact { max-width:calc(100vw - 145px); white-space:normal; font-size:13px }
 }

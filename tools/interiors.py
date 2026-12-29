@@ -1,0 +1,328 @@
+"""Physical floors, stairwells, rooms and pilotis. Dimensions are design choices.
+
+One plan record drives both Blender and the walker's collision geometry. Levels
+are 1-based. All z values in a building are local to its raised entrance datum.
+"""
+from math import ceil
+from mathutils import Vector
+
+from architecture import Face, end_wall
+from floorplan import LINKS, at, rect
+from geometry import Mesh, edges, inside, loop, normal, Z, FLOOR, CEILING, SLAB, collider
+
+NOTE = "可步行剖面 · 按建筑轮廓设计的互动占位。楼层净高、房间、楼梯与设备位置未实测。"
+
+
+def link_edge(key, i):
+    return any((key, i) in ends for ends in LINKS.values())
+
+
+def frame(o, m):
+    p,v = loop([o["point"],o["forward"]])
+    r = normal(v)
+    return Face(m, p-r*o["width"]*.5, p+r*o["width"]*.5)
+
+
+def voids(plan):
+    # Clockwise holes cut the *actual* walking surface. The shaft at ground
+    # level still has a solid ground floor, so there is no pit below the stairs.
+    return [loop(rect(o, 0, o["depth"]/2, o["width"], o["depth"]))
+            for o in plan["cores"]+plan["lifts"]+plan["wells"]]
+
+
+def shell(m, plan, rings, base, height):
+    """Window openings backed by frames and sills instead of a solid prism.
+
+    Exterior glazed panels are front-facing. Inside, a visitor can see through
+    the windows. Dedicated spandrels, lintels and inner piers meet every slab.
+    """
+    key=plan["id"]
+    pitch=plan["pitch"]
+    terrace=plan.get("terrace")
+    upper=[loop(terrace["upper"])]+rings[1:] if terrace else rings
+    m.prism(upper,height-.67,height,base,"Roof")
+    def faces(ring,k):
+        for i,(a,b) in enumerate(edges(ring)):
+            if key=="library" and k==0 and i==8:
+                c=upper[0][-1]
+                yield i,a,c,plan["count"]
+                yield i,c,b,terrace["low"]
+            else:
+                low=terrace and k==0 and i in terrace["edges"]
+                yield i,a,b,terrace["low"] if low else plan["count"]
+    for k,ring in enumerate(rings):
+        for i,a,b,levels in faces(ring,k):
+            height=levels*pitch+.65
+            q = Face(m,a,b)
+            w=q.w
+            if k==0 and link_edge(key,i):
+                for s in (-1,1):
+                    q.box(s*(w/2-.10),0,SLAB,.20,.31,height-.37-SLAB,"Tile")
+                continue
+            if w<2.22 or (k==0 and end_wall(key,i)):
+                q.box(0,0,SLAB,w,.26,height-.60-SLAB,base)
+                continue
+            # Single face on the outside closes the space between detailed
+            # window groups. It has no back, leaving the outlook clear indoors.
+            q.panel(0,.016,SLAB,w,height-.55-SLAB,base)
+            if pitch>4.2:
+                q.box(0,0,SLAB,w,.23,pitch-.35-SLAB,base)
+            bays=max(1, round((w-.85)/5.95))
+            narrow=w<4.7
+            for j in range(1,levels):
+                z=j*pitch
+                sill=.98 if not k else .89
+                q.box(0,-.083,z+.03,w,.24,sill,base)
+                q.box(0,-.19,z+sill,w,.37,.079,"Tile")
+                q.box(0,-.225,z+.08,w,.094,.124,"Stone")
+                head=z+min(3.28,pitch-.64)
+                q.box(0,-.083,head,w,.24,z+pitch-.35-head,"Plaster")
+                q.box(0,-.12,head-.11,w,.14,.12,"Aluminium")
+                q.box(0,-.126,head-.55,w,.108,.064,"Steel")
+            for j in range(bays+1):
+                x=(j/bays-.5)*(w-.65)
+                q.box(x,-.082,pitch-.1,.51 if narrow else .61,.26,
+                      height-pitch-.47,base)
+                if j<bays:
+                    q.box(x+(w-.65)*.5/bays,-.135,pitch,.072,.117,height-pitch-.60,"Steel")
+    if terrace:
+        z=terrace["low"]*pitch
+        for poly in terrace["roofs"]:
+            m.prism([loop(poly)],z-.46,z+.21,base,"Roof")
+        for segment in terrace["returns"]:
+            q=Face(m,*loop(segment))
+            dh=pitch*(plan["count"]-terrace["low"])
+            q.box(0,0,z,q.w,.32,dh,"Granite")
+            for j in range(plan["count"]-terrace["low"]):
+                q.glass(0,.24,z+j*pitch+1.12,q.w-3.1,1.92,1.42,1)
+
+
+def pilotis(m, entry, key, c, u, out, rings, plan):
+    """Open across both facades. Tiled columns, dropped beams and coffer bays.
+
+    Ground-level rows and the extent of the C arcade are approximate. Each pier
+    has a collision post. No door leaf or floor-to-ceiling wall spans a bay.
+    """
+    a,b=loop([[-20.11,-149.41],[63.61,-150.34]])
+    axis=(b-a).normalized()
+    inward=-normal(axis)
+    # Reference a local grid to the verified OSM outline and keep the main
+    # entrance on the centreline of a clear structural bay.
+    p0=c.copy()
+    cuts=voids(plan)
+    def clear(p, clearance):
+        for o in plan["cores"]+plan["lifts"]:
+            p1,direction=loop([o["point"],o["forward"]])
+            dx,dt=(p-p1).dot(normal(direction)), (p-p1).dot(direction)
+            if abs(dx)<o["width"]/2+clearance and -clearance<dt<o["depth"]+clearance:
+                return False
+        return True
+    for a,b in edges(rings[0]):
+        m.beam(a,b,.32,3.43,.37,"Plaster")
+        m.beam(a,b,.36,3.39,.081,"Tile")
+    # Clip every beam at the same shaft edges as the floor above it.
+    for direction,perp,spacing,offset in ((inward,axis,6.96,3.48),(axis,inward,6.84,1.06 if key=="A" else -1.18)):
+        if key=="C" and perp==inward:
+            spacing=7.35
+        for i in range(-14,15):
+            origin=p0+perp*(spacing*i+offset)
+            coords=[ [((p-origin).dot(perp), (p-origin).dot(direction)) for p in ring]
+                      for ring in rings+cuts ]
+            spans=sorted(y-x*(v-y)/(u-x) for ring in coords
+                         for (x,y),(u,v) in edges(ring) if min(x,u)<=0<max(x,u))
+            for lo,hi in zip(spans[::2],spans[1::2]):
+                if hi-lo<.57:
+                    continue
+                a,b=origin+direction*(lo+.12), origin+direction*(hi-.12)
+                m.beam(a,b,.43,3.405,.379,"Plaster")
+                m.beam(a,b,.46,3.337,.075,"Tile")
+    for i in range(-12,13):
+        for j in range(-7,4):
+            centre=p0+axis*(6.96*i+3.48)
+            d=1.06+j*6.84 if key=="A" else -1.18+j*7.35
+            p=centre+inward*d
+            if not all(inside(p+axis*x+inward*y,rings[0])
+                       for x in (-.50,.50) for y in (-.50,.50)) or not clear(p,1.06):
+                continue
+            accent="Ochre tile" if (i+j)%4==2 else "Cream tile"
+            m.box(p,axis,.70,.69,FLOOR,3.37,accent)
+            m.box(p,axis,.78,.77,.08,.31,"Stair trim")
+            m.box(p,axis,.72,.72,.39,.045,"Aluminium")
+            m.box(p,axis,.728,.72,2.81,.115,"Cream tile")
+            m.box(p,axis,.73,.73,2.925,.08,"Steel")
+            m.box(p,axis,.74,.74,3.01,.41,"Plaster")
+            collider(p,.50,"博学楼 "+key+" 座架空层方柱")
+    if key=="A":
+        for i in range(-6,7):
+            for j in (2.77,5.25):
+                p=p0+axis*(i*6.51)+inward*j
+                if inside(p,rings[0]):
+                    m.strip(p-axis*.614,p+axis*.614,.116,FLOOR+.006,"Stair trim")
+    for x in (-2.92,2.92):
+        entry.box(c+u*x+out*.1, u,.053,.12,2.978,.48,"Steel")
+    entry.box(c+out*.135,u,6.12,.226,2.86,.57,"Frame")
+    entry.box(c+out*.136,u,6.12,.228,2.86,.039,"Copper")
+
+
+def stairwell(m,o,plan):
+    """Two symmetric flights, continuous landing, handrails and nosings."""
+    f=frame(o,m)
+    w=o["width"]
+    pitch=plan["pitch"]
+    run=o["run"]
+    n=o["steps"]
+    riser=pitch/(2*n)
+    tread=run/n
+    depth=o["depth"]
+    half=w/2
+    def incline(x,y,z,dy,dz,width,thick,mat):
+        # The perpendicular of forward (v) is the axis of the flight.
+        q=Face(m,f.at(x,0),f.at(x,-1))
+        q.angle(y-.5,0,z,dy,dz,width,thick,mat)
+    for level in range(plan["count"]-1):
+        lo=FLOOR+pitch*level
+        mid=lo+pitch/2
+        f.box(0,-(depth+run)*.5,mid-.225,w,depth-run,.225,"Terrazzo")
+        for side in (-1,1):
+            rise=-side*riser
+            start=lo if side<0 else lo+pitch
+            x=side*w/4
+            incline(x,0,start-.137,run,-side*pitch/2,half-.064,.18,"Plaster")
+            for k in range(n):
+                z=start+rise*(k+(side<0))
+                t=(k+.5)*tread
+                f.box(x,-t,z-riser-.115,half-.062,tread+.002,riser+.11,"Terrazzo")
+                f.box(x,-t-side*(tread/2-.049),z-.006,half-.148,.044,.008,
+                      "Caution" if k in (0,n-1) else "Stair trim")
+            # The slope below exactly interpolates the two adjacent floors.
+            for edge in (side*(half-.047),side*.065):
+                for h,size,material in ((.21,.037,"Steel"),(.58,.036,"Steel"),(.99,.069,"Handrail")):
+                    incline(edge,0,start+h,run,-side*pitch/2,.062,size,material)
+                for k in range(6):
+                    t=run*k/5
+                    f.box(edge,-t,start-side*pitch*.5*k/5-.031,.056,.055,1.016,"Steel")
+            edge=side*(half-.045)
+            f.box(edge,-(depth+run)*.5,mid,.09,depth-run,.946,"Tile")
+            f.box(edge,-(depth+run)*.5,mid+.95,.11,depth-run,.079,"Handrail")
+        f.box(0,.025,lo,.118,.118,1.05,"Stair trim")
+        # Landing guard, kicker and rear screen.
+        f.box(0,-depth+.043,mid,w,.102,1.09,"Tile")
+        f.box(0,-depth+.043,mid+1.08,w,.12,.066,"Handrail")
+        f.box(0,-depth+.04,mid-.58,w,.12,.36,"Cream tile")
+        f.box(0,-depth+.04,mid-.62,w,.12,.039,"Lamp")
+        for x in (-half+.07,half-.07):
+            f.box(x,-depth+.07,lo,.15,.15,pitch,"Ash")
+    # Each storey has a guard facing the void, with access from the front
+    # only. The final upper landing has a solid guard above the ascending bay.
+    for level in range(plan["count"]):
+        z=FLOOR+pitch*level
+        for side in (-1,1):
+            x=side*(half+.052)
+            f.box(x,-depth/2,z,.106,depth,1.03,"Plaster")
+            f.box(x,-depth/2,z+1.03,.13,depth,.063,"Handrail")
+            f.box(x,-.04,z,.21,.18,pitch-.40,"Tile")
+        f.box(0,-depth-.045,z,w+.19,.12,1.03,"Plaster")
+        f.box(0,-depth-.045,z+1.03,w+.22,.134,.063,"Handrail")
+        if level==0:
+            # Close the inaccessible underside of the first descending flight.
+            f.box(w*.25,-.045,z,half,.115,pitch-.48,"Cream tile")
+        if level==plan["count"]-1:
+            f.box(-w*.25,-.02,z,half,.105,1.02,"Plaster")
+            f.box(-w*.25,-.02,z+1.02,half,.117,.069,"Handrail")
+        f.box(0,.08,z+2.79,w+.22,.265,.568,"Frame")
+        f.box(0,.18,z+2.79,w+.23,.13,.038,"Copper")
+
+
+def lift_shaft(m,o,plan):
+    f=frame(o,m)
+    w,depth=f.w,o["depth"]
+    for level in range(plan["count"]):
+        z=FLOOR+level*plan["pitch"]
+        h=plan["pitch"]-.37
+        for s in (-1,1):
+            f.box(s*(w*.5-.065),-depth/2,z,.13,depth,h,"Steel")
+            f.box(s*(w*.25+.411),-.04,z,w*.5-.82,.14,h,"Aluminium")
+            f.box(s*.826,.01,z,.085,.17,2.408,"Steel")
+        f.box(0,-depth+.074,z,w,.149,h,"Steel")
+        f.box(0,-.02,z+2.38,w,.18,h-2.38,"Tile")
+        f.box(0,.086,z+2.395,w*.78,.064,.31,"Graphite")
+        f.box(.996,.086,z+1,.117,.063,.42,"Frame")
+        f.box(.996,.122,z+1.187,.076,.026,.08,"Lamp")
+        f.box(0,.026,z-.046,w,.32,.057,"Steel")
+
+
+def enclosure(m,room,plan,n):
+    """Windowed side-entered room. Movable door panels belong to the viewer."""
+    f=frame(room,m)
+    w,d=room["width"],room["depth"]
+    door,half=room["door"],room["clear"]*.5
+    z=FLOOR+(n-1)*plan["pitch"]
+    h=plan["pitch"]-.48
+    # Full-height solid end partitions and an internal wall with borrowed light.
+    for side in (-1,1):
+        f.box(side*w/2,-d*.5,z,.155,d,h,"Plaster")
+        f.box(side*w/2,-d*.5,z,.181,d,.17,"Stair trim")
+    for left,r in ((-w/2,door-half),(door+half,w/2)):
+        if left>=r:
+            continue
+        x=(left+r)/2
+        size=r-left
+        f.box(x,0,z,size,.148,1.33,"Plaster")
+        f.box(x,0,z,size,.164,.16,"Stair trim")
+        f.box(x,0,z+1.33,size,.19,.105,"Stone")
+        f.box(x,0,z+1.422,size,.028,.977,"Lobby glass")
+        f.box(x,0,z+2.388,size,.14,h-2.388,"Plaster")
+        f.box(x,0,z+2.365,size,.163,.089,"Steel")
+        count=max(1,round(size/1.8))
+        for j in range(count+1):
+            f.box(left+size*j/count,0,z+1.372,.068,.083,1.028,"Steel")
+    f.box(door,0,z+2.412,2*half,.14,h-2.412,"Plaster")
+    f.box(door,0,z+2.325,2*half+.16,.19,.105,"Teak")
+    for s in (-1,1):
+        f.box(door+s*half,0,z,.084,.193,2.39,"Teak")
+    # Large openings to the exterior and curtains. The back is solid below
+    # the sash so that the actual walking bounds match the visible geometry.
+    f.box(0,-d,z,w,.126,.96,"Plaster")
+    f.box(0,-d,z+.94,w,.26,.093,"Stone")
+    f.box(0,-d,z+h-.48,w,.13,.48,"Plaster")
+    columns=max(2,round(w/3.1))
+    for j in range(columns+1):
+        x=(j/columns-.5)*(w-.21)
+        f.box(x,-d,z,.117,.153,h,"Aluminium")
+        f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
+    for j in range(2):
+        f.box(0,-d*(.24+.48*j),z+h-.043,w-1,.051,.09,"Aluminium")
+        for k in (-.31,0,.31):
+            f.box(w*k,-d*(.24+.48*j),z+h-.17,1.38,.364,.112,"Ash")
+            f.box(w*k,-d*(.24+.48*j),z+h-.19,1.28,.301,.027,"Lamp")
+
+
+def add_levels(group,feature,plan,rings):
+    count,pitch=plan["count"],plan["pitch"]
+    cores=Mesh()
+    for o in plan["cores"]:
+        stairwell(cores,o,plan)
+    for o in plan["lifts"]:
+        lift_shaft(cores,o,plan)
+    cores.object(group,"楼梯与井道",feature,NOTE)
+    holes=voids(plan)
+    floors=Mesh()
+    for level in range(1,count):
+        z=level*pitch+FLOOR
+        terrace=plan.get("terrace")
+        profile=rings if not terrace or level<terrace["low"] else [loop(terrace["upper"])]+rings[1:]
+        floors.prism(profile+holes,z-.48,z,"Ceiling","Terrazzo")
+        for opening in plan["wells"]:
+            for a,b in edges(loop(rect(opening,0,opening["depth"]*.5,
+                                       opening["width"],opening["depth"]))):
+                rail=Face(floors,a,b)
+                rail.box(0,0,z-.35,rail.w,.158,.93,"Teak")
+                rail.rail(z+.54,.03,"Handrail",.57,1.46)
+    floors.object(group,"各层楼板与洞口",feature,NOTE)
+    for n in range(1,count+1):
+        walls=Mesh()
+        for o in plan["rooms"]:
+            if o["first"]<=n<=o["last"]:
+                enclosure(walls,o,plan,n)
+        obj=walls.object(group,str(n)+"F · 室内隔墙",feature,NOTE)
+        if obj: obj["storey"]=n

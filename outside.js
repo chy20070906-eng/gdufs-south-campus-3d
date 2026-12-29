@@ -1,5 +1,6 @@
 // All entrance treatments, signs, planting and furniture are illustrative.
 import * as THREE from './vendor/three/build/three.module.min.js';
+import { weather } from './daylight.js';
 
 export function localPoint({center:[x,y], out:[u,v]}, side, depth) {
   return [x - v*side + u*depth, y + u*side + v*depth];
@@ -17,9 +18,13 @@ export const viewpoints = {
   wingE: {title:'E 座临湖面', point:[61,104], aim:[21,72], pitch:.115},
   wingF: {title:'F 座临湖面', point:[109,23], aim:[78,-1], pitch:.19},
   wingG: {title:'G 座临湖面', point:[162,-36], aim:[129,-72], pitch:.14},
+  southwest: {title:'教学区西南门', point:[-44.42,-207.91], aim:[-25.5,-192.4], pitch:.058},
+  crossing: {title:'A 座前横道', point:[17.94,-190.45], aim:[19.25,-149.84], pitch:.164},
+  copy: {title:'B 座打印店', point:[-76,-115.1], aim:[-63.6,-115.18], pitch:.023},
+  terrace: {title:'湖畔亲水台', point:[17.14,149.45], aim:[35.5,101], pitch:-.045},
 };
 export function approach(door) {
-  const distance = {lab:20.8,art:7,b8:10,library:18,B:21.25}[door.id] ?? 15.5;
+  const distance = {A:30.5,lab:20.8,art:18,b8:10,library:22,hall:23,B:21.25}[door.id] ?? 15.5;
   return localPoint(door,0,distance);
 }
 
@@ -76,19 +81,24 @@ function letters(parent,label,x,y,d,w,h,color='#efcb78',vertical=false) {
 function inscriptions(group,id) {
   if (typeof document==='undefined') return;
   if (id==='library') {
-    letters(group,'图书馆',0,10.1,2.10,16,2.28);
-    letters(group,'LIBRARY',0,4.43,1.27,5.96,1.04);
-    letters(group,'明德尚行 学贯中西',-25.7,14.72,1.43,1.05,10.11,'#ece1c6',true);
+    letters(group,'图书馆',-18.94,13.91,1.787,2.12,7.93,'#e9be64',true);
+    letters(group,'LIBRARY',0,4.754,1.05,5.42,.97);
+  } else if (id==='hall') {
+    letters(group,'大会堂',-15.4,10.19,1.475,1.58,6.25,'#d7af64',true);
   } else if (id==='b8') {
     letters(group,'语心报告厅',0,4.68,1.05,5.99,.95);
     letters(group,'Yuxin Lecture Hall',0,4.03,1.05,4.66,.41);
   }
 }
 
-function addDoor(parent, title, caption) {
+function addDoor(parent, title, caption, width=4.8) {
   const board = plaque(title,caption);
   const lab=parent.userData.entrance==='lab';
   board.position.set(0,lab?3.39:3.61,lab?4.88:2.57);
+  if (['library','art','hall'].includes(parent.userData.entrance)) {
+    board.scale.set(.62,.71,1);
+    board.position.set(0,3.56,.292);
+  }
   parent.add(board);
   const exit=plaque('出 口','EXIT');
   exit.scale.set(.67,.66,1);
@@ -116,6 +126,7 @@ function addDoor(parent, title, caption) {
   for (const h of [.15,3.27]) bar(0,h,0,2.4,.11,.1,metal);
   for (const h of [1.04,1.16]) bar(0,h,0,2.29,.035,.018,strip);
   const other = leaf.clone();
+  other.scale.x=leaf.scale.x=width/4.8;
   other.rotation.y = Math.PI;
   board.name='入口标识';
   exit.name='出口标识';
@@ -124,7 +135,7 @@ function addDoor(parent, title, caption) {
   parent.add(leaf,other);
   return amount => {
     // Slide parallel to the facade, outside its window trim.
-    leaf.position.set(-1.2 - amount*2.41,0,.34);
+    leaf.position.set(-width*.25 - amount*(width*.5+.01),0,.34);
     other.position.set(-leaf.position.x,0,.34);
   };
 }
@@ -135,7 +146,7 @@ const captions = {
   hall:'AUDITORIUM', art:'ARTS', b8:'LECTURE HALL  B8',
 };
 
-export function buildOutdoors(root, doors, sites, front, arcades) {
+export function buildOutdoors(root, doors, sites, front, arcades, landmarks) {
   const benches = [], obstacles = [];
   for (const {outer,inner,side} of arcades || []) {
     for (const [frame,text,caption,d] of [
@@ -157,6 +168,22 @@ export function buildOutdoors(root, doors, sites, front, arcades) {
     letters(sign,'GUANGDONG  UNIVERSITY  OF  FOREIGN  STUDIES',0,.466,.514,10.90,.317,'#ebe5df');
     root.add(sign);
   }
+  if (landmarks && typeof document!=='undefined') {
+    for (const id of ['southwest','copy']) {
+      const {center,out}=landmarks[id], sign=new THREE.Group();
+      sign.position.set(center[0],0,-center[1]);
+      sign.rotation.y=Math.atan2(out[0],-out[1]);
+      if (id==='southwest') {
+        letters(sign,'教学区西南门',-12.64,3.117,2.112,2.48,.443,'#eac574');
+        letters(sign,'广东外语外贸大学',9.07,2.441,2.155,4.22,.565,'#cbb288');
+        letters(sign,'GUANGDONG UNIVERSITY OF FOREIGN STUDIES',9.07,2.076,2.157,4.34,.116,'#d9b78f');
+      } else {
+        letters(sign,'B  座  打  印  店',-.21,3.047,.785,3.86,.51,'#fff9e4');
+        letters(sign,'示意',2.161,3.042,.785,.501,.286,'#e4dcb1');
+      }
+      root.add(sign);
+    }
+  }
   const motions = new Map();
   const dummy = new THREE.Object3D();
   const cube = new THREE.BoxGeometry();
@@ -177,10 +204,30 @@ export function buildOutdoors(root, doors, sites, front, arcades) {
     doorway.position.y=door.stairs?.rise || 0;
     doorway.userData.entrance=door.id;
     group.add(doorway);
-    const slide = addDoor(doorway,sites.get(door.id).title,captions[door.id]);
-    inscriptions(doorway,door.id);
-    slide(0);
-    motions.set(door.id,slide);
+    if (door.open) {
+      const board=plaque('博学楼  '+door.id+' 座','架空层   /   1F');
+      board.name='架空层导牌文字';
+      board.position.set(0,3.153,.258);
+      board.scale.set(.92,.83,1);
+      doorway.add(board);
+      const back=board.clone();
+      back.rotation.y=Math.PI;
+      back.position.z=.012;
+      doorway.add(back);
+    } else {
+      const slide = addDoor(doorway,sites.get(door.id).title,captions[door.id],door.width);
+      inscriptions(doorway,door.id);
+      if (door.id==='art' && typeof document!=='undefined') {
+        const [a,b]=sites.get('art').outer.slice(4,6);
+        const marker=new THREE.Group();
+        marker.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);
+        marker.position.set((a[0]+b[0])/2,0,-(a[1]+b[1])/2);
+        letters(marker,'艺术楼',2.22-Math.hypot(b[1]-a[1],b[0]-a[0])/2,17.34,.97,1.54,6.22,'#d9c597',true);
+        root.add(marker);
+      }
+      slide(0);
+      motions.set(door.id,slide);
+    }
 
     let partName='门前铺地';
     function piece(x,y,z,w,h,d,color,geometry=cube,tilt=0) {
@@ -196,6 +243,7 @@ export function buildOutdoors(root, doors, sites, front, arcades) {
       obstacles.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) =>
         localPoint(door,x+a*w/2,z+b*d/2)));
     }
+    if (door.id==='A') continue;
     const length = ({library:21,lab:9,art:8,b8:12,B:22})[door.id] || 18;
     // Fine paving joints and contrasting border bands.
     piece(0,.036,length/2,8,.072,length,0xb4b4a7);
@@ -223,7 +271,7 @@ export function buildOutdoors(root, doors, sites, front, arcades) {
           piece(a,.69+high*.89,b,.119,.102,.11,i%3?0xcf4875:0xf6a36b,bush);
         }
       }
-      if (length<14) continue;
+      if (length<14 || door.id==='library' || door.id==='hall') continue;
       const bx = s*4.3, bz = 7.55;
       benches.push({point:localPoint(door,bx,bz),dir:[s*v,-s*u]});
       block(bx,bz,.82,2.35,'长椅');
@@ -260,15 +308,18 @@ export function makeSky(root) {
   // A distant, non-geographic horizon. Depth write is off so the sky
   // cannot hide a distant campus mesh or affect the overview bounds.
   const sky = new THREE.Mesh(new THREE.SphereGeometry(840,40,20),new THREE.ShaderMaterial({
-    side:THREE.BackSide, depthWrite:false,
+    side:THREE.BackSide, depthWrite:false, uniforms:weather,
     vertexShader:`
       varying vec3 direction;
       void main(){
         direction = position;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        gl_Position.z=gl_Position.w;
       }`,
     fragmentShader:`
       varying vec3 direction;
+      uniform float evening, darkness;
+      uniform vec3 sunVector;
       float hash(vec2 p) {
         vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
         q+=dot(q,q.yzx+33.33);
@@ -283,17 +334,32 @@ export function makeSky(root) {
       }
       void main(){
         vec3 p=normalize(direction);
-        vec3 c=mix(vec3(.88,.928,.948),vec3(.125,.42,.78),smoothstep(-.03,.62,p.y));
-        vec2 q=p.xz*2.18/max(p.y,.053);
-        float f=cloud(q)*.56+cloud(q*2.32)*.267+cloud(q*4.81)*.129+cloud(q*9.71)*.074;
-        c=mix(c,vec3(1.,.988,.967),.82*smoothstep(.53,.79,f)*smoothstep(.022,.23,p.y));
-        float sun=max(dot(normalize(vec3(.62,1.,.70)),p),0.);
-        c+=vec3(.98,.81,.52)*(.3*pow(sun,20.)+.88*pow(sun,900.));
+        float sun=max(dot(sunVector,p),0.);
+        vec3 horizon=mix(vec3(.863,.929,.978),vec3(.927,.46,.241),evening);
+        vec3 zenith=mix(vec3(.056,.245,.625),vec3(.076,.125,.299),evening);
+        horizon=mix(horizon,vec3(.024,.042,.091),darkness);
+        zenith=mix(zenith,vec3(.002,.005,.013),darkness);
+        vec3 c=mix(horizon,zenith,pow(smoothstep(-.02,.83,p.y),.415));
+        vec2 q=p.xz*1.72/max(p.y,.053)+vec2(1.6,4.8);
+        q+=.23*cloud(q*1.48);
+        float f=cloud(q)*.555+cloud(q*2.34)*.258+cloud(q*4.74)*.127;
+        f+=cloud(q*9.71)*.069+cloud(q*19.20)*.041+cloud(q*38.61)*.025;
+        vec3 mist=mix(vec3(.988,.987,.952),vec3(.968,.488,.288),evening);
+        mist=mix(mist,vec3(.065,.088,.159),darkness);
+        c=mix(c,mist*(.74+.26*smoothstep(.52,.71,f)),.98*smoothstep(.551,.741,f)*smoothstep(.03,.18,p.y));
+        c+=mix(vec3(1.,.85,.61),vec3(.56,.64,.91),darkness)*
+          ((.328+.347*evening)*pow(sun,19.)+(.79+evening)*pow(sun,729.)+2.2*smoothstep(.99978,.99986,sun))*(1.-.84*darkness);
+        c+=vec3(.12,.15,.19)*darkness*step(.9988,hash(floor(q*179.)))*smoothstep(.12,.36,p.y);
+        // Distant atmospheric colour only, with no mapped off-campus massing.
+        float haze=.014+.035*cloud(p.xz*8.1)+.02*cloud(p.xz*32.)+.008*cloud(p.xz*121.);
+        float line=smoothstep(haze-.004,haze+.002,p.y);
+        c=mix(horizon*vec3(.56,.68,.67),c,.31+.69*line);
+        c=mix(c,horizon*vec3(.31,.42,.36),1.-smoothstep(-.12,.007,p.y));
         gl_FragColor = vec4(c,1.);
         #include <colorspace_fragment>
       }`
   }));
-  sky.renderOrder=-2;
+  sky.renderOrder=20;
   root.add(sky);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),
     new THREE.MeshLambertMaterial({color:0xc2d9a9}));

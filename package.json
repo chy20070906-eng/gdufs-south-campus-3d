@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tools/test-walk.mjs && node tools/test-layout.mjs"
+    "test": "node tools/test-walk.mjs && node tools/test-layout.mjs && node tools/test-levels.mjs && node tools/test-cycling.mjs && node tools/test-map.mjs && node tools/test-connectivity.mjs && node tools/test-routes.mjs && node tools/test-guidance.mjs"
   }
 }

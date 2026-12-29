@@ -15,7 +15,7 @@ def check(browser, url, phone, captures=None):
     page.on("pageerror", lambda error: errors.append(str(error)[:280]))
     page.on("console", lambda msg: errors.append(msg.text[:280]) if msg.type == "error" else None)
     page.goto(url)
-    page.wait_for_function("document.querySelector('#here').dataset.site==='tower'")
+    page.wait_for_function("document.querySelector('#here').dataset.site==='A'")
     click = page.tap if phone else page.click
     land = page.touchscreen.tap if phone else page.mouse.click
 

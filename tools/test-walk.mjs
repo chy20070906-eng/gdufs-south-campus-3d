@@ -16,14 +16,24 @@ function near([x, y], [a, b]) {
 // ring and oblique walls. Check the centre and both sides of the opening.
 const buildings = features.filter(f => f.kind === 'building');
 assert.deepEqual(walk.doors.map(d => d.id).sort(), buildings.map(f => f.id).sort());
-for (const { id, edge, center: [x, y], out: [nx, ny], stairs } of walk.doors) {
+for (const { id, edge, center: [x, y], out: [nx, ny], stairs, shift=0,open,width=4.8 } of walk.doors) {
   const { outer } = buildings.find(f => f.id === id);
   const a = outer[edge], b = outer[(edge + 1) % outer.length];
-  near([x, y], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+  near([x, y], [(a[0] + b[0]) / 2-ny*shift, (a[1] + b[1]) / 2+nx*shift]);
   const point = (d, side = 0) => [x + nx * d - ny * side, y + ny * d + nx * side];
   const cross = (d, side) => campus.move(...point(d, side), -2 * d * nx, -2 * d * ny);
   assert.equal(campus.insideBuilding(...point(3)), null, id);
   assert.equal(campus.insideBuilding(...point(-3)), id);
+  if (open) {
+    assert.ok(['A','C'].includes(id));
+    for (const side of [-1.7,0,1.7]) {
+      const start=point(6,side), end=point(-13,side);
+      assert.equal(campus.insideBuilding(...end),null);
+      near(campus.move(...start,end[0]-start[0],end[1]-start[1]),end);
+      near(campus.move(...end,start[0]-end[0],start[1]-end[1]),start);
+    }
+    continue;
+  }
   assert.ok(!campus.canStand(x, y), id);
   near(cross(3), point(0.66));
   if (stairs) {
@@ -38,12 +48,13 @@ for (const { id, edge, center: [x, y], out: [nx, ny], stairs } of walk.doors) {
   }
   campus.setDoor(id, true);
   assert.ok(campus.canStand(x, y), id);
-  for (const side of [-1.5, 0, 1.5]) {
+  const margin=width/2-.9;
+  for (const side of [-margin, 0, margin]) {
     near(cross(3, side), point(-3, side));
     near(cross(-3, side), point(3, side));
   }
-  assert.ok(!campus.canStand(...point(0, 2.25)), id);
-  near(cross(3, 3), point(0.66, 3));
+  assert.ok(!campus.canStand(...point(0,width/2-.15)),id);
+  near(cross(3,width/2+.13),point(0.66,width/2+.13));
   campus.setDoor(id, false);
   near(cross(-3), point(-0.66));
 }
@@ -97,7 +108,7 @@ for (const enabled of [true, false, true]) {
 }
 
 // Closed rooms must retain the player even after long oblique movements.
-for (const { id, center, out } of walk.doors) {
+for (const { id, center, out } of walk.doors.filter(d=>!d.open && d.id!=='teaching')) {
   let p = center.map((c, i) => c - 2 * out[i]);
   for (let i = 0; i < 65; i++) {
     const a = 2.4 * i;

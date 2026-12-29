@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { layout, preview } from './props.mjs';
 import { approach, lakeSpot, localPoint } from '../outside.js';
 import { createCollision } from '../collision.mjs';
+import { roomObstacles } from '../roomkit.mjs';
 
 const scene=layout();
 const {features,walk,inside,outside,entrances}=scene;
 const base=createCollision(features,walk);
-const obstacles=[...inside.obstacles,...outside.obstacles];
+const obstacles=[...inside.obstacles,...outside.obstacles,...roomObstacles(walk,1)];
 const campus=createCollision(features,walk,obstacles);
 const distance=([x,y],[a,b])=>Math.hypot(x-a,y-b);
 const room=p=>campus.insideBuilding(...p);
@@ -42,7 +43,8 @@ for (const {a, b, approach:ends} of walk.bridges) {
     within(campus.move(...end,start[0]-end[0],start[1]-end[1]),start);
   }
 }
-assert.equal(inside.actions.length,walk.doors.length);
+assert.equal(inside.actions.length,walk.doors.filter(d=>!d.open).length);
+assert.deepEqual(walk.doors.filter(d=>d.open).map(d=>d.id),['A','C']);
 assert.equal(inside.exhibits.length,2);
 for (const {id,point,title,text} of inside.exhibits) {
   assert.ok(title && text && id==='library');
@@ -110,6 +112,12 @@ for (const door of walk.doors) {
   const {id,out:[nx,ny]}=door;
   const p=approach(door);
   assert.ok(campus.canStand(...p) && !room(p),id);
+  if (door.open) {
+    assert.ok(!outside.motions.has(id) && !inside.actions.find(a=>a.id===id));
+    const through=localPoint(door,0,-13.3);
+    within(campus.move(...p,through[0]-p[0],through[1]-p[1]),through);
+    continue;
+  }
   const closed=campus.move(...p,-50*nx,-50*ny);
   within(closed,localPoint(door,0,.66));
   const entry=entrances.children.find(o=>o.userData.entrance===id);
@@ -118,7 +126,8 @@ for (const door of walk.doors) {
   assert.equal(scene.rooms.children.find(o=>o.userData.entrance===id).position.y,.08+(door.stairs?.rise||0));
   for (const t of [0,.5,1]) {
     outside.motions.get(id)(t);
-    assert.ok(Math.abs(left.position.x+1.2+2.41*t)<1e-6 && right.position.x===-left.position.x);
+    const w=door.width||4.8;
+    assert.ok(Math.abs(left.position.x+w/4+(w/2+.01)*t)<1e-6 && right.position.x===-left.position.x);
   }
   campus.setDoor(id,true);
   const insidePoint=campus.move(...closed,-15*nx,-15*ny);
@@ -133,7 +142,9 @@ for (const door of walk.doors) {
 }
 
 const {groups,shapes}=preview(scene);
-assert.equal(groups.length,walk.doors.length*2);
+const suites=walk.storeys.flatMap(p=>p.rooms.flatMap(r=>r.uses));
+assert.equal(groups.length,walk.doors.length+inside.actions.length+suites.length);
+assert.equal(groups.filter(g=>g.floor).length,suites.length);
 let count=0;
 for (const {id,parts} of groups) {
   for (const [name,pieces] of Object.entries(parts)) {
