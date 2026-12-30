@@ -6628,263 +6628,947 @@
       "rooms": [
         {
           "point": [
-            -102.187887,
-            118.490177
+            -85.601202,
+            98.567056
           ],
           "forward": [
             0.789064873,
             0.614309878
           ],
-          "width": 18.8,
-          "depth": 10.1,
-          "zone": "主",
-          "key": "libraryR0",
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "libraryLounge",
+          "first": 1,
+          "last": 1,
+          "door": -7.469,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "休闲区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "lounge"
+            }
+          ]
+        },
+        {
+          "point": [
+            -85.601202,
+            98.567056
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "librarySalon",
           "first": 2,
-          "last": 6,
-          "door": -7.55,
+          "last": 2,
+          "door": -7.469,
           "clear": 1.58,
           "uses": [
             {
               "level": 2,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": "southIndex"
-            },
+              "kind": "meeting",
+              "title": "悦读沙龙室",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "salon",
+              "also": "lib8386"
+            }
+          ]
+        },
+        {
+          "point": [
+            -85.601202,
+            98.567056
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "libraryVolunteers",
+          "first": 3,
+          "last": 3,
+          "door": -7.469,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 3,
-              "kind": "stacks",
-              "title": "中文借阅区 1",
-              "ref": "southIndex"
-            },
+              "kind": "meeting",
+              "title": "志愿者之家",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -85.601202,
+            98.567056
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "libraryStudy4",
+          "first": 4,
+          "last": 4,
+          "door": -7.469,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "study"
+            }
+          ]
+        },
+        {
+          "point": [
+            -85.601202,
+            98.567056
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "libraryCollection",
+          "first": 5,
+          "last": 5,
+          "door": -7.469,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "kind": "exhibit",
+              "title": "程贤章收藏陈列室",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "exhibit"
+            }
+          ]
+        },
+        {
+          "point": [
+            -85.601202,
+            98.567056
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.637,
+          "depth": 9.251,
+          "zone": "转角",
+          "key": "libraryDisplay",
+          "first": 6,
+          "last": 6,
+          "door": -7.469,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 6,
+              "kind": "exhibit",
+              "title": "展示厅",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "exhibit"
+            }
+          ]
+        },
+        {
+          "point": [
+            -102.581993,
+            119.147787
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.155,
+          "depth": 10.007,
+          "zone": "前区",
+          "key": "librarySearch3",
+          "first": 3,
+          "last": 3,
+          "door": -7.228,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "书目检索区 · 咨询处",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "terminal"
+            }
+          ]
+        },
+        {
+          "point": [
+            -102.581993,
+            119.147787
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.155,
+          "depth": 10.007,
+          "zone": "前区",
+          "key": "librarySearch4",
+          "first": 4,
+          "last": 4,
+          "door": -7.228,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "kind": "pc",
+              "title": "书目检索区 · 咨询处",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "terminal"
+            }
+          ]
+        },
+        {
+          "point": [
+            -102.581993,
+            119.147787
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.155,
+          "depth": 10.007,
+          "zone": "前区",
+          "key": "librarySearch5",
+          "first": 5,
+          "last": 5,
+          "door": -7.228,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "kind": "pc",
+              "title": "书目检索区 · 咨询处",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "terminal"
+            }
+          ]
+        },
+        {
+          "point": [
+            -102.581993,
+            119.147787
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 18.155,
+          "depth": 10.007,
+          "zone": "前区",
+          "key": "libraryNewspaper",
+          "first": 6,
+          "last": 6,
+          "door": -7.228,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 6,
+              "kind": "reading",
+              "title": "广外羊晚图书中心",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "periodicals"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryPrint1",
+          "first": 1,
+          "last": 1,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "pc",
+              "title": "自助打印区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "print"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryPrint2",
+          "first": 2,
+          "last": 2,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "pc",
+              "title": "自助打印区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "print"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryCheck3",
+          "first": 3,
+          "last": 3,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "kind": "pc",
+              "title": "自助借还书区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "terminal"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryCatalog4",
+          "first": 4,
+          "last": 4,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "kind": "meeting",
+              "title": "中文编目组",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryCatalog5",
+          "first": 5,
+          "last": 5,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "kind": "meeting",
+              "title": "外文及期刊编目组",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -119.838637,
+            141.63906
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 12.734,
+          "depth": 9.807,
+          "zone": "中段",
+          "key": "libraryOffice",
+          "first": 6,
+          "last": 6,
+          "door": -4.517,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 6,
+              "kind": "meeting",
+              "title": "馆长值班室",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -131.874757,
+            153.986704
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 20.72,
+          "depth": 11.719,
+          "zone": "阅览",
+          "key": "libraryCafe",
+          "first": 1,
+          "last": 1,
+          "door": -8.51,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "foyer",
+              "title": "云山书吧",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "cafe"
+            }
+          ]
+        },
+        {
+          "point": [
+            -131.874757,
+            153.986704
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 20.72,
+          "depth": 11.719,
+          "zone": "阅览",
+          "key": "libraryReception",
+          "first": 2,
+          "last": 2,
+          "door": -8.51,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "meeting",
+              "title": "接待室",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -131.874757,
+            153.986704
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 20.72,
+          "depth": 11.719,
+          "zone": "阅览",
+          "key": "libraryResearch",
+          "first": 3,
+          "last": 3,
+          "door": -8.51,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "kind": "meeting",
+              "title": "研习间 · 四人及六人研习舱",
+              "ref": "lib9498",
+              "scope": "floor",
+              "library": "pods"
+            }
+          ]
+        },
+        {
+          "point": [
+            -131.874757,
+            153.986704
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 20.72,
+          "depth": 11.719,
+          "zone": "阅览",
+          "key": "libraryForeign1",
+          "first": 4,
+          "last": 4,
+          "door": -8.51,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 4,
               "kind": "stacks",
               "title": "外文借阅区 1",
-              "ref": "southIndex"
-            },
-            {
-              "level": 5,
-              "kind": "stacks",
-              "title": "精品图书区",
-              "ref": "southIndex"
-            },
-            {
-              "level": 6,
-              "kind": "reading",
-              "title": "过刊阅览区",
-              "ref": "southIndex"
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves",
+              "also": "lib9898"
             }
           ]
         },
         {
           "point": [
-            -127.859263,
-            151.985294
+            -131.874757,
+            153.986704
           ],
           "forward": [
             0.789064873,
             0.614309878
           ],
-          "width": 21.6,
-          "depth": 9.78,
+          "width": 20.72,
+          "depth": 11.719,
           "zone": "阅览",
-          "key": "libraryR1",
-          "first": 1,
-          "last": 6,
-          "door": -8.95,
+          "key": "libraryForeign2",
+          "first": 5,
+          "last": 5,
+          "door": -8.51,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "exhibit",
-              "title": "悦读沙龙室",
-              "ref": "southIndex"
-            },
-            {
-              "level": 3,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 5,
-              "kind": "stacks",
-              "title": "借阅区",
-              "ref": null
-            },
-            {
-              "level": 6,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            -142.452731,
-            172.813859
-          ],
-          "forward": [
-            0.789064873,
-            0.614309878
-          ],
-          "width": 17.2,
-          "depth": 8.5,
-          "zone": "北",
-          "key": "libraryR2",
-          "first": 1,
-          "last": 4,
-          "door": -6.75,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 1,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "exhibit",
-              "title": "展览室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "exhibit",
-              "title": "展览室",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            -151.799723,
-            92.35707
-          ],
-          "forward": [
-            0.016673461,
-            -0.999860988
-          ],
-          "width": 19,
-          "depth": 9.5,
-          "zone": "藏书",
-          "key": "libraryR3",
-          "first": 1,
-          "last": 6,
-          "door": -7.65,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 1,
-              "kind": "stacks",
-              "title": "借阅区",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "stacks",
-              "title": "借阅区",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "stacks",
-              "title": "中文借阅区 2",
-              "ref": "southIndex"
-            },
-            {
-              "level": 5,
-              "kind": "stacks",
-              "title": "中文借阅区 3",
-              "ref": "southIndex"
-            },
-            {
-              "level": 6,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            -123.941951,
-            95.12194
-          ],
-          "forward": [
-            0.016673461,
-            -0.999860988
-          ],
-          "width": 22,
-          "depth": 11.8,
-          "zone": "侧翼",
-          "key": "libraryR4",
-          "first": 1,
-          "last": 6,
-          "door": -9.15,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 1,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "stacks",
-              "title": "借阅区",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "stacks",
-              "title": "借阅区",
-              "ref": null
-            },
             {
               "level": 5,
               "kind": "stacks",
               "title": "外文借阅区 2",
-              "ref": "southIndex"
-            },
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves",
+              "also": "lib9898"
+            }
+          ]
+        },
+        {
+          "point": [
+            -131.874757,
+            153.986704
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 20.72,
+          "depth": 11.719,
+          "zone": "阅览",
+          "key": "libraryHistory",
+          "first": 6,
+          "last": 6,
+          "door": -8.51,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 6,
               "kind": "exhibit",
-              "title": "校史馆 · 展示厅",
-              "ref": "southIndex"
+              "title": "校史馆",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "heritage"
+            }
+          ]
+        },
+        {
+          "point": [
+            -147.34404,
+            172.720356
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 26.786,
+          "depth": 12.417,
+          "zone": "端翼",
+          "key": "libraryAuditorium",
+          "first": 2,
+          "last": 2,
+          "door": -11.543,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "lecture",
+              "title": "多功能报告厅",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "hall",
+              "also": "92877",
+              "high": true,
+              "tiers": {
+                "start": -6.901000000000001,
+                "step": 1.346,
+                "rows": 14,
+                "rise": 0.123,
+                "stage": {
+                  "edge": -8.821000000000002,
+                  "end": 1.429,
+                  "depth": 12.417,
+                  "step": 0.362,
+                  "steps": 3,
+                  "rise": 0.126
+                }
+              }
+            }
+          ]
+        },
+        {
+          "point": [
+            -152.261292,
+            92.32737
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 21.487,
+          "depth": 9.478,
+          "zone": "端部",
+          "key": "libraryPublic",
+          "first": 1,
+          "last": 1,
+          "door": -8.893,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "reading",
+              "title": "公共阅览区",
+              "ref": "lib9898",
+              "scope": "floor",
+              "library": "study"
+            }
+          ]
+        },
+        {
+          "point": [
+            -152.261292,
+            92.32737
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 21.487,
+          "depth": 9.478,
+          "zone": "端部",
+          "key": "libraryStudy2",
+          "first": 2,
+          "last": 2,
+          "door": -8.893,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "study"
+            }
+          ]
+        },
+        {
+          "point": [
+            -152.261292,
+            92.32737
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 21.487,
+          "depth": 9.478,
+          "zone": "端部",
+          "key": "libraryStudy3",
+          "first": 3,
+          "last": 3,
+          "door": -8.893,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "kind": "reading",
+              "title": "自修区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "study"
+            }
+          ]
+        },
+        {
+          "point": [
+            -152.261292,
+            92.32737
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 21.487,
+          "depth": 9.478,
+          "zone": "端部",
+          "key": "libraryJournals",
+          "first": 5,
+          "last": 5,
+          "door": -8.893,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "kind": "reading",
+              "title": "期刊阅览区",
+              "ref": "lib9898",
+              "scope": "floor",
+              "library": "periodicals"
+            }
+          ]
+        },
+        {
+          "point": [
+            -152.261292,
+            92.32737
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 21.487,
+          "depth": 9.478,
+          "zone": "端部",
+          "key": "libraryPeriodicals",
+          "first": 6,
+          "last": 6,
+          "door": -8.893,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 6,
+              "kind": "reading",
+              "title": "过刊阅览区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "periodicals"
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.981018,
+            101.303148
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 29.631,
+          "depth": 17.981,
+          "zone": "主阅览",
+          "key": "libraryMedia",
+          "first": 1,
+          "last": 1,
+          "door": -12.966,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "pc",
+              "title": "多媒体阅览区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "terminal"
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.981018,
+            101.303148
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 29.631,
+          "depth": 17.981,
+          "zone": "主阅览",
+          "key": "libraryChinese1",
+          "first": 3,
+          "last": 3,
+          "door": -12.966,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "kind": "stacks",
+              "title": "中文借阅区 1",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves",
+              "also": "lib9898"
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.981018,
+            101.303148
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 29.631,
+          "depth": 17.981,
+          "zone": "主阅览",
+          "key": "libraryChinese2",
+          "first": 4,
+          "last": 4,
+          "door": -12.966,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "kind": "stacks",
+              "title": "中文借阅区 2",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves",
+              "also": "lib9898"
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.981018,
+            101.303148
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 29.631,
+          "depth": 17.981,
+          "zone": "主阅览",
+          "key": "libraryChinese3",
+          "first": 5,
+          "last": 5,
+          "door": -12.966,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "kind": "stacks",
+              "title": "中文借阅区 3",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves",
+              "also": "lib9898"
+            }
+          ]
+        },
+        {
+          "point": [
+            -123.981018,
+            101.303148
+          ],
+          "forward": [
+            0.016673461,
+            -0.999860988
+          ],
+          "width": 29.631,
+          "depth": 17.981,
+          "zone": "主阅览",
+          "key": "libraryArchive6",
+          "first": 6,
+          "last": 6,
+          "door": -12.966,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 6,
+              "kind": "stacks",
+              "title": "密集书库",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "archive"
             }
           ]
         },
@@ -6899,10 +7583,10 @@
           ],
           "width": 14,
           "depth": 10.8,
-          "zone": "展陈",
-          "key": "libraryR5",
+          "zone": "内院",
+          "key": "libraryStudy1",
           "first": 1,
-          "last": 6,
+          "last": 1,
           "door": -5.15,
           "clear": 1.58,
           "uses": [
@@ -6910,37 +7594,93 @@
               "level": 1,
               "kind": "reading",
               "title": "自修区",
-              "ref": null
-            },
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "study"
+            }
+          ]
+        },
+        {
+          "point": [
+            -151.233858,
+            139.513337
+          ],
+          "forward": [
+            -0.997298841,
+            -0.073450815
+          ],
+          "width": 14,
+          "depth": 10.8,
+          "zone": "内院",
+          "key": "libraryService",
+          "first": 2,
+          "last": 2,
+          "door": -5.15,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 2,
-              "kind": "exhibit",
-              "title": "展览室",
-              "ref": null
-            },
+              "kind": "meeting",
+              "title": "咨询推广部",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "conference"
+            }
+          ]
+        },
+        {
+          "point": [
+            -151.233858,
+            139.513337
+          ],
+          "forward": [
+            -0.997298841,
+            -0.073450815
+          ],
+          "width": 14,
+          "depth": 10.8,
+          "zone": "内院",
+          "key": "libraryBuffer",
+          "first": 3,
+          "last": 3,
+          "door": -5.15,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 3,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "exhibit",
-              "title": "展览室",
-              "ref": null
-            },
+              "kind": "stacks",
+              "title": "缓存架",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves"
+            }
+          ]
+        },
+        {
+          "point": [
+            -151.233858,
+            139.513337
+          ],
+          "forward": [
+            -0.997298841,
+            -0.073450815
+          ],
+          "width": 14,
+          "depth": 10.8,
+          "zone": "内院",
+          "key": "librarySpecial",
+          "first": 5,
+          "last": 5,
+          "door": -5.15,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 5,
-              "kind": "reading",
-              "title": "自修区",
-              "ref": null
-            },
-            {
-              "level": 6,
-              "kind": "exhibit",
-              "title": "展览室",
-              "ref": null
+              "kind": "stacks",
+              "title": "精品图书区",
+              "ref": "southIndex",
+              "scope": "floor",
+              "library": "shelves"
             }
           ]
         }
@@ -6975,7 +7715,37 @@
           "key": "libraryL1"
         }
       ],
-      "wells": [],
+      "wells": [
+        {
+          "point": [
+            -95.199627,
+            123.057595
+          ],
+          "forward": [
+            -0.789064873,
+            -0.614309878
+          ],
+          "width": 13.972,
+          "depth": 10.528,
+          "last": 2
+        },
+        {
+          "point": [
+            -147.265134,
+            172.781787
+          ],
+          "forward": [
+            0.789064873,
+            0.614309878
+          ],
+          "width": 26.566000000000003,
+          "depth": 12.217,
+          "first": 3,
+          "last": 3,
+          "enclosed": true,
+          "key": "libraryUpperHall"
+        }
+      ],
       "labels": [
         "服务大厅",
         "自修区",
@@ -7060,6 +7830,120 @@
               164.06
             ]
           ]
+        ]
+      },
+      "foyer": {
+        "point": [
+          -93.290788,
+          124.349781
+        ],
+        "forward": [
+          -0.789064873,
+          -0.614309878
+        ],
+        "width": 31.42,
+        "depth": 18.36,
+        "points": [
+          {
+            "point": [
+              -101.923947,
+              117.628617
+            ],
+            "forward": [
+              -0.789064873,
+              -0.614309878
+            ],
+            "width": 11.92,
+            "depth": 1.478,
+            "mark": "凤",
+            "key": "libraryPhoenix",
+            "label": "凤凰台 · 文化墙",
+            "spot": [
+              -94.600636,
+              123.330027
+            ],
+            "aim": [
+              -102.507066,
+              117.174642
+            ],
+            "pitch": 0.063,
+            "ref": "lib6625"
+          },
+          {
+            "point": [
+              -101.211039,
+              126.457987
+            ],
+            "forward": [
+              -0.789064873,
+              -0.614309878
+            ],
+            "width": 1.316,
+            "depth": 5.801,
+            "mark": "台",
+            "key": "libraryDesk",
+            "label": "总服务台",
+            "spot": [
+              -101.973732,
+              123.746512
+            ],
+            "aim": [
+              -103.499722,
+              124.676181
+            ],
+            "pitch": -0.121,
+            "ref": "southIndex"
+          },
+          {
+            "point": [
+              -98.204426,
+              124.740755
+            ],
+            "forward": [
+              -0.789064873,
+              -0.614309878
+            ],
+            "width": 1.138,
+            "depth": 0.884,
+            "mark": "借",
+            "key": "librarySelf",
+            "label": "自助借还书区",
+            "spot": [
+              -97.612627,
+              125.201487
+            ],
+            "aim": [
+              -98.553193,
+              124.46923
+            ],
+            "pitch": -0.328,
+            "ref": "southIndex"
+          },
+          {
+            "point": [
+              -91.180103,
+              112.914238
+            ],
+            "forward": [
+              -0.789064873,
+              -0.614309878
+            ],
+            "width": 3.18,
+            "depth": 0.829,
+            "mark": "柜",
+            "key": "libraryLockers",
+            "label": "存包处",
+            "spot": [
+              -90.129463,
+              113.732191
+            ],
+            "aim": [
+              -91.507171,
+              112.659606
+            ],
+            "pitch": -0.081,
+            "ref": "southIndex"
+          }
         ]
       }
     },

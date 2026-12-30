@@ -8,6 +8,8 @@ import { floorGuide } from './floormap.js';
 import { furnish } from './furnishings.js';
 import { approach, buildOutdoors, makeSky, lakeSpot, viewpoints } from './outside.js';
 import { makeMinimap, makeAtlas } from './minimap.js';
+import { foyerMirror } from './foyermirror.js';
+import { makeReader } from './reader.js';
 import { makeReflection, leafyEdges } from './surfaces.js';
 import { distantBuilding, motionBatches } from './visibility.js';
 import { makeLens } from './optics.js';
@@ -55,12 +57,16 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   const views={...viewpoints,park,cycling};
   const swingSeat=model.children.find(o=>o.userData.swingSeat);
   const swingAxis=new THREE.Vector3(-swing.out[1],0,-swing.out[0]).normalize();
-  const inside = furnish(group,features,walk.doors);
+  const inside = furnish(group,features,walk.doors,walk.storeys.find(p=>p.id==='library'));
+  const echo=foyerMirror(scene,renderer,model,group);
   const actor=createTraveller(features,walk,n=>[
     ...roomObstacles(walk,n),...(n===1?[...inside.obstacles,...outside.obstacles]:[])]);
   const collision=actor.floorWorld(1);
   const levels=floorGuide(walk,features,{arrive:goToFloor,open:openDialog,ride:takeLift});
+  const reader=makeReader({root:group,plan:walk.storeys.find(p=>p.id==='library'),
+    service:inside.service,open:openDialog,go:goToFloor,sound:playSound,wake});
   const rooms=roomService(group,walk,actor,{wake,say,seat:takeSeat,guide:guideStairs,sound:playSound,
+    reader,
     studio:makeStudio(openDialog,()=>{
       renderer.shadowMap.needsUpdate=true;
       playSound('switch');
@@ -102,7 +108,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     for (const o of parts) {
       const floor=o.userData.storey;
       const close=actor.flight ? Math.abs(floor-actor.flight.lower-.5)<1 :
-        floor===actor.level || floor===ride?.to;
+        floor===actor.level || floor===ride?.to ||
+        (floor<=actor.level && o.userData.upperStorey>=actor.level);
       const fine=floor ? distance<49 && close :
         o.name.endsWith('楼梯与井道') ? distance<68 :
         distance<Math.max(145,fog.far*.78) || o===body || o.name.endsWith('屋面') ||
@@ -248,17 +255,18 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     levels.show(plan,actor.level,actor.indoor(position),position);
   }
   $('#floor-picker').onclick=showFloors;
-  function goToFloor(plan,n,{o,type,title}) {
+  function goToFloor(plan,n,{o,type,title},walking=$('#walk-floor').checked) {
+    if(ride || actor.flight)return false;
     const goal=landing(o,type,n,plan);
     const direction=o.aim?aim(goal,o.aim):facing(o.forward);
     const angle=o.pitch ?? (type==='stair'?(n===plan.count?-.29:.12):0);
-    if ($('#walk-floor').checked) {
+    if (walking) {
       return follow({plan:o.straight&&n===1?undefined:plan,point:goal,level:n,yaw:direction,pitch:angle,
         title:n+'F · '+title.replace('  ·  有记录','')});
     }
     if (!actor.place(n,goal)) return false;
     stopJourney();
-    seat=viewing=action=null;
+    shot=seat=viewing=action=null;
     arrived.hidden=interact.hidden=true;
     message='';
     position=goal;
@@ -613,6 +621,17 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       const item = inside.exhibits.find(a=>a.id===indoor && DIST(position,a.point)<1.32) ||
         inside.actions.find(a=>a.id===indoor && DIST(position,a.point)<2.56);
       if (item) return {title:item.title, run:() => {
+        if(item.mode==='locker') {
+          const open=inside.service.toggle();
+          playSound('door');
+          say(open?'示意柜已打开':'示意柜已关闭');
+          wake();
+          return;
+        }
+        if(item.mode==='desk'||item.mode==='loan') {
+          reader.show(item.mode);
+          return;
+        }
         reading.querySelector('h2').textContent=item.heading;
         reading.querySelector('p').textContent=item.text;
         openDialog(reading);
@@ -868,7 +887,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     }
     animateDoors(now);
     const swinging=sway(now);
-    const movingParts=rooms.update(position,now,ride,reduceMotion.matches,software);
+    const locker=inside.service.animate(now,reduceMotion.matches);
+    const movingParts=rooms.update(position,now,ride,reduceMotion.matches,software)||locker;
     if (shot && rooms.current(position)!==shot.o) shot=null;
     const p=shot?.point || ride?.eye || seat?.point || position;
     const bob = moving && !rider && !reduceMotion.matches ? Math.sin(step)*.022 : 0;
@@ -892,6 +912,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       camera.updateProjectionMatrix();
     }
     sky.position.copy(camera.position);
+    reader.update(camera,actor.level===1 && DIST(inside.service.check,position)<1.32,
+      !!(capture||shot||rider||ride||cut),bob);
     const held=[...keys].some(key=> !key.startsWith('Shift'));
     const running=swinging || movingParts || flying.size || guided || ride || turning ||
       (rider && (rider.speed || Math.abs(rider.steer)>.001 || rider.lean)) ||
@@ -909,6 +931,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       renderer.shadowMap.needsUpdate=true;
     } else {
       reflection(camera,fast);
+      echo(camera,fast,light.exposure,capture||renderer.shadowMap.needsUpdate);
       lens(scene,camera,fast,light.exposure);
     }
     if (capture) {
@@ -949,6 +972,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     showCrowns(true);
     light.enable(false);
     reflection(null);
+    echo(null);
     clearTimeout(restoreTimer);
     active=group.visible=false;
     stopJourney();
@@ -984,6 +1008,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     if (e.code==='KeyP' && !e.repeat) photograph();
     if (e.code==='KeyT' && !e.repeat) nextLight();
     if (e.code==='KeyQ' && !e.repeat && !device.hidden) device.click();
+    if (e.code==='KeyB' && !e.repeat && !$('#carry').hidden && !guided && !ride && !actor.flight)
+      $('#carry').click();
     if (e.code==='KeyF') {
       e.preventDefault();
       if (!e.repeat) faceDoor();
@@ -1080,6 +1106,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   places.onclick=() => { resetInput(); showPlaces(destinations.hidden); };
   function nextLight() {
     reflection(null);
+    echo(null);
     say('模拟光照 · '+light.next());
   }
   $('#time-light').onclick=nextLight;

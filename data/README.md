@@ -35,12 +35,13 @@
 | `landmarks` | 广场、岗亭、打印店、横道、宣传栏、亲水台、旗台和棕榈等。`blocks` 是实心占位多边形，`paths` 是铺地图形。`racks` 表示 4 处模拟取车点，真实车数和停放范围未知。 |
 | `links` | A–B 与 C–D 两端外墙的边号。二至五层可通行是模型设计。 |
 | `storeys[]` | 一个单体或组合体的楼层定义。`count` 是模拟层数，`pitch` 是层间高差，`base` 是入口高差，`evidence` 与 `placeholder` 说明依据与局限。`labels` 供楼层地图显示。 |
-| `cores`、`lifts`、`wells` | 贯穿楼层的折返楼梯、电梯井与挑空范围。楼梯的 `steps` 表示一跑的级数，`run` 表示一跑的水平长度，`landing` 是折返平台深度。 |
+| `cores`、`lifts`、`wells` | 折返楼梯、电梯井与挑空范围。`wells` 在 `first` 至 `last`（默认 2 至顶层）扣除楼板，`enclosed` 用封墙代替栏杆。南馆门厅与报告厅分别只在二楼、三楼开洞。楼梯的 `steps` 表示一跑的级数，`run` 表示一跑的水平长度，`landing` 是折返平台深度。 |
 | `gallery` | 崇实楼临湖外廊。局部 `frame` 的 x 轴朝湖面，t 轴沿立面。`gate` 为各层推定门洞。`stairs` 中 `low`、`high` 是起止层，`straight` 表示直行，`run` 包含休息平台长 `rest`。`floors` 记录每层平台、栏杆和碰撞多边形。 |
 | `rooms` | `first` 至 `last` 为起止层，均含在内。`uses[n-first]` 提供第 n 层用途。非空 `ref` 是楼层地图的来源索引，只佐证名称、用途或建设记录。门中心偏移用 `door` 表示，净开口用 `clear` 表示。 |
 | `rooms[].uses[]` | `code` 为可选房号，跨建筑可能重名。唯一定位使用 `key` 加楼层。`kind` 和可选的 `fixture` 选择模拟陈设，`also` 是第二来源索引。出处见 [roomindex.mjs](../roomindex.mjs)。 |
 | `art`、`scope` | 德馨楼的陈设与资料范围。`room` 有房号，楼层通常按首位数字推定。`floor` 有楼层，`building` 只确认学院有此用途，`shared` 合并表示尚未区分的二楼演出空间。详见[艺术学院资料](../docs/sources.md#德馨楼房号与实景)。 |
-| `tiers` | A403 的阶梯座区。按局部 x 轴从 `start` 起，每排进深 `step`，相邻高差 `rise`，共 `rows` 排。参数皆为示意，座椅和角色共用这套高度。 |
+| `foyer`、`library` | 南馆入口坐标系与 `points` 互动处。`spot` 为落脚点，`aim` 为视线方向参考，`pitch` 为仰角（弧度）。`uses[].library` 指向对应陈设，`high` 为跨层报告厅。详见[南馆资料](../docs/sources.md#南馆楼层与室内照片)。 |
+| `tiers` | A403 和南馆报告厅的阶梯座区。按局部 x 轴从 `start` 起，每排进深 `step`，相邻高差 `rise`，共 `rows` 排。南馆 `stage` 的 `edge` 和 `end` 确定台阶边缘，向内收进 `step` 并升高 `rise`，共 `steps` 级。参数皆为示意，座椅和角色共用这套高度。 |
 | `area`、`capacity` | 可选字段，分别存放清单面积值（按平方米理解）和容量人数，`null` 为该表留空。未列出的字段不作推测。矩形面积以墙中线估算，座位摆放示意与人员容量独立。详见[逐室资料](../docs/sources.md#崇实楼和博学楼教室资料)。 |
 | `terrace`、`audience` | 图书馆和大会堂退台，场馆观众区、排座、舞台高差和侧通道。仅部分单体有值。 |
 

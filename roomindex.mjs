@@ -4,9 +4,14 @@ import {useAt,venueStops} from './space.mjs';
 const news={
   91809:'1002/91809',49732:'1002/49732',90780:'1002/90780',92366:'1003/92366',
   944533:'1003/944533',82551:'1002/82551',1859:'1003/1859',79421:'1003/79421',
-  92091:'1002/92091',
+  92091:'1002/92091',92877:'1003/92877',95073:'1003/95073',
 };
 const records={
+  lib6625:['南馆文化墙','lib.gdufs.edu.cn/info/1133/6625'],
+  lib8386:['悦读沙龙','lib.gdufs.edu.cn/info/1133/8386'],
+  lib1026:['报告厅管理条例','lib.gdufs.edu.cn/info/1039/1026'],
+  lib9498:['研习舱公告','lib.gdufs.edu.cn/info/1134/9498'],
+  lib9898:['服务区与开放时间','lib.gdufs.edu.cn/info/1006/9898'],
   southIndex:['南馆楼层索引','lib.gdufs.edu.cn/gybg/lczy'],
   zcc4141:['修缮公告','zcc.gdufs.edu.cn/info/1051/4141'],
   zcc7313:['设备公告','zcc.gdufs.edu.cn/info/1049/7313'],
@@ -30,7 +35,8 @@ export function source(ref) {
 export function floorStops(plan,n) {
   const goals=[];
   const add=(o,type,title,num,use)=>goals.push({plan,n,o,type,title,num,use});
-  if(n===1) venueStops(plan).forEach((o,i)=>add(o,'venue',o.label,i===0?'席':'台'));
+  if(n===1) venueStops(plan).forEach((o,i)=>add(o,'venue',o.label,o.mark||(i===0?'席':'台'),
+    o.ref?{title:o.label,ref:o.ref,scope:'floor'}:undefined));
   for (const [i,c] of (plan.gallery?.stairs||[]).entries()) {
     if(n<c.low || n>c.high)continue;
     const up=n<c.high;
@@ -72,10 +78,14 @@ export function findStops(all,value) {
     const {o,use,title,plan,n}=goal;
     const code=clean(use?.code||title.match(/^[A-G][0-9]+[a-b]?/i)?.[0]||'');
     const alias=({teaching:'教学楼 博学楼',lab:'实验楼 崇实楼',hall:'大会堂',
-      b8:'B8 报告厅',art:'艺术楼',library:'图书馆'})[plan.id]||'教学楼';
+      b8:'B8 报告厅',art:'艺术楼',library:'图书馆 南馆'})[plan.id]||'教学楼';
     const names=clean([plan.title,alias,code,title,o.zone||'',n+'F',
       o.straight?'临湖外梯 外廊 语心湖':'',
       use?.art==='concert'?'小剧场 音乐会':'',
+      use?.library==='cafe'?'书咖 咖啡':'',o.key==='libraryPhoenix'?'根雕 一楼大堂 大厅':'',
+      use?.library==='pods'?'群组讨论室 研修区 四人研习舱 六人研习舱 学习空间':'',
+      use?.library==='shelves'&&/^[中外]文借阅/.test(title)?title.slice(0,2)+'图书借阅区':'',
+      o.key==='librarySelf'?'还书 借书 自助机':'',o.key==='libraryLockers'?'存包柜 寄存':'',
       use?.art==='clay'?'制陶 拉坯 陶瓷':'',use?.art==='leather'?'手工 皮具':'',
       use?.art==='recital'?'报告厅 讲堂':'',use?.art==='piano'?'钢琴 练琴':'',
       plan.id==='art'?'艺术学院 艺术楼'+code+' 德馨楼'+code:'',

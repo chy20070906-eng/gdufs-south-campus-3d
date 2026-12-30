@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {layout} from './props.mjs';
 import {furnishRoom,roomObstacles} from '../roomkit.mjs';
 import {createTraveller} from '../levels.mjs';
-import {distance,local} from '../space.mjs';
+import {distance,local,tierRise} from '../space.mjs';
 
 const {features,walk,inside,outside}=layout();
 const actor=createTraveller(features,walk,n=>[...roomObstacles(walk,n),
@@ -52,11 +52,17 @@ for(const plan of walk.storeys) for (const o of plan.rooms) for (const use of o.
   const [gx,gt]=local(o,kit.point);
   for(let k=0;k<=40;k++) {
     const t=gt*k/40, x=o.door+(gx-o.door)*Math.max(0,(t-1.02)/(gt-1.02));
-    if(blocked(parts,x,t,.099,1.928,.242)) issues.add(tag+' obstructed entrance');
+    const ground=use.tiers?tierRise(use.tiers,x,t):0;
+    if(blocked(parts,x,t,ground+.099,ground+1.928,.242)) {
+      // The collision radius may span the next step as the camera rises.
+      const upper=use.tiers?.stage?.rise??0;
+      if(!upper || blocked(parts,x,t,ground+.099+upper,ground+1.928,.242))
+        issues.add(tag+' obstructed entrance');
+    }
   }
-  if(!use.fixture && !use.art)continue;
+  if(!use.fixture && !use.art && !use.library)continue;
   if(use.fixture)records++;
-  modes.set(use.fixture||use.art,kit.mode);
+  modes.set(use.fixture||use.art||use.library,kit.mode);
   if(!seatInReach(o,kit,actor.floorWorld(n)))issues.add(tag+' seat access');
   if(use.ref==='labList') {
     assert.ok(parts.some(p=>p.k==='monitor'),tag+' missing simulated screen');
@@ -66,7 +72,7 @@ for(const plan of walk.storeys) for (const o of plan.rooms) for (const use of o.
     const u=Math.abs(Math.cos(angle)),v=Math.abs(Math.sin(angle));
     if(w<=0||d<=0||h<=0||!Number.isFinite(x+t+y+w+d+h+angle)||
         Math.abs(x)+w*u/2+d*v/2>o.width*.5 || t-w*v/2-d*u/2<0 ||
-        t+w*v/2+d*u/2>o.depth || y+h/2>plan.pitch-.454 || y-h/2<-.015) {
+        t+w*v/2+d*u/2>o.depth || y+h/2>plan.pitch*(use.high?2:1)-.454 || y-h/2<-.015) {
       issues.add(tag+' furniture beyond shell');
     }
   }

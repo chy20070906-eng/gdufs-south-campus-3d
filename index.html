@@ -111,6 +111,7 @@
         <button id="floor-picker" aria-haspopup="dialog" title="楼层地图与传送 (L)"><svg><use href="#steps"/></svg><span>楼层地图</span><kbd>L</kbd></button>
         <button id="device" title="操作室内设备 (Q)" hidden></button>
         <button id="room-view" title="切换室内机位 (R)" hidden><span>切换机位</span><kbd>R</kbd></button>
+        <button id="carry" title="查看随身读本 (B)" aria-haspopup="dialog" hidden><span>随身读本</span><kbd>B</kbd></button>
       </div>
       <div id="destinations" class="card" hidden>
         <h2>前往示意入口</h2>
@@ -231,6 +232,7 @@
     <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">平面数据</a>与<a href="./data/walk.json" target="_blank" rel="noopener">漫游数据</a>按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
     <p>立面参考<a href="https://news.gdufs.edu.cn/info/1002/94365.htm" target="_blank" rel="noopener">校方航拍</a>，楼名和过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。A、C 座有架空层。校方记录 B 座五层楼顶有四面墙钟。楼层地图的「有记录」只表示资料提及该房间、用途或建设项目。</p>
     <p>崇实楼参考<a href="https://etr.gdufs.edu.cn/info/1214/7267.htm" target="_blank" rel="noopener">校方实验室列表</a>和<a href="https://etr.gdufs.edu.cn/info/1214/7257.htm" target="_blank" rel="noopener">类型照片</a>。房间面积与容量按资料标示，座位数与具体陈设均为模拟。临湖外梯和平台参考<a href="https://hqc.gdufs.edu.cn/info/1029/1929.htm" target="_blank" rel="noopener">语心湖畔</a>。</p>
+    <p>南馆按<a href="https://lib.gdufs.edu.cn/gybg/lczy.htm" target="_blank" rel="noopener">楼层索引</a>与<a href="https://lib.gdufs.edu.cn/info/1006/9898.htm" target="_blank" rel="noopener">2026 年服务区表</a>选取用途。门厅和报告厅参考校方照片，木雕、展品、读本与借阅流程为原创示意。</p>
     <p>塔位、桥位、建筑高度、未见立面、门位、房间位置、设备与绿化均有推定。场景中的乘梯和骑行仅为模拟。底板不代表校界，请勿按模型实地导航。鸟瞰中点建筑、楼层地图中点 ↗ 可查资料。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
@@ -243,6 +245,7 @@
     <p><b>从 A 座出发</b>　按住 W 穿过架空层，按 F 看向楼梯。自己走上台阶，在平台折返，或在梯口按 E 跟随上楼。C 座也可直穿。其他主入口走近后按 E 开门。</p>
     <p><b>在楼内探索</b>　按 L 选楼层和房间，按 E 开门，走进后按 Q 操作设备。电梯前按 E 选层。靠近部分座位按 E 坐下或起身。大会堂与 B8 可上台，在观众席按 Q 切换灯光。</p>
     <p><b>找房间与外梯</b>　按 L 搜 E508，进演播厅按 Q 切换布景，按 R 换机位，拖动环顾，按 E 返回。搜「湖岸」选 1F 走外梯，上楼后按 Q 沿外廊走进楼内。遇到同号房间，先看楼名。点 ↗ 查看资料。</p>
+    <p><b>图书馆</b>　按 L 搜「凤凰台」「多功能报告厅」或「研习舱」。在总服务台按 E 选书，去书架开门、走进后按 Q 取书。B 翻阅，一楼自助机可模拟借还。</p>
     <p><b>艺术楼工作室</b>　按 L 搜「拉坯」或「皮雕」，进屋按 Q 制作。可导出 GLB 或放在一楼展厅，进展厅按 R 近看。刷新后恢复样品。</p>
     <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。E、F、G 可穿向内院。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
     <p><b>转身与行走</b>　WASD 移动，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除。F 面向入口、楼梯或房门。手机左下摇杆行走，滑动转头，轻触相应按钮互动。</p>
@@ -255,6 +258,19 @@
     <img alt="教学区示意图，北向上，标注教学楼与地标">
     <a id="save-map" download="广外教学区-漫游示意图.png">保存地图 PNG</a>
     <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </dialog>
+  <dialog id="reader" aria-labelledby="reader-title">
+    <div class="travel-head">
+      <h2 id="reader-title">南馆</h2>
+      <form method="dialog"><button aria-label="关闭阅读界面"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <div id="reader-tabs" role="group" aria-label="南馆服务"></div>
+    <div id="reader-body"></div>
+    <div class="reader-foot">
+      <small>原创漫游读本 · 模拟借阅，仅本次保留</small>
+      <label class="via"><input type="checkbox" id="reader-via">步行前往</label>
+    </div>
+    <output id="reader-note" aria-live="polite"></output>
   </dialog>
   <dialog id="reading">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>

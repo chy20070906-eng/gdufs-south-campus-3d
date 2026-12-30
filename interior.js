@@ -40,6 +40,9 @@ const keys={
   computers:['启动电脑','关闭电脑'],lamps:['点亮阅览灯','熄灭阅览灯'],
   gallery:['切换展画','还原展画'],practice:['打开琴谱架','收起琴谱架'],
   book:['取下样书','放回样书'],
+  shelf:['挑选读本','继续选书'],catalogue:['查找读本','检索读本'],
+  meeting:['启动研习屏','关闭研习屏'],lights:['打开展柜灯','关闭展柜灯'],
+  terminal:['启动终端','关闭终端'],lecture:['打开报告厅投影','关闭报告厅投影'],
   lesson:['开启授课预览','结束授课预览'],language:['开启语言终端','关闭语言终端'],
   studio:['切入虚拟布景','切回绿幕'],photo:['开启摄影灯','关闭摄影灯'],
   mixer:['开启模拟信号','关闭模拟信号'],trial:['开始庭审演示','结束庭审演示'],
@@ -132,11 +135,12 @@ function panel(parent,x,t,y,width,height,text,small='',options={}) {
 function board(parent,o,use) {
   const tv=use.fixture==='studio';
   const stage=use.art==='recital'||use.art==='concert';
-  const w=tv?o.depth*.5-.672:Math.min(o.depth-.99,3.23), h=tv?3.174:1.72;
+  const hall=use.library==='hall';
+  const w=hall?4.501:tv?o.depth*.5-.672:Math.min(o.depth-.99,3.23), h=hall?2.573:tv?3.174:1.72;
   const screen=new THREE.Group();
   const t=tv?o.depth*.25+.295:o.depth*.5;
-  const z=tv?3.305:use.ref==='labList'?2.825:2.775;
-  screen.position.set(-o.width/2+(tv?.461:stage?.48:.37),z,-t);
+  const z=hall?3.71:tv?3.305:use.ref==='labList'?2.825:2.775;
+  screen.position.set(-o.width/2+(tv?.461:stage?.48:hall?.394:.37),z,-t);
   screen.rotation.y=Math.PI/2;
   parent.add(screen);
   const map=displayTexture(use);
@@ -180,19 +184,40 @@ function tagGallery(group,plan,n) {
   }
 }
 
-function liftDoors(group,o,n) {
+function liftDoors(group,o,n,plan) {
   const leaves=[];
+  const granite=plan.id==='library';
   for (let s of [-1,1]) {
-    const leaf=block(group,.406*s,0,1.19,.806,.109,2.373,0xa1aeb4);
+    const leaf=block(group,.406*s,0,1.19,.806,.109,2.373,granite?0xbbb9aa:0xa1aeb4);
+    if (granite) {
+      leaf.material.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec3 toEye=normalize(vViewPosition);
+          float u=dot(normal,toEye);
+          float sheen=pow(abs(sin(6.5*u+1.27*toEye.y)),6.);
+          float fine=.99+.012*sin(gl_FragCoord.y*1.57);
+          outgoingLight=(outgoingLight+.053*vec3(1.,.92,.69)+.11*sheen)*fine;
+          #include <opaque_fragment>
+        `);
+      };
+      block(group,s*.806,-.072,1.19,.014,.057,2.38,0x3c3935);
+    }
     leaf.userData.side=s;
     leaves.push(leaf);
   }
-  panel(group,0,-.127,2.543,1.83,.241,'↕    '+o.name+'    ·    '+n+'F','',
-    {color:'#122329',fg:'#ffcf60',center:true,res:384});
+  if (granite) {
+    panel(group,1.176,-.382,1.518,.153,.2,String(n),'',
+      {color:'#101317',fg:'#fff5db',center:true,res:144});
+    panel(group,-1.129,-.283,1.436,.419,.242,o.name,n+'F  /  示意',
+      {color:'#ce8c3f',fg:'#342218',accent:'#392c1c',center:true,res:256});
+  } else {
+    panel(group,0,-.127,2.543,1.83,.241,'↕    '+o.name+'    ·    '+n+'F','',
+      {color:'#122329',fg:'#ffcf60',center:true,res:384});
+  }
   return t=>{for (const leaf of leaves) leaf.position.x=leaf.userData.side*(.406+.82*t);};
 }
 
-function makeRoom(root,plan,o,n,studio) {
+function makeRoom(root,plan,o,n,studio,reader) {
   const {g,info}=addRoomFurniture(root,plan,o,n);
   const w=o.clear;
   const leaf=new THREE.Group();
@@ -212,7 +237,11 @@ function makeRoom(root,plan,o,n,studio) {
     info.use.ref?'资料有记载 · 位置推定':'室内示意';
   panel(g,o.door,-.103,2.67,w+.18,.437,info.use.title,n+'F   /   '+note,{res:512});
   const {mode}=info;
-  const unmount=studio?.install(g,info.use.art,o);
+  for(const s of info.signs) {
+    panel(g,s.x,s.t,s.y,s.a,s.b,s.text,s.subtitle,
+      {turn:s.turn,center:true,color:s.color,res:s.a>1.74?768:224});
+  }
+  const unmount=info.use.library ? reader?.mount(g,o) : studio?.install(g,info.use.art,o);
   if(info.use.art==='exhibition') {
     for(const s of [-1,1])
       panel(g,-o.width/2+1.037,o.depth/2+s*.925,.945,.578,.186,
@@ -220,7 +249,7 @@ function makeRoom(root,plan,o,n,studio) {
         {center:true,turn:Math.PI/2,res:320,color:'#253636'});
   }
   let device;
-  if (['projection','computers','projector','mixer','trial','language','lesson','studio','concert','recital'].includes(mode)) {
+  if (['projection','computers','projector','mixer','trial','language','lesson','studio','concert','recital','lecture'].includes(mode)) {
     device=board(g,o,info.use);
   } else if (mode==='book') {
     device=block(g,-o.width/2+.779,o.depth*.56,1.21,.34,.112,.282,0xdcb16a);
@@ -319,19 +348,19 @@ export function roomService(root,walk,actor,events) {
     const on=powered.has(token(o,n));
     for(let i=0;i<2;i++) {
       const lamp=lamps[i];
-      lamp.position.set((i-.5)*o.width*.498,2.882,-o.depth*.5);
+      lamp.position.set((i-.5)*o.width*.498,mode==='lecture'?4.56:2.882,-o.depth*.5);
       lamp.color.setHex(mode==='recital'?0xfffaf4:warm?0xffdca1:0xfff9f2);
-      lamp.distance=Math.min(9.6,o.depth*.711);
+      lamp.distance=mode==='lecture'?13.92:Math.min(9.6,o.depth*.711);
       lamp.intensity=Math.min(1,o.width*o.depth/113)*
-        (mode==='trial'?19:mode==='mixer'?3:mode==='recital'?(on?12:15):stage?(on?6:10):mode==='dance'&&on?23:
+        (mode==='lecture'?(on?22:31):mode==='trial'?19:mode==='mixer'?3:mode==='recital'?(on?12:15):stage?(on?6:10):mode==='dance'&&on?23:
           mode==='studio'||mode==='photo'?5:10);
     }
     const spot=lamps[2];
-    const dx=mode==='piano'?.865:stage?3.194:6.39;
+    const dx=mode==='piano'?.865:stage||mode==='lecture'?3.194:6.39;
     spot.position.set(mode==='lamps'?-o.width*.19:-o.width*.5+dx,
-      mode==='piano'?1.387:stage?3.059:2.22,-o.depth*.5);
+      mode==='piano'?1.387:stage?3.059:mode==='lecture'?4.132:2.22,-o.depth*.5);
     spot.color.setHex(mode==='recital'?0xfff7e6:warm?0xffce8f:0xfff6ee);
-    spot.intensity=on?({lamps:32,photo:77,studio:37,concert:42,recital:29,piano:2.67,dance:66}[mode]||0):0;
+    spot.intensity=on?({lamps:32,lecture:27,photo:77,studio:37,concert:42,recital:29,piano:2.67,dance:66}[mode]||0):0;
   }
   function setDoor(o,n,p) {
     const id=token(o,n);
@@ -366,6 +395,11 @@ export function roomService(root,walk,actor,events) {
     if (!data) return;
     const {info}=data;
     if (!remote && distance(pos,info.point)>1.93) return;
+    if((info.mode==='catalogue'||info.mode==='shelf') && events.reader) {
+      const local=events.reader.selectable(room.key);
+      return {title:local?'挑选读本':'查找读本',
+        run:()=>events.reader.show(info.mode,room.key,actor.level)};
+    }
     if(info.mode==='clay'||info.mode==='leather') {
       const studio=events.studio;
       if (!studio) return;
@@ -431,11 +465,11 @@ export function roomService(root,walk,actor,events) {
       let item=cache.get(id);
       if (!item) {
         if (type==='room') {
-          item=makeRoom(root,plan,o,k,events.studio);
+          item=makeRoom(root,plan,o,k,events.studio,events.reader);
         } else {
           const g=place(root,o,datum(plan,k));
           item={g};
-          if (type==='lift') item.slide=liftDoors(g,o,k);
+          if (type==='lift') item.slide=liftDoors(g,o,k,plan);
           if (type==='stair') tagStair(g,plan,o,k);
           if (type==='gallery') tagGallery(g,plan,k);
         }

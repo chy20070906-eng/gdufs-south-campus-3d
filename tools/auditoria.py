@@ -10,7 +10,7 @@ from interiors import frame
 
 
 def build(group,feature,plan):
-    if not plan["wells"]:
+    if plan["id"] not in ("hall","b8") or not plan["wells"]:
         return
     hall=plan["id"]=="hall"
     room=plan["wells"][0]

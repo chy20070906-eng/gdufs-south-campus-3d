@@ -23,11 +23,12 @@ def frame(o, m):
     return Face(m, p-r*o["width"]*.5, p+r*o["width"]*.5)
 
 
-def voids(plan):
+def voids(plan,level=2):
     # Clockwise holes cut the *actual* walking surface. The shaft at ground
     # level still has a solid ground floor, so there is no pit below the stairs.
     return [loop(rect(o, 0, o["depth"]/2, o["width"], o["depth"]))
-            for o in plan["cores"]+plan["lifts"]+plan["wells"]]
+            for o in plan["cores"]+plan["lifts"]+plan["wells"]
+            if o.get("first",2)<=level<=o.get("last",plan["count"])]
 
 
 def shell(m, plan, rings, base, height):
@@ -242,15 +243,36 @@ def stairwell(m,o,plan):
 def lift_shaft(m,o,plan):
     f=frame(o,m)
     w,depth=f.w,o["depth"]
+    library=plan["id"]=="library"
     for level in range(plan["count"]):
         z=FLOOR+level*plan["pitch"]
         h=plan["pitch"]-.37
         for s in (-1,1):
             f.box(s*(w*.5-.065),-depth/2,z,.13,depth,h,"Steel")
-            f.box(s*(w*.25+.411),-.04,z,w*.5-.82,.14,h,"Aluminium")
+            f.box(s*(w*.25+.411),-.04,z,w*.5-.82,.14,h,
+                  "Pearl granite" if library else "Aluminium")
             f.box(s*.826,.01,z,.085,.17,2.408,"Steel")
         f.box(0,-depth+.074,z,w,.149,h,"Steel")
-        f.box(0,-.02,z+2.38,w,.18,h-2.38,"Tile")
+        f.box(0,-.02,z+2.38,w,.18,h-2.38,"Pearl granite" if library else "Tile")
+        if library:
+            # Nested stone reveals on the two reader lifts. Visual study
+            # from library article 6559, using model clearance dimensions.
+            for step in range(4):
+                x=.89+step*.129
+                rise=2.424+step*.104
+                projection=.12+.053*step
+                for sign in [-1,1]:
+                    f.box(sign*x,projection/2,z,.126,projection,rise,"Pearl granite")
+                    f.box(sign*(x-.059),projection,z,.009,.011,rise,"Stone")
+                f.box(0,projection/2,z+rise,2*x+.126,projection,.098,"Pearl granite")
+                f.box(0,projection,z+rise,2*x-.124,.011,.008,"Stone")
+            f.box(1.176,.309,z+.941,.176,.098,.716,"Satin metal")
+            f.box(1.176,.367,z+1.421,.151,.011,.209,"Graphite")
+            for i in range(2):
+                f.box(1.176,.371,z+1.048+i*.148,.097,.021,.084,"Steel")
+                f.box(1.176,.385,z+1.059+i*.148,.059,.013,.054,"Lamp")
+            f.box(0,.022,z-.047,w,.364,.057,"Satin metal")
+            continue
         f.box(0,.086,z+2.395,w*.78,.064,.31,"Graphite")
         f.box(.996,.086,z+1,.117,.063,.42,"Frame")
         f.box(.996,.122,z+1.187,.076,.026,.08,"Lamp")
@@ -297,7 +319,7 @@ def enclosure(m,room,plan,n):
         f.box(x,-d,z,.117,.153,h,"Aluminium")
         f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
     use=room["uses"][n-room["first"]]
-    if use.get("ref")=="labList" or use.get("art"):
+    if use.get("ref")=="labList" or use.get("art") or use.get("library"):
         # The labs and arts spaces have their own lighting and ceiling details.
         return
     for j in range(2):
@@ -315,17 +337,36 @@ def add_levels(group,feature,plan,rings):
     for o in plan["lifts"]:
         lift_shaft(cores,o,plan)
     cores.object(group,"楼梯与井道",feature,NOTE)
-    holes=voids(plan)
     floors=Mesh()
     for level in range(1,count):
+        holes=voids(plan,level+1)
         z=level*pitch+FLOOR
         terrace=plan.get("terrace")
         profile=rings if not terrace or level<terrace["low"] else [loop(terrace["upper"])]+rings[1:]
         floors.prism(profile+holes,z-.48,z,"Ceiling","Terrazzo")
         for opening in plan["wells"]:
+            if not opening.get("first",2)<=level+1<=opening.get("last",count):
+                continue
             for a,b in edges(loop(rect(opening,0,opening["depth"]*.5,
                                        opening["width"],opening["depth"]))):
                 rail=Face(floors,a,b)
+                if opening.get("enclosed"):
+                    rail.box(0,0,z-.48,rail.w,.13,pitch,"Plaster")
+                    rail.box(0,0,z,rail.w,.163,.147,"Stair trim")
+                    continue
+                if plan["id"]=="library":
+                    # A light parapet and individual teal posts, in the
+                    # spirit of the library's photographed open gallery.
+                    rail.box(0,0,z-.413,rail.w,.153,.566,"Stone")
+                    posts=ceil(rail.w/1.42)
+                    for j in range(posts+1):
+                        x=(j/posts-.5)*rail.w
+                        rail.box(x,0,z,.088,.085,1.146,"Frame")
+                        rail.box(x,0,z+.036,.159,.143,.094,"Steel")
+                    for y in [.268,.498,.726,.932]:
+                        rail.box(0,0,z+y,rail.w,.028,.034,"Aluminium")
+                    rail.box(0,0,z+1.119,rail.w,.128,.072,"Handrail")
+                    continue
                 rail.box(0,0,z-.35,rail.w,.158,.93,"Teak")
                 rail.rail(z+.54,.03,"Handrail",.57,1.46)
     floors.object(group,"各层楼板与洞口",feature,NOTE)

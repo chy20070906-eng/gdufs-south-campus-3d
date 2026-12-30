@@ -45,7 +45,7 @@ for (const {a, b, approach:ends} of walk.bridges) {
 }
 assert.equal(inside.actions.length,walk.doors.filter(d=>!d.open).length);
 assert.deepEqual(walk.doors.filter(d=>d.open).map(d=>d.id),['A','C']);
-assert.equal(inside.exhibits.length,2);
+assert.equal(inside.exhibits.length,5);
 for (const {id,point,title,text} of inside.exhibits) {
   assert.ok(title && text && id==='library');
   const door=walk.doors.find(d=>d.id===id);
@@ -135,7 +135,8 @@ for (const door of walk.doors) {
   const activity=inside.actions.find(a=>a.id===id);
   assert.ok(activity.title && activity.text && distance(insidePoint,activity.point)<2.56,
     id+' interaction must still be available at the front of the lectern');
-  const back=campus.move(...insidePoint,8*nx,8*ny);
+  const exitDistance=id==="library"?14:8;
+  const back=campus.move(...insidePoint,exitDistance*nx,exitDistance*ny);
   assert.ok(campus.canStand(...back) && !room(back),id+' exit');
   campus.setDoor(id,false);
   outside.motions.get(id)(0);

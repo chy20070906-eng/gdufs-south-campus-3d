@@ -9,6 +9,7 @@ from math import ceil, hypot
 from studies import laboratories, teaching_rooms
 from lakeplan import gallery_plan
 from artplan import fit_arts
+from libraryplan import library_spaces
 
 # An opening exists only on the upper floors. Both ends are shared OSM edges.
 LINKS = {"AB": (("A", 5), ("B", 0)), "CD": (("C", 15), ("D", 19))}
@@ -36,11 +37,6 @@ STUDIES = {
     ("teaching", "G 东", 3): ("auditorium", "G307 · 报告厅", "zcc7313"),
     ("lab", "丙", 2): ("meeting", "C201 · 会议室", "79421"),
     ("lab", "甲", 4): ("pc", "A403 · 实验室", "92091"),
-    ("library", "侧翼", 6): ("exhibit", "校史馆 · 展示厅", "southIndex"),
-    ("library", "阅览", 2): ("exhibit", "悦读沙龙室", "southIndex"),
-    ("library", "藏书", 4): ("stacks", "中文借阅区 2", "southIndex"),
-    ("library", "藏书", 5): ("stacks", "中文借阅区 3", "southIndex"),
-    ("library", "侧翼", 5): ("stacks", "外文借阅区 2", "southIndex"),
 }
 TYPES = {
     "class": "普通教室", "lecture": "多媒体教室", "meeting": "研讨室",
@@ -136,11 +132,7 @@ def plan_for(feature, count, pitch, base, portals):
         for n in range(start,last+1):
             kind = mode if isinstance(mode,str) else mode[(n-start)%len(mode)]
             title = TYPES[kind]
-            if key=="library" and tag=="主":
-                title = FLOORS[key][n-1]
             kind,title,ref = STUDIES.get((key,tag,n),(kind,title,None))
-            if key=="library" and tag=="主":
-                ref="southIndex"
             bay["uses"].append(dict(level=n,kind=kind,title=title,ref=ref))
         rooms.append(bay)
         return bay
@@ -234,12 +226,7 @@ def plan_for(feature, count, pitch, base, portals):
         stair("前厅", [a[j]+u[j]*52.5-v[j]*6.8 for j in range(2)],u,4.62)
         stair("侧翼", [-155.5,97.6], [1,.016],4.48)
         bank("读者电梯",[a[j]+u[j]*26-v[j]*12.9 for j in range(2)],[-v[0],-v[1]])
-        bay(8,36.2,18.8,10.1,"主",("reading","stacks","stacks","stacks","reading"))
-        bay(8,78.4,21.6,9.78,"阅览", ("reading","stacks","reading"),1)
-        bay(8,103.8,17.2,8.5,"北", ("reading","exhibit"),1)
-        bay(5,19.1,19,9.5,"藏书", ("stacks","reading"),1)
-        bay(5,47,22,11.8,"侧翼", ("reading","stacks","reading","stacks","stacks","exhibit"),1)
-        bay(2,11.8,14,10.8,"展陈", ("reading","exhibit"),1)
+        library_spaces(plan,bay,ring,frame,at)
     elif key in ("hall","art","b8"):
         i={"hall":2,"art":3,"b8":3}[key]
         a,u,v=edge(i)

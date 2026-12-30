@@ -24,7 +24,14 @@ export const datum=(plan,n)=>plan.base+(n-1)*plan.pitch;
 export const useAt=(room,n)=>room.uses[n-room.first];
 // Short transitions across each stair nose keep the eye stable at walking
 // speed. At seats and on the tread centre this is the exact model height.
-export function tierRise(tiers,x) {
+export function tierRise(tiers,x,t=0) {
+  const p=tiers.stage;
+  if(p && x<tiers.start) {
+    const inset=Math.min(p.edge-x,t-p.end,p.depth-p.end-t);
+    const j=Math.round(inset/p.step);
+    const f=Math.max(0,Math.min(1,.5+(inset-j*p.step)/.265));
+    return p.rise*Math.min(p.steps,Math.max(0,j+f*f*(3-2*f)));
+  }
   const u=(x-tiers.start)/tiers.step;
   const i=Math.round(u),f=Math.min(1,Math.max(0,.5+(u-i)*tiers.step/.29));
   return tiers.rise*Math.min(tiers.rows-1,Math.max(0,i-1+f*f*(3-2*f)));
@@ -33,6 +40,7 @@ export const galleryEntrance=plan=>at(plan.gallery.frame,-2.48,plan.gallery.gate
 export const outlineAt=(f,plan,n)=>plan?.terrace && n>plan.terrace.low?plan.terrace.upper:f.outer;
 
 export function venueStops(plan) {
+  if(plan.foyer) return plan.foyer.points;
   const hall=plan.audience;
   if (!hall) return [];
   const x=plan.id==='hall'?-6.32:-4.69;

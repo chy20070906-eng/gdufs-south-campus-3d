@@ -174,7 +174,9 @@ export function floorGuide(walk,features,events) {
     g.beginPath();path(outlineAt(site,plan,n));
     for (const ring of site.holes) path(ring);
     for (const {ring,id} of walk.inferredCourts) if(id===site.id) path(ring);
-    if (n>1) for (const o of plan.wells) path(rect(o,0,o.depth*.5,o.width,o.depth));
+    if (n>1) for (const o of plan.wells) {
+      if (n>=(o.first??2)&&n<=(o.last??plan.count))path(rect(o,0,o.depth*.5,o.width,o.depth));
+    }
     g.fillStyle='#eae3d0';g.fill('evenodd');
     g.strokeStyle='#9c9c86';g.lineWidth=3;g.stroke();
     if(plan.gallery && n>1) {

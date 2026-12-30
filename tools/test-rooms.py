@@ -69,6 +69,8 @@ def verify():
                         any(not separated(ring,[a,b]) for a,b in boundary)):
                     problems.add(mark+" outside wall or in a court")
                 for other in permanent:
+                    if not other.get("first",1)<=n<=other.get("last",plan["count"]):
+                        continue
                     if not separated(ring,outline(other,.1)):
                         problems.add(mark+" overlaps "+other.get("key","atrium"))
             for a,b in combinations(rooms,2):

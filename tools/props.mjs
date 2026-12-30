@@ -11,7 +11,7 @@ export function layout() {
   const {features}=data('campus.json'), walk=data('walk.json');
   const sites=new Map(features.map(f=>[f.id,{title:f.name}]));
   const rooms=new THREE.Group(), entrances=new THREE.Group();
-  const inside=furnish(rooms,features,walk.doors);
+  const inside=furnish(rooms,features,walk.doors,walk.storeys.find(p=>p.id==='library'));
   const outside=buildOutdoors(entrances,walk.doors,sites);
   return {features,walk,inside,outside,rooms,entrances};
 }

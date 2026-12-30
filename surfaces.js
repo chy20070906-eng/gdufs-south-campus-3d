@@ -27,6 +27,11 @@ const swatches = {
   'Stair trim':[.65,.2,.19,1], 'Frame':[.46,.46,.12,1],
   'Grass':[1,1,.25,4], 'Boxwood':[1,1,.25,4], 'Shrub':[1,1,.23,4], 'Jade':[1,1,.24,4],
   'Lobby glass':[1.2,1.8,.13,6],
+  'Pearl granite':[1,1,.38,7], 'Satin metal':[1,1,.21,11],
+  'Mist near':[1,1,.062,7],'Mist mid':[1,1,.072,7],'Mist far':[1,1,.069,7],
+  Marble:[1,1,.14,9],Onyx:[1,1,.035,9],Quartz:[1,1,.85,9],
+  Honey:[1,1,.25,10],Sapele:[1,1,.26,10],Chestnut:[1,1,.24,10],
+  Teak:[1,1,.22,10],'Brass wood':[1,1,.31,10],
 };
 
 // Bake the occluded sky fraction and contact shadows to a single metric
@@ -121,6 +126,21 @@ const detail=`
     diffuseColor.rgb*=.54+v+.53*fine*dirt+.15*(field(uv*13.)-.5);
   } else if(mode<5.5) {
     diffuseColor.rgb*=.62+.61*field(vec2(28.,3.)*uv)+fine*.26*dirt;
+  } else if(mode>10.5) {
+    float band=sin(8.*uv.y+dot(n,normalize(cameraPosition-point))*7.);
+    diffuseColor.rgb*=.96+.08*band+fine*.054*dirt;
+  } else if(mode>9.5) {
+    float u=uv.x+.008*sin(uv.y*2.32+field(uv*1.7)*2.)+.03*field(uv*.88);
+    float strand=field(vec2(u*113.,uv.y*2.9));
+    float ring=sin(u*208.+field(uv*vec2(19.,1.9))*7.);
+    diffuseColor.rgb*=1.+fine*pattern.z*(.49*ring+strand-.51)+.076*dirt;
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(.178,.143,.128);
+  } else if(mode>8.5) {
+    float scatter=field(uv*144.)-.49;
+    float veins=field(uv*2.3+field(uv*2.9)*2.);
+    diffuseColor.rgb*=1.+pattern.z*(fine*(scatter*1.41+dirt*.65)+.17*veins);
+    diffuseColor.rgb+=vec3(.062,.043,.028)*smoothstep(.315,.39,scatter)*fine*pattern.z;
+    totalEmissiveRadiance+=diffuseColor.rgb*.119;
   } else if(mode>7.5) {
     float fold=sin(uv.x*43.3+field(uv*.6)*1.6);
     float blend=1.-smoothstep(.25,1.,fwidth(uv.x)*7.);

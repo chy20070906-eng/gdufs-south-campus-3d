@@ -95,6 +95,28 @@ function levels({g,color,rect,text},use) {
 export function displayTexture(use,monitor=false) {
   const c=surface(use.fixture==='studio' && !monitor?2:1),{g,rect,text,color,texture}=c;
   const f=use.fixture;
+  if(use.library){
+    const hall=use.library==='hall';
+    const light=hall?'#ffd78c':'#9de5d1';
+    rect(0,0,768,432,color(hall?'#832b32':'#124448',hall?'#491e29':'#102b43'));
+    for(let i=0;i<12;i++){
+      g.strokeStyle=light+'66';g.lineWidth=2;
+      g.beginPath();g.ellipse(722,385,71+16*i,92+19*i,.37,0,Math.PI*2);g.stroke();
+    }
+    rect(47,57,82,6,light);
+    text('南馆   /   '+use.level+'F     '+use.title,47,116,25,light,598);
+    const [title,sub]=({
+      hall:['阅读一座校园','从地图到街景，如何核对空间？'],
+      print:['打印预览','A4    /    双面    /    示例文档'],
+      terminal:['馆内检索','书名　　 主题　　 语种'],
+      pods:['小组研习','选择一条路线，分组记录沿途地标'],
+      salon:['悦读沙龙','如何用两种语言介绍同一座建筑？'],
+    })[use.library]||['校园阅读计划','读者交流　 /　 讨论记录　 /　 分享'];
+    text(title,47,229,67,undefined,596);
+    text(sub,47,302,27,light,603);
+    text('三维校园    /    模拟画面',47,383,20);
+    return texture();
+  }
   if (use.art==='concert'||use.art==='recital') {
     const concert=use.art==='concert';
     rect(0,0,768,432,color(concert?'#1a2c45':'#611b32',concert?'#224d64':'#9f343b'));

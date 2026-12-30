@@ -68,8 +68,8 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
       if(!plan)return NaN;
       for(const room of stepped) {
         if(containsFrame(room,[x,y])) {
-          const [s]=local(room,[x,y]);
-          return datum(plan,floor)+tierRise(useAt(room,floor).tiers,s);
+          const [s,t]=local(room,[x,y]);
+          return datum(plan,floor)+tierRise(useAt(room,floor).tiers,s,t);
         }
       }
       return datum(plan,floor);
@@ -211,6 +211,7 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
       }
     }
     for (const well of ground ? [] : plan.wells) {
+      if (floor<(well.first??2) || floor>(well.last??plan.count)) continue;
       solid(rect(well,0,well.depth/2,well.width,well.depth),PLAYER+.10);
     }
     for (const o of plan.lifts) solid(rect(o,0,o.depth/2,o.width,o.depth),PLAYER+.06);

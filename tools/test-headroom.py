@@ -13,6 +13,20 @@ from floorplan import at
 
 def probes(plan):
     pitch=plan["pitch"]
+    if plan.get("foyer"):
+        foyer=plan["foyer"]
+        z=plan["base"]+.08
+        for p in foyer["points"]:
+            yield p["key"],1,*p["spot"],z
+        for x in (-1.41,0,1.41):
+            for j in range(31):
+                yield "门厅中轴",1,*at(foyer,x,.479+.309*j),z
+        for x in (-4.8,-1.54,0,1.54,4.8):
+            for t in (3.175,5.177,7.079,9.105):
+                point=at(foyer,x,t)
+                yield "两层挑空",1,*point,z
+                for n in range(3,plan["count"]+1):
+                    yield "门厅上层",n,*point,z+pitch*(n-1)
     gallery=plan.get("gallery")
     if gallery:
         for c in gallery["stairs"]:
@@ -96,7 +110,8 @@ def verify():
                         clearance=h+s*(j-h)+t*(k-h)-z
                         if abs(clearance)<.021:
                             ground.add(index)
-                        if .08<clearance<2.0:
+                        needed=6.93 if samples[index][0]=="两层挑空" else 2.0
+                        if .08<clearance<needed:
                             failures.add((index,name,round(clearance,3)))
     for i in sorted(set(range(len(samples)))-ground):
         failures.add((i,"未找到踏面或地面",0))

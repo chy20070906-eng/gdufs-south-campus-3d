@@ -19,6 +19,7 @@ import interiors
 import lakefront
 import landmarks
 import auditoria
+import library
 import bicycles
 from floorplan import plan_for, LINKS
 from architecture import facade_layers, architectural_roof, end_wall, clock, lab_front, Face
@@ -58,6 +59,10 @@ PALETTE = {
     "Velvet carpet":"87363b","Burgundy":"8c2833","Velvet back":"472837",
     "Stage green":"123e39","Stage green dark":"092925","Night":"161920",
     "Stage wall":"985233","Stage floor":"c18a56","Beech":"d8ac70","Walnut":"673a28",
+    "Marble":"e4e2dc","Onyx":"29282a","Quartz":"6c5048","Honey":"ddb277",
+    "Chestnut":"966144","Sapele":"7f442a","Brass wood":"b57532",
+    "Mist near":"c8d2d0","Mist mid":"9aaab1","Mist far":"718593",
+    "Pearl granite":"d6d1c4","Satin metal":"c7c4b3",
 }
 
 
@@ -269,6 +274,7 @@ def building(f, rings, arcades):
     interiors.shell(body,plan,rings,base,h)
     interiors.add_levels(group,f,plan,rings)
     auditoria.build(group,f,plan)
+    library.lobby(group,f,plan)
     lobby(group, f, rings, base, arcades,plan)
     terrace=plan.get("terrace")
     profile=[loop(terrace["upper"])]+rings[1:] if terrace else rings
@@ -551,11 +557,18 @@ def preview_objects():
                 points, faces = shapes[shape]
                 # Three.js is Y-up, -Z north. Blender is Z-up, +Y north.
                 mesh.add([(v.x, -v.z, v.y) for v in (matrix @ pt for pt in points)], faces, mat)
-            obj = mesh.object(layer, name, FEATURES[key],
+            # Blender 4.3 limits ID names to 63 UTF-8 bytes. Preserve the
+            # stable room key and full Chinese label as custom properties.
+            display=name
+            if "floor" in group and len((key+" · "+name).encode("utf-8"))>63:
+                display=zone
+            obj = mesh.object(layer, display, FEATURES[key],
                               "网页漫游的静态占位陈设 · 碰撞、门和文字由 Three.js 控制")
             obj["previewOnly"] = True
             if "floor" in group:
                 obj["storey"]=group["floor"]
+                obj["roomKey"]=zone.split(" · ")[-1]
+                obj["roomLabel"]=name
 
 
 def main():
