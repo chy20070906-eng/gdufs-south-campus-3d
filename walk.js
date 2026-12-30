@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { createTraveller, stairRoute } from './levels.mjs';
-import { at, local, aim, facing, useAt, galleryEntrance } from './space.mjs';
+import { at, local, aim, facing, useAt, galleryEntrance, datum } from './space.mjs';
 import { roomObstacles } from './roomkit.mjs';
 import { roomService, createRide } from './interior.js';
+import { makeStudio } from './artbench.js';
 import { floorGuide } from './floormap.js';
 import { furnish } from './furnishings.js';
 import { approach, buildOutdoors, makeSky, lakeSpot, viewpoints } from './outside.js';
@@ -60,6 +61,11 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   const collision=actor.floorWorld(1);
   const levels=floorGuide(walk,features,{arrive:goToFloor,open:openDialog,ride:takeLift});
   const rooms=roomService(group,walk,actor,{wake,say,seat:takeSeat,guide:guideStairs,sound:playSound,
+    studio:makeStudio(openDialog,()=>{
+      renderer.shadowMap.needsUpdate=true;
+      playSound('switch');
+      say('作品已放在工作台和一楼展厅里 · 按 R 近看');
+    }),
     lift:(plan,car)=>levels.lift(plan,car,actor.level)});
   const maps = makeMinimap($('#miniature'),features,walk);
   const markerAction=outdoorActions(group,walk,maps,openDialog);
@@ -681,7 +687,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     range.textContent = rider ? (rider.blocked?'前方受阻 · 转向或下车':'模拟骑行 · '+Math.round(rider.speed*3.6)+' km/h') :
       guided?.trip?'前往 '+guided.trip.goal.title:ride?'乘梯前往 '+ride.to+'F':
       actor.flight?actor.flight.core.name+(actor.flight.core.straight?'外梯 · 直行':'楼梯 · 半层折返'):
-      room?plan.title+' · 布局推定':
+      room?plan.title+(['room','building'].includes(useAt(room,actor.level).scope)?' · 楼层与布局推定':
+        useAt(room,actor.level).scope==='shared'?' · 合并示意':' · 布局推定'):
       gallery?'临湖外廊 · 开口推定':
       link?'通行楼层推定 · '+currentFloor:
       indoor && (actor.level>1 || nearby.open) ? (actor.level===1?'架空层':'室内示意')+' · 楼梯 '+Math.round(DIST(position,core.point))+' m' :
@@ -737,7 +744,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       }
     }
     interact.hidden = !action || !!message;
-    if (action) interact.querySelector('span').textContent = action.title;
+    // Drop the previous door label on arrival in an open colonnade.
+    const caption=interact.querySelector('span'),labelText=action?.title||'';
+    if(caption.textContent!==labelText)caption.textContent=labelText;
     hint.hidden=!tip;
     hint.textContent=tip;
     maps.paint(...(seat?.point || position),yaw,guided?.points);
@@ -864,7 +873,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const p=shot?.point || ride?.eye || seat?.point || position;
     const bob = moving && !rider && !reduceMotion.matches ? Math.sin(step)*.022 : 0;
     camera.position.set(p[0],(shot?shot.y+.08:seat?1.24+(seat.rise||0):rider?1.553:eyeHeight+bob)+
-      (ride?.height??actor.height(shot?position:p)),-p[1]);
+      (ride?.height??(shot?datum(actor.siteAt(position),actor.level):actor.height(p))),-p[1]);
     if (rider) {
       camera.position.x-=Math.cos(rider.yaw)*rider.lean*1.22;
       camera.position.z-=Math.sin(rider.yaw)*rider.lean*1.22;

@@ -2,6 +2,7 @@
 // footprints are generated together. Rendering may be deferred independently.
 import {at,rect,useAt} from './space.mjs';
 import {fitLab} from './labkit.mjs';
+import {fitArt} from './artkit.mjs';
 
 const steel=0x67747a, black=0x242e38, white=0xf1efe5, oak=0xc88e56,
   beech=0xe0b778, walnut=0x824532, charcoal=0x38424d, red=0x8e2d31,
@@ -271,7 +272,9 @@ export function furnishRoom(o,n,write=null) {
       }
     }
   }
-  if (lab) {
+  if (use.art) {
+    ({mode,views}=fitArt({o,use,box,block,seat,table,chair,studentDesk,fans,write}));
+  } else if (lab) {
     ({mode,views}=fitLab({o,use,box,block,seat,table,chair,write}));
   } else if (kind==='seminar') {
     // A509, 2021 event. Deep red panel desks, a tabletop projector,
@@ -441,7 +444,7 @@ export function furnishRoom(o,n,write=null) {
       box(l+.247,.742,2.679,.023,.349,.21,0x284052,'monitor');
     }
   }
-  if (write && !lab && kind!=='seminar') {
+  if (write && !lab && !use.art && kind!=='seminar') {
     for (const sign of [-1,1]) {
       const x=(w*.5-.248)*sign;
       box(x,d-.69,2.92,.32,.855,.522,white);

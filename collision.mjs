@@ -1,5 +1,5 @@
 // All coordinates are [east, north] in metres, before the Three.js axis change.
-import { at, rect, guards, datum, outlineAt, useAt, local, containsFrame } from './space.mjs';
+import { at, rect, guards, datum, outlineAt, useAt, local, containsFrame, tierRise } from './space.mjs';
 const PLAYER = 0.36;
 const WALL = PLAYER + 0.30; // includes the window ledges and facade trim
 const HALF_DOOR = 4.8 / 2; // tools/build.py DOOR_WIDTH
@@ -28,6 +28,7 @@ function closestT(s, x, y) {
 export function createCollision(features, walk, obstacles = [], floor = 1) {
   const ground = floor===1;
   const plans = new Map((walk.storeys || []).filter(s=>s.count>=floor).map(s=>[s.id,s]));
+  const stepped=[...plans.values()].flatMap(p=>(p.rooms||[]).filter(o=>useAt(o,floor)?.tiers));
   const shared = ground ? [] : Object.values(walk.links || {}).flat();
   const links = ground ? [] : features.filter(f => f.kind==='bridge' &&
     walk.links?.[f.id]?.every(([id])=>plans.has(id)));
@@ -64,7 +65,14 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     if (!ground) {
       const id=insideBuilding(x,y);
       const plan=plans.get(id) || plans.get(walk.links?.[id]?.[0][0]);
-      return plan ? datum(plan,floor) : NaN;
+      if(!plan)return NaN;
+      for(const room of stepped) {
+        if(containsFrame(room,[x,y])) {
+          const [s]=local(room,[x,y]);
+          return datum(plan,floor)+tierRise(useAt(room,floor).tiers,s);
+        }
+      }
+      return datum(plan,floor);
     }
     const b = onBridge(x,y);
     if (b) {

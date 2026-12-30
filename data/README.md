@@ -39,6 +39,8 @@
 | `gallery` | 崇实楼临湖外廊。局部 `frame` 的 x 轴朝湖面，t 轴沿立面。`gate` 为各层推定门洞。`stairs` 中 `low`、`high` 是起止层，`straight` 表示直行，`run` 包含休息平台长 `rest`。`floors` 记录每层平台、栏杆和碰撞多边形。 |
 | `rooms` | `first` 至 `last` 为起止层，均含在内。`uses[n-first]` 提供第 n 层用途。非空 `ref` 是楼层地图的来源索引，只佐证名称、用途或建设记录。门中心偏移用 `door` 表示，净开口用 `clear` 表示。 |
 | `rooms[].uses[]` | `code` 为可选房号，跨建筑可能重名。唯一定位使用 `key` 加楼层。`kind` 和可选的 `fixture` 选择模拟陈设，`also` 是第二来源索引。出处见 [roomindex.mjs](../roomindex.mjs)。 |
+| `art`、`scope` | 德馨楼的陈设与资料范围。`room` 有房号，楼层通常按首位数字推定。`floor` 有楼层，`building` 只确认学院有此用途，`shared` 合并表示尚未区分的二楼演出空间。详见[艺术学院资料](../docs/sources.md#德馨楼房号与实景)。 |
+| `tiers` | A403 的阶梯座区。按局部 x 轴从 `start` 起，每排进深 `step`，相邻高差 `rise`，共 `rows` 排。参数皆为示意，座椅和角色共用这套高度。 |
 | `area`、`capacity` | 可选字段，分别存放清单面积值（按平方米理解）和容量人数，`null` 为该表留空。未列出的字段不作推测。矩形面积以墙中线估算，座位摆放示意与人员容量独立。详见[逐室资料](../docs/sources.md#崇实楼和博学楼教室资料)。 |
 | `terrace`、`audience` | 图书馆和大会堂退台，场馆观众区、排座、舞台高差和侧通道。仅部分单体有值。 |
 

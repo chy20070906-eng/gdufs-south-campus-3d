@@ -8,7 +8,7 @@ const result=q=>findStops(all,q).map(g=>g.plan.id+' '+g.n+' '+g.title.split(' ·
 for(const {use,plan,n} of all) {
   if(!use)continue;
   for (const ref of [use.ref,use.also].filter(Boolean)) {
-    assert.match(source(ref).url,/^https:\/\/(news|zcc|etr|lib)\.gdufs\.edu\.cn\//);
+    assert.match(source(ref).url,/^https:\/\/(news|zcc|etr|lib|art)\.gdufs\.edu\.cn\//);
   }
   if(use.code) assert.ok(result(use.code).includes(plan.id+' '+n+' '+use.code),use.title);
 }
@@ -20,6 +20,11 @@ assert.deepEqual(result('博学楼A509'),['A 5 A509']);
 assert.deepEqual(result('A304–1'),['lab 3 A304-1']);
 assert.deepEqual(result('B306B'),['lab 3 B306b']);
 assert.deepEqual(result('绿幕'),['lab 5 E508']);
+assert.deepEqual(result('B307'),['lab 3 B307','art 3 B307']);
+assert.deepEqual(result('艺术楼 B402'),['art 4 B402']);
+assert.deepEqual(result('德馨楼A403'),['art 4 A403']);
+assert.deepEqual(result('小剧场'),['art 2 二楼音乐厅']);
+assert.match(stopDetails(findStops(all,'陶艺')[0]),/楼层推定/);
 assert.equal(result('湖岸').length,2);
 assert.equal(result('外梯').length,10);
 assert.equal(result('临湖外梯 5F').length,2);

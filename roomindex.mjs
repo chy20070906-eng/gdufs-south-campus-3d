@@ -15,6 +15,11 @@ const records={
   recordRooms:['录播清单','etr.gdufs.edu.cn/info/1181/5689'],
 };
 export function source(ref) {
+  const arts=/^arts(\d{4,5})$/.exec(ref);
+  if(arts) {
+    const section=({5609:1064,7117:1192})[arts[1]]||1065;
+    return {name:'艺术学院',url:'https://art.gdufs.edu.cn/info/'+section+'/'+arts[1]+'.htm'};
+  }
   if (Object.hasOwn(news,ref)) return {name:'校方报道',url:'https://news.gdufs.edu.cn/info/'+news[ref]+'.htm'};
   if (Object.hasOwn(records,ref)) {
     const [name,path]=records[ref];
@@ -47,7 +52,10 @@ export function floorStops(plan,n) {
 export function stopDetails({use}) {
   if(!use) return '';
   const labels=[];
-  if (use.ref) labels.push('有记录');
+  if (use.ref) labels.push(use.scope==='room'?'房号有记录 · 楼层推定':
+    use.scope==='floor'?'楼层有记录 · 位置推定':
+    use.scope==='building'?'用途有记录 · 楼层推定':
+    use.scope==='shared'?'二楼有记录 · 两种称呼合并示意':'有记录');
   if (use.area) labels.push(use.area+' ㎡');
   if (use.capacity) labels.push('容量 '+use.capacity+' 人');
   if (use.capacity===null) labels.push('容量未列');
@@ -67,6 +75,10 @@ export function findStops(all,value) {
       b8:'B8 报告厅',art:'艺术楼',library:'图书馆'})[plan.id]||'教学楼';
     const names=clean([plan.title,alias,code,title,o.zone||'',n+'F',
       o.straight?'临湖外梯 外廊 语心湖':'',
+      use?.art==='concert'?'小剧场 音乐会':'',
+      use?.art==='clay'?'制陶 拉坯 陶瓷':'',use?.art==='leather'?'手工 皮具':'',
+      use?.art==='recital'?'报告厅 讲堂':'',use?.art==='piano'?'钢琴 练琴':'',
+      plan.id==='art'?'艺术学院 艺术楼'+code+' 德馨楼'+code:'',
       use?.ref==='recordRooms'||use?.also==='recordRooms'?'录播':'',
       use?.fixture==='studio'?'演播室 绿幕':'',use?.fixture==='workstation'?'计算机房':'',
       use?.ref==='labList'?'实验室':'',use?.kind==='language'?'语音室 语言实验室':'',

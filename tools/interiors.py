@@ -296,8 +296,9 @@ def enclosure(m,room,plan,n):
         x=(j/columns-.5)*(w-.21)
         f.box(x,-d,z,.117,.153,h,"Aluminium")
         f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
-    if room["uses"][n-room["first"]].get("ref") == "labList":
-        # The lab ceiling and lighting patterns are part of the room fit-out.
+    use=room["uses"][n-room["first"]]
+    if use.get("ref")=="labList" or use.get("art"):
+        # The labs and arts spaces have their own lighting and ceiling details.
         return
     for j in range(2):
         f.box(0,-d*(.24+.48*j),z+h-.043,w-1,.051,.09,"Aluminium")

@@ -8,6 +8,7 @@ No school floor drawing or image has been vectorised.
 from math import ceil, hypot
 from studies import laboratories, teaching_rooms
 from lakeplan import gallery_plan
+from artplan import fit_arts
 
 # An opening exists only on the upper floors. Both ends are shared OSM edges.
 LINKS = {"AB": (("A", 5), ("B", 0)), "CD": (("C", 15), ("D", 19))}
@@ -18,7 +19,7 @@ NAMES = {
 }
 FLOORS = {
     "library": ["服务大厅", "自修区", "中文借阅区 1", "外文借阅区 1", "精品图书区", "过刊阅览区"],
-    "art": ["展览大厅", "美术教室", "排练室", "画室", "展廊"],
+    "art": ["展厅与工作室", "音乐厅与教室", "会议室与教室", "讲座与美术", "教室与琴房"],
     "hall": ["观众厅", "楼座", "上层看台"],
     "b8": ["报告厅", "楼座"],
     "lab": ["实验教学", "计算机与视听", "法学与语言", "经贸与微格", "演播与艺术"],
@@ -261,8 +262,5 @@ def plan_for(feature, count, pitch, base, portals):
                 room("侧翼",location(x,11.7),[-k for k in v],11.3,9.15,("foyer","exhibit"),1)
         else:
             bank("作品货梯（模拟）",[55.71,324.33],[1,.0055],1)
-            bay(3,35.4,20.4,7.58,"主",("art","rehearsal","art","exhibit"))
-            bay(11,17.65,16.5,10,"北",("exhibit","art","rehearsal"),1)
-            bay(11,43,19.5,10,"北二",("rehearsal","art","exhibit"),1)
-            bay(1,12.4,12.2,6.45,"西",("art","exhibit"),1)
+            fit_arts(room,bay)
     return plan

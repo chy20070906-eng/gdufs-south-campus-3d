@@ -8,6 +8,7 @@ from pathlib import Path
 from check import edges, inside, ROOT
 from floorplan import rect
 from studies import LABS, MEDIA
+from artplan import ROOMS as ART_ROOMS
 
 
 def outline(frame, margin):
@@ -54,7 +55,11 @@ def verify():
                 if code:
                     index=(key,code)
                     assert index not in seen and int(code[1])==n,index
-                    expected=(MEDIA if key=="teaching" else LABS)[code]
+                    if key=="art":
+                        title,style,ref,other=ART_ROOMS[code]
+                        expected=dict(code=code,art=style,title=code+" · "+title,ref="arts"+str(ref))
+                    else:
+                        expected=(MEDIA if key=="teaching" else LABS)[code]
                     assert all(use[k]==v for k,v in expected.items()),index
                     if use.get("area"):
                         assert isclose(o["depth"]*o["width"],use["area"],abs_tol=.001),index
@@ -69,7 +74,7 @@ def verify():
             for a,b in combinations(rooms,2):
                 if not separated(outline(a,.10),outline(b,.10)):
                     problems.add(a["key"]+" crosses "+b["key"])
-    assert Counter(k for k,code in seen)=={"lab":63,"teaching":65},len(seen)
+    assert Counter(k for k,code in seen)=={"lab":63,"teaching":65,"art":11},len(seen)
     labs=[use for (k,code),use in seen.items() if k=="lab"]
     assert Counter(e["level"] for e in labs)=={2:15,3:19,4:20,5:9}
     assert sum(e["area"] for e in labs)==7999

@@ -22,6 +22,13 @@ export const facing=([x,y])=>Math.atan2(-x,y);
 export const aim=(p,q)=>facing([q[0]-p[0],q[1]-p[1]]);
 export const datum=(plan,n)=>plan.base+(n-1)*plan.pitch;
 export const useAt=(room,n)=>room.uses[n-room.first];
+// Short transitions across each stair nose keep the eye stable at walking
+// speed. At seats and on the tread centre this is the exact model height.
+export function tierRise(tiers,x) {
+  const u=(x-tiers.start)/tiers.step;
+  const i=Math.round(u),f=Math.min(1,Math.max(0,.5+(u-i)*tiers.step/.29));
+  return tiers.rise*Math.min(tiers.rows-1,Math.max(0,i-1+f*f*(3-2*f)));
+}
 export const galleryEntrance=plan=>at(plan.gallery.frame,-2.48,plan.gallery.gate.at);
 export const outlineAt=(f,plan,n)=>plan?.terrace && n>plan.terrace.low?plan.terrace.upper:f.outer;
 

@@ -6,6 +6,33 @@ import {displayTexture} from './roommedia.js';
 const cube=new THREE.BoxGeometry();
 const pole=new THREE.CylinderGeometry(.5,.5,1,12);
 const oval=new THREE.SphereGeometry(.5,12,8);
+function cushion(back) {
+  const geo=new THREE.BoxGeometry(1,1,1,5,5,5);
+  geo.type=back?'TaperedBackrest':'RoundedSeat';
+  const {position,normal}=geo.attributes;
+  const p=new THREE.Vector3(),q=new THREE.Vector3();
+  const half=back?new THREE.Vector3(.245,.367,.355):new THREE.Vector3(.389,.204,.39);
+  const radius=half.clone().multiplyScalar(-1).addScalar(.5);
+  const lower=half.clone().negate();
+  for(let i=0;i<position.count;i++) {
+    p.fromBufferAttribute(position,i).multiplyScalar(1.39);
+    q.copy(p).clamp(lower,half);
+    p.sub(q).divide(radius).normalize();
+    const direction=p.clone().divide(radius).normalize();
+    p.multiply(radius).add(q);
+    if(back) {
+      // Narrow shoulders and a slightly reclined seat back.
+      p.x=p.x*.721+p.y*.236;
+      p.z*=.954-.065*p.y;
+      direction.y-=.326*direction.x;
+      direction.normalize();
+    }
+    position.setXYZ(i,p.x,p.y,p.z);
+    normal.setXYZ(i,direction.x,direction.y,direction.z);
+  }
+  return geo;
+}
+const seat=cushion(false),backrest=cushion(true);
 const matte=new THREE.MeshLambertMaterial();
 const dummy=new THREE.Object3D();
 const keys={
@@ -16,6 +43,9 @@ const keys={
   lesson:['开启授课预览','结束授课预览'],language:['开启语言终端','关闭语言终端'],
   studio:['切入虚拟布景','切回绿幕'],photo:['开启摄影灯','关闭摄影灯'],
   mixer:['开启模拟信号','关闭模拟信号'],trial:['开始庭审演示','结束庭审演示'],
+  clay:['动手拉坯','继续拉坯'],leather:['制作皮雕','修改皮雕'],
+  recital:['点亮讲台','关闭讲台灯'],concert:['点亮舞台','关闭舞台灯'],
+  piano:['开琴灯','关琴灯'],dance:['打开排练灯','关闭排练灯'],
 };
 
 function place(parent,o,z) {
@@ -30,7 +60,7 @@ function place(parent,o,z) {
 export function addRoomFurniture(root,plan,o,n) {
   const batches=new Map(), g=place(root,o,datum(plan,n));
   const info=furnishRoom(o,n,(x,t,y,w,d,h,color,kind='box',rotation=0)=>{
-    const shape=kind==='pole'?pole:kind==='round'?oval:cube;
+    const shape=kind==='pole'?pole:kind==='round'?oval:kind==='seat'?seat:kind==='backrest'?backrest:cube;
     if (!batches.has(kind)) batches.set(kind,{shape,items:[]});
     dummy.position.set(x,y,-t);
     dummy.rotation.set(0,rotation,0);
@@ -101,11 +131,12 @@ function panel(parent,x,t,y,width,height,text,small='',options={}) {
 
 function board(parent,o,use) {
   const tv=use.fixture==='studio';
+  const stage=use.art==='recital'||use.art==='concert';
   const w=tv?o.depth*.5-.672:Math.min(o.depth-.99,3.23), h=tv?3.174:1.72;
   const screen=new THREE.Group();
   const t=tv?o.depth*.25+.295:o.depth*.5;
   const z=tv?3.305:use.ref==='labList'?2.825:2.775;
-  screen.position.set(-o.width/2+(tv?.461:.37),z,-t);
+  screen.position.set(-o.width/2+(tv?.461:stage?.48:.37),z,-t);
   screen.rotation.y=Math.PI/2;
   parent.add(screen);
   const map=displayTexture(use);
@@ -161,7 +192,7 @@ function liftDoors(group,o,n) {
   return t=>{for (const leaf of leaves) leaf.position.x=leaf.userData.side*(.406+.82*t);};
 }
 
-function makeRoom(root,plan,o,n) {
+function makeRoom(root,plan,o,n,studio) {
   const {g,info}=addRoomFurniture(root,plan,o,n);
   const w=o.clear;
   const leaf=new THREE.Group();
@@ -175,11 +206,21 @@ function makeRoom(root,plan,o,n) {
     block(leaf,-w*.32,.154+s*.084,1.067,.065,.068,.343,0xe0bf79);
     block(leaf,0,.155+s*.051,.21,w-.14,.016,.224,0xb79872);
   }
-  panel(g,o.door,-.103,2.67,w+.18,.437,info.use.title,
-    n+'F   /   '+(info.use.ref?'资料有记载 · 位置推定':'室内示意'),{res:512});
+  const note=info.use.scope==='room'?'房号有记录 · 楼层推定':
+    info.use.scope==='building'?'用途有记录 · 楼层推定':
+    info.use.scope==='shared'?'两种称呼 · 合并示意':
+    info.use.ref?'资料有记载 · 位置推定':'室内示意';
+  panel(g,o.door,-.103,2.67,w+.18,.437,info.use.title,n+'F   /   '+note,{res:512});
   const {mode}=info;
+  const unmount=studio?.install(g,info.use.art,o);
+  if(info.use.art==='exhibition') {
+    for(const s of [-1,1])
+      panel(g,-o.width/2+1.037,o.depth/2+s*.925,.945,.578,.186,
+        s<0?'拉坯作品':'皮雕作品','工作室  /  模拟展品',
+        {center:true,turn:Math.PI/2,res:320,color:'#253636'});
+  }
   let device;
-  if (['projection','computers','projector','mixer','trial','language','lesson','studio'].includes(mode)) {
+  if (['projection','computers','projector','mixer','trial','language','lesson','studio','concert','recital'].includes(mode)) {
     device=board(g,o,info.use);
   } else if (mode==='book') {
     device=block(g,-o.width/2+.779,o.depth*.56,1.21,.34,.112,.282,0xdcb16a);
@@ -192,22 +233,29 @@ function makeRoom(root,plan,o,n) {
         1.672,.023,.318,1.12-Math.cos(i)*.37,[0xc05745,0xf1be68,0x338a83,0x7e97ac][i%4]);
       bar.rotation.x=Math.sin(i)*.55;
     }
+  } else if (mode==='piano') {
+    const x=-o.width/2+.493, t=o.depth/2;
+    block(g,x,t,1.302,.171,.182,.04,0x3d4242);
+    block(g,x,t,1.401,.02,.02,.187,0xa07b43);
+    block(g,x+.081,t,1.489,.18,.02,.02,0xa07b43);
+    block(g,x+.168,t,1.487,.077,.662,.04,0x2c3130);
+    device=block(g,x+.168,t,1.464,.061,.64,.012,0xfff6d8,true);
   } else if (mode==='practice') {
     device=block(g,-o.width/2+.825,o.depth*.5,1.137,.07,.799,.496,0xb0834f);
   }
-  const fans=info.fans.map(([x,t,y])=>{
+  const fans=info.fans.map(([x,t,y,color=0xced1c7])=>{
     const axis=new THREE.Group();
     g.add(axis);
     axis.position.set(x,y,-t);
     for(let j=0;j<3;j++) {
       const a=j*2*Math.PI/3;
-      const blade=block(axis,Math.cos(a)*.35,Math.sin(a)*.35,0,.637,.137,.023,0xced1c7);
+      const blade=block(axis,Math.cos(a)*.35,Math.sin(a)*.35,0,.637,.137,.023,color);
       blade.rotation.set(.089,a,0,'YXZ');
     }
     return axis;
   });
   let lastOn;
-  return {g,info,leaf,o,n,show(on,anim,time) {
+  return {g,info,leaf,o,n,unmount,show(on,anim,time) {
     leaf.position.x=o.door+1.72*anim;
     if (on!==lastOn) {
       if (device) device.visible=mode==='book'?!on:on;
@@ -240,7 +288,7 @@ function dispose(group) {
     if (o.isInstancedMesh) o.dispose();
     if (o.isLight) o.dispose?.();
     if (!o.isMesh) return;
-    if (![cube,pole,oval].includes(o.geometry)) o.geometry.dispose();
+    if (![cube,pole,oval,seat,backrest].includes(o.geometry)) o.geometry.dispose();
     if (o.material!==matte) {
       o.material.map?.dispose();
       o.material.dispose();
@@ -266,19 +314,24 @@ export function roomService(root,walk,actor,events) {
     const {g,info,o,n}=item;
     lightRig.position.copy(g.position);
     lightRig.rotation.copy(g.rotation);
-    const {mode}=info, warm=mode==='trial'||mode==='lamps';
+    const {mode}=info, stage=mode==='concert'||mode==='recital';
+    const warm=mode==='trial'||mode==='lamps'||stage||mode==='piano';
+    const on=powered.has(token(o,n));
     for(let i=0;i<2;i++) {
       const lamp=lamps[i];
       lamp.position.set((i-.5)*o.width*.498,2.882,-o.depth*.5);
-      lamp.color.setHex(warm?0xffdca1:0xfff9f2);
+      lamp.color.setHex(mode==='recital'?0xfffaf4:warm?0xffdca1:0xfff9f2);
       lamp.distance=Math.min(9.6,o.depth*.711);
       lamp.intensity=Math.min(1,o.width*o.depth/113)*
-        (mode==='trial'?19:mode==='mixer'?3:mode==='studio'||mode==='photo'?5:10);
+        (mode==='trial'?19:mode==='mixer'?3:mode==='recital'?(on?12:15):stage?(on?6:10):mode==='dance'&&on?23:
+          mode==='studio'||mode==='photo'?5:10);
     }
     const spot=lamps[2];
-    spot.position.set(mode==='lamps'?-o.width*.19:-o.width*.5+6.39,2.22,-o.depth*.5);
-    spot.color.setHex(mode==='lamps'?0xffcd83:0xfff6ee);
-    spot.intensity=powered.has(token(o,n))?({lamps:32,photo:77,studio:37}[mode]||0):0;
+    const dx=mode==='piano'?.865:stage?3.194:6.39;
+    spot.position.set(mode==='lamps'?-o.width*.19:-o.width*.5+dx,
+      mode==='piano'?1.387:stage?3.059:2.22,-o.depth*.5);
+    spot.color.setHex(mode==='recital'?0xfff7e6:warm?0xffce8f:0xfff6ee);
+    spot.intensity=on?({lamps:32,photo:77,studio:37,concert:42,recital:29,piano:2.67,dance:66}[mode]||0):0;
   }
   function setDoor(o,n,p) {
     const id=token(o,n);
@@ -313,6 +366,11 @@ export function roomService(root,walk,actor,events) {
     if (!data) return;
     const {info}=data;
     if (!remote && distance(pos,info.point)>1.93) return;
+    if(info.mode==='clay'||info.mode==='leather') {
+      const studio=events.studio;
+      if (!studio) return;
+      return {title:keys[info.mode][+studio.saved(info.mode)],run:()=>studio.edit(info.mode)};
+    }
     const on=powered.has(id);
     return {title:keys[info.mode][+on],run:()=>{
       if (on) powered.delete(id); else powered.add(id);
@@ -373,7 +431,7 @@ export function roomService(root,walk,actor,events) {
       let item=cache.get(id);
       if (!item) {
         if (type==='room') {
-          item=makeRoom(root,plan,o,k);
+          item=makeRoom(root,plan,o,k,events.studio);
         } else {
           const g=place(root,o,datum(plan,k));
           item={g};
@@ -420,6 +478,7 @@ export function roomService(root,walk,actor,events) {
       if (active.has(id)) continue;
       item.g.visible=false;
       if (now-item.used>5500 || cache.size>45) {
+        item.unmount?.();
         dispose(item.g);
         cache.delete(id);
       }

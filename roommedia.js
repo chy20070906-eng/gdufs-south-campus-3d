@@ -95,7 +95,32 @@ function levels({g,color,rect,text},use) {
 export function displayTexture(use,monitor=false) {
   const c=surface(use.fixture==='studio' && !monitor?2:1),{g,rect,text,color,texture}=c;
   const f=use.fixture;
-  if (f==='studio') skyline(c,use);
+  if (use.art==='concert'||use.art==='recital') {
+    const concert=use.art==='concert';
+    rect(0,0,768,432,color(concert?'#1a2c45':'#611b32',concert?'#224d64':'#9f343b'));
+    const ink=concert?'#ecc077':'#ffd496';
+    for(let j=0;j<28;j++) {
+      g.strokeStyle=ink+'5d';g.lineWidth=1.55;g.beginPath();
+      g.ellipse(614,246,149+j*2.2,246-j*3,-.46+j*.034,0,Math.PI*2);g.stroke();
+    }
+    rect(53,66,68,5,ink);
+    text('德馨楼     /     '+(concert?'二楼':'A403'),53,116,25,ink);
+    text(concert?'舞台排练':'讲座演示',49,240,74);
+    text(concert?'灯光     ·     色彩     ·     空间':'声音与建筑空间',53,310,28,ink);
+    text('场景模拟',54,386,19,'#fff6df');
+  } else if (use.art && !monitor) {
+    rect(0,0,768,432,color('#f5f1e7','#e4d9c2'));
+    rect(437,0,331,432,'#8f4030');
+    rect(466,28,277,377,'#f5e9c8');
+    for(let j=0;j<11;j++) {
+      g.fillStyle=['#c35b3c','#145957','#223658','#d39f48'][j%4];
+      g.beginPath();g.arc(604,235,123-j*10,j%2?Math.PI:0,j%2?2*Math.PI:Math.PI);g.fill();
+    }
+    text(use.title,39,77,29,'#854530',361);
+    text('色彩与构成',37,208,56,'#153941',372);
+    text('对比    ·    平衡    ·    重复',40,270,25,'#56533e',362);
+    text('德馨楼    /    模拟投影',40,387,21,'#874830');
+  } else if (f==='studio') skyline(c,use);
   else if (f==='recording'||f==='broadcast') levels(c,use);
   else if (f==='photo') {
     rect(0,0,768,432,color('#354564','#171d2e'));

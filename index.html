@@ -201,6 +201,28 @@
     <div id="car-keys"></div>
     <small>设备位置和运行过程为互动示意</small>
   </dialog>
+  <dialog id="craft" aria-labelledby="craft-title">
+    <div class="travel-head">
+      <h2 id="craft-title">工作室</h2>
+      <form method="dialog"><button aria-label="放弃更改并关闭"><svg><use href="#close"/></svg></button></form>
+    </div>
+    <div class="craft-view">
+      <canvas id="craft-canvas" tabindex="0" aria-label="旋转作品" aria-describedby="craft-guide"></canvas>
+      <p id="craft-guide"></p>
+      <button id="craft-home">复位视角</button>
+    </div>
+    <div class="craft-controls">
+      <div id="craft-shape"></div>
+      <div id="craft-colors" role="group" aria-label="颜色"></div>
+      <output id="craft-info" aria-live="polite"></output>
+      <p>仅本次漫游保留。作品会同时放到一楼展厅，刷新后恢复样品。</p>
+      <div class="craft-actions">
+        <button id="craft-reset">恢复样品</button>
+        <button id="craft-export">导出作品</button>
+        <button id="craft-save">放入展厅</button>
+      </div>
+    </div>
+  </dialog>
   <dialog id="credits">
     <form method="dialog"><button aria-label="关闭"><svg><use href="#close"/></svg></button></form>
     <h2>资料与许可</h2>
@@ -221,6 +243,7 @@
     <p><b>从 A 座出发</b>　按住 W 穿过架空层，按 F 看向楼梯。自己走上台阶，在平台折返，或在梯口按 E 跟随上楼。C 座也可直穿。其他主入口走近后按 E 开门。</p>
     <p><b>在楼内探索</b>　按 L 选楼层和房间，按 E 开门，走进后按 Q 操作设备。电梯前按 E 选层。靠近部分座位按 E 坐下或起身。大会堂与 B8 可上台，在观众席按 Q 切换灯光。</p>
     <p><b>找房间与外梯</b>　按 L 搜 E508，进演播厅按 Q 切换布景，按 R 换机位，拖动环顾，按 E 返回。搜「湖岸」选 1F 走外梯，上楼后按 Q 沿外廊走进楼内。遇到同号房间，先看楼名。点 ↗ 查看资料。</p>
+    <p><b>艺术楼工作室</b>　按 L 搜「拉坯」或「皮雕」，进屋按 Q 制作。可导出 GLB 或放在一楼展厅，进展厅按 R 近看。刷新后恢复样品。</p>
     <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。E、F、G 可穿向内院。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
     <p><b>转身与行走</b>　WASD 移动，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除。F 面向入口、楼梯或房门。手机左下摇杆行走，滑动转头，轻触相应按钮互动。</p>
     <p><b>骑行与拍照</b>　地图点「骑行」再按 E，W 前进、S 刹车、A D 转向，按 E 下车。T 切换光照，H 隐藏界面，P 保存照片。室内和通行路线均为示意，不能用于实地导航。</p>
