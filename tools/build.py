@@ -16,6 +16,7 @@ from geometry import (ROOT, DATA, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU,
                       edges, loop, normal, entrance, inside)
 import grounds
 import interiors
+import lakefront
 import landmarks
 import auditoria
 import bicycles
@@ -295,7 +296,8 @@ def building(f, rings, arcades):
             if not low:
                 roof.beam(a,cut,.38,h+.35,.49,"Tile",.15)
             if key=="lab" and r==0 and i==9:
-                lab_front(group,f,a,b,h)
+                lab_front(group,f,a,b,h,plan["gallery"])
+                lakefront.facade(group,f,a,b,plan)
                 continue
             overhang = 2.35 if key in ("lab","hall","library") else .75
             roof.beam(a,cut,overhang,edge_h-.17-(.4 if low else 0),.46,
@@ -392,8 +394,9 @@ def lake(group, f, rings):
     m = Mesh()
     m.prism(rings, .01, .11, "Bank", "Water")
     for a, b in edges(rings[0]):
-        m.beam(a, b, .94, .07, .13, "Bank", .3)
-    m.object(group, "语心湖", f, "OSM 水域 · 水位、岸线细节占位")
+        if not grounds.lab_bank(m,a,b):
+            m.beam(a, b, .94, .07, .13, "Bank", .3)
+    m.object(group, "语心湖", f, "OSM 水域 · 校方照片可见临湖草坡。水位、坡度与植物分布占位。")
 
 
 # A display plinth around the selected objects, NOT a campus boundary.

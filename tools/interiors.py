@@ -43,7 +43,13 @@ def shell(m, plan, rings, base, height):
     m.prism(upper,height-.67,height,base,"Roof")
     def faces(ring,k):
         for i,(a,b) in enumerate(edges(ring)):
-            if key=="library" and k==0 and i==8:
+            gate=plan.get("gallery",{}).get("gate")
+            if gate and k==0 and i==gate["edge"]:
+                p=loop([gate["center"]])[0]
+                half=(b-a).normalized()*gate["width"]*.5
+                yield i,a,p-half,plan["count"]
+                yield i,p+half,b,plan["count"]
+            elif key=="library" and k==0 and i==8:
                 c=upper[0][-1]
                 yield i,a,c,plan["count"]
                 yield i,c,b,terrace["low"]
@@ -290,6 +296,9 @@ def enclosure(m,room,plan,n):
         x=(j/columns-.5)*(w-.21)
         f.box(x,-d,z,.117,.153,h,"Aluminium")
         f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
+    if room["uses"][n-room["first"]].get("ref") == "labList":
+        # The lab ceiling and lighting patterns are part of the room fit-out.
+        return
     for j in range(2):
         f.box(0,-d*(.24+.48*j),z+h-.043,w-1,.051,.09,"Aluminium")
         for k in (-.31,0,.31):

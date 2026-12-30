@@ -145,6 +145,15 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #mini b { position:absolute; display:flex; align-items:center; justify-content:center; gap:4px; bottom:10px; background:#154e46ed; color:white; font-size:12px; padding:4px 10px; border-radius:14px }
 #mini b svg { width:14px; height:14px }
 #mini b kbd { border:0; color:#fff; background:#ffffff28; font-size:10px }
+#hud.room-camera #aim,#hud.room-camera #guide { display:none }
+#hud.room-camera #mini { width:auto; aspect-ratio:auto; border-radius:14px; background:transparent; border:0; padding:0 }
+#hud.room-camera #miniature,#hud.room-camera #mini span { display:none }
+#hud.room-camera #mini b { position:static; padding:8px 12px }
+#hud.room-camera #actionbar { bottom:56px }
+@media(max-width:720px),(max-height:530px) {
+  #hud.room-camera #actionbar { bottom:98px }
+  #hud.room-camera #mini b { padding:8px }
+}
 #mini:hover b { background:#0c6859 }
 #arrived { background:#144b45ed; color:white; position:absolute; top:var(--pad); left:50%; transform:translateX(-50%); border-radius:24px; padding:9px 14px; font-size:13px; white-space:nowrap }
 #travel { width:min(96vw,calc(100dvh + 13px),835px); min-width:min(94vw,278px); max-width:none; max-height:96dvh; padding:15px 19px 12px; border-radius:22px; overflow:auto; overscroll-behavior:contain }
@@ -235,26 +244,40 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #level-tools kbd { font-size:11px; padding:2px 5px; color:inherit; background:#ffffff20; border-color:#ffffff32 }
 #level-tools #device { background:#175c51 }
 #places[aria-expanded=true]+#level-tools { visibility:hidden }
-#floors { width:min(94vw,863px); max-height:94dvh; padding:20px 22px; overflow:auto; overscroll-behavior:contain }
+#floors { width:min(95vw,978px); max-height:95dvh; padding:20px 22px; overflow:auto; overscroll-behavior:contain }
 .floor-toolbar,.floor-body,#floor-tabs,.floor-key { display:flex; gap:9px; align-items:center }
-.floor-toolbar { margin:16px 0; gap:18px; flex-wrap:wrap }
+.floor-toolbar { margin:16px 0; gap:12px; flex-wrap:wrap }
+.room-search { margin:0; flex:1 0 213px; padding:9px 12px; height:40px; border-color:#d2ded8 }
+.room-search input { min-width:0; font-size:14px }
+.room-search svg { flex:none }
 #floor-site { background:#f2f5f2; padding:9px 14px; font:600 14px system-ui,sans-serif; border-radius:9px; border:1px solid #cddcd4; color:var(--pine) }
 #floor-tabs button { width:46px; height:39px; border:1px solid #d4e0d9; font:650 15px system-ui }
 #floor-tabs button[aria-pressed=true] { background:var(--pine); color:white }
-.floor-body { align-items:stretch; display:grid; grid-template-columns:minmax(0,1fr) 218px; gap:14px }
-.floor-chart { background:#f7faf7; border:1px solid #d8dfd9; border-radius:14px; overflow:hidden; display:grid; align-content:center }
-#floor-diagram { width:100%; height:auto; position:static; touch-action:manipulation; cursor:default }
+.floor-body { align-items:stretch; display:grid; grid-template-columns:minmax(0,1fr) 269px; gap:14px }
+.floor-chart { background:#f7faf7; border:1px solid #d8dfd9; border-radius:14px; overflow:hidden; display:grid; grid-template-rows:auto 1fr auto; align-items:center }
+.floor-tools { padding:8px 10px; display:flex; gap:5px; align-items:center; border-bottom:1px solid #dfe8e1 }
+.floor-tools strong { margin-right:auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:13px; color:#264939 }
+.floor-tools small { flex:none; color:#647e74; font-size:12px; margin-right:7px }
+.floor-tools button { height:31px; min-width:32px; padding:3px 7px; border:1px solid #d4e0d9; font-size:12px; background:white }
+.floor-tools button:disabled { opacity:.46; cursor:default }
+.floor-tools button svg { width:14px;height:14px }
+#floor-diagram { display:block; width:100%; height:auto; position:static; touch-action:none; cursor:default; margin:auto }
 .floor-key { gap:15px; justify-content:center; font-size:12px; padding:8px 6px 12px; color:#476456 }
 .floor-key span::before { content:''; display:inline-block; vertical-align:middle; width:9px; height:9px; border-radius:50%; margin-right:4px; background:#b36531 }
 .floor-key span:nth-child(2)::before { background:#32705e }
 .floor-key span:nth-child(3)::before { background:#445f98 }
 .floor-key span:nth-child(4)::before { background:#de4853 }
-#floor-stops { display:grid; align-content:start; gap:4px; max-height:min(385px,56dvh); overflow:auto }
+#floor-stops { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:4px; max-height:min(451px,60dvh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
 #floor-stops button { padding:8px 9px; font-size:13px; text-align:left; justify-content:start; color:#29463c; line-height:1.35 }
-#floor-stops button.hot { background:#e6efe9 }
+#floor-stops button.hot { background:#e2f1e9; box-shadow:inset 0 0 0 1px #b5cfbf }
+#floor-stops .stop-title { min-width:0; font-weight:600; overflow-wrap:anywhere }
+#floor-stops .stop-title small { display:block; margin-top:3px; font-size:11px; color:#586d65; font-weight:400 }
+#floor-stops .stop-title .match-site { margin:0 0 3px; color:#297266; font-weight:600 }
+#floor-stops .stop-links { display:flex; flex-direction:column; gap:2px }
+#floor-stops p { font-size:13px; color:#5d776c; margin:10px }
 #floor-stops>div { display:flex; gap:2px }
 #floor-stops>div button { flex:1; min-width:0 }
-#floor-stops>div a { display:grid; place-items:center; width:31px; flex:none; border-radius:8px; background:#edf4ef; font-size:17px }
+#floor-stops>div a { display:grid; place-items:center; width:32px; min-height:29px; flex:1; border-radius:8px; background:#edf4ef; font-size:17px }
 #floor-stops>div a:hover { background:#dcece0 }
 #floor-stops b { display:grid; place-items:center; color:white; width:27px; flex:0 0 27px; height:27px; font:600 12px system-ui; border-radius:50% }
 #floor-tip { font-size:12px; line-height:1.6; margin:13px 0 7px }
@@ -264,21 +287,46 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #car-keys button:disabled { background:#f4f5f4;color:#85978c;cursor:default }
 #lift-dialog small { color:#688174 }
 #lift-dialog .travel-head { margin-bottom:13px }
+@media (min-width:661px) and (max-width:900px) {
+  .floor-toolbar { gap:8px; margin:11px 0 }
+  #floors { padding:14px }
+  #floor-tabs { gap:4px }
+  #floor-tabs button { width:34px; height:37px; font-size:13px }
+  #floor-site { padding:9px;font-size:13px }
+  .floor-body { grid-template-columns:minmax(0,1fr) 233px;gap:8px }
+  #floor-stops { max-height:min(364px,58dvh) }
+  .room-search { flex-basis:185px }
+  .room-search input { font-size:12px }
+}
 @media (max-width:660px) {
   #floors { padding:15px }
   .floor-toolbar { gap:8px;margin:11px 0 }
+  .room-search { flex:1 0 100%; height:37px; padding:6px 9px }
+  .room-search input { font-size:16px }
+  #floor-site { font-size:13px; padding:8px; min-width:0; max-width:100% }
+  .floor-tools { padding:5px;gap:3px }
+  .floor-tools strong { font-size:12px }
+  .floor-tools small { margin-right:1px; font-size:10px }
   #floor-tabs { gap:5px }
   #floor-tabs button { width:37px; height:34px; font-size:13px }
   .floor-body { grid-template-columns:1fr; gap:7px }
   #floor-stops { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; max-height:27dvh }
   #floor-stops button { font-size:12px; padding:5px; min-height:40px; border:1px solid #e6efe9; gap:6px }
   #floor-stops b { width:23px; height:23px; flex-basis:23px; font-size:11px }
+  #floor-stops>div a { width:27px; min-height:32px; font-size:15px }
+  #floor-stops .stop-title small { font-size:10px }
+  #floor-stops .stop-title { font-size:11px }
+  #floor-tip { margin:8px 0 4px; font-size:11px }
   .floor-key { font-size:10px;gap:8px }
   #level-tools { top:calc(var(--pad) + 57px); max-width:calc(100% - 135px) }
   #level-tools button { font-size:12px; padding:8px; border-radius:10px; gap:5px }
   #level-tools kbd { display:none }
   #places { max-width:calc(100vw - 132px - var(--pad)) }
   .where small,.where strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+}
+@media (max-width:384px) {
+  #floor-stops { grid-template-columns:1fr;max-height:29dvh }
+  #floor-stops .stop-title { font-size:12px }
 }
 @media (any-pointer:coarse) {
   #level-tools kbd { display:none }

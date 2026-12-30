@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three/build/three.module.min.js';
 import {at, local, datum, useAt, distance, containsFrame, facing} from './space.mjs';
 import {furnishRoom} from './roomkit.mjs';
+import {displayTexture} from './roommedia.js';
 
 const cube=new THREE.BoxGeometry();
 const pole=new THREE.CylinderGeometry(.5,.5,1,12);
@@ -12,6 +13,9 @@ const keys={
   computers:['启动电脑','关闭电脑'],lamps:['点亮阅览灯','熄灭阅览灯'],
   gallery:['切换展画','还原展画'],practice:['打开琴谱架','收起琴谱架'],
   book:['取下样书','放回样书'],
+  lesson:['开启授课预览','结束授课预览'],language:['开启语言终端','关闭语言终端'],
+  studio:['切入虚拟布景','切回绿幕'],photo:['开启摄影灯','关闭摄影灯'],
+  mixer:['开启模拟信号','关闭模拟信号'],trial:['开始庭审演示','结束庭审演示'],
 };
 
 function place(parent,o,z) {
@@ -37,15 +41,18 @@ export function addRoomFurniture(root,plan,o,n) {
   g.name=n+'F · '+info.use.title+' · '+o.key;
   g.userData.entrance=plan.id;
   for (const [key,{shape,items}] of batches) {
-    const material=key==='display'?new THREE.MeshLambertMaterial({emissive:0x000000}):matte;
+    const powered=key==='monitor'||key==='status';
+    const material=powered || key==='lamp' || key==='softbox' ? new THREE.MeshBasicMaterial() :
+      key==='display'?new THREE.MeshLambertMaterial():matte;
     const mesh=new THREE.InstancedMesh(shape,material,items.length);
     mesh.name=g.name;
     for (const [i,[matrix,color]] of items.entries()) {
       mesh.setMatrixAt(i,matrix);
-      mesh.setColorAt(i,new THREE.Color(color));
+      // Node exports the unpowered surfaces to Blender without a canvas.
+      mesh.setColorAt(i,new THREE.Color(powered && typeof document!=='undefined'?0xffffff:color));
     }
     mesh.castShadow=mesh.receiveShadow=true;
-    if (key==='display') info.display=material;
+    if (material!==matte) info[key]=material;
     g.add(mesh);
   }
   return {g,info};
@@ -93,40 +100,15 @@ function panel(parent,x,t,y,width,height,text,small='',options={}) {
 }
 
 function board(parent,o,use) {
-  const w=Math.min(o.depth-.99,3.23), h=1.72;
+  const tv=use.fixture==='studio';
+  const w=tv?o.depth*.5-.672:Math.min(o.depth-.99,3.23), h=tv?3.174:1.72;
   const screen=new THREE.Group();
-  screen.position.set(-o.width/2+.37,2.775,-o.depth/2);
+  const t=tv?o.depth*.25+.295:o.depth*.5;
+  const z=tv?3.305:use.ref==='labList'?2.825:2.775;
+  screen.position.set(-o.width/2+(tv?.461:.37),z,-t);
   screen.rotation.y=Math.PI/2;
   parent.add(screen);
-  const c=document.createElement('canvas');
-  c.width=1024;c.height=544;
-  const g=c.getContext('2d');
-  const grad=g.createLinearGradient(0,0,980,542);
-  grad.addColorStop(0,'#eaf2f3');
-  grad.addColorStop(1,'#fbfcfa');
-  g.fillStyle=grad;
-  g.fillRect(0,0,1024,544);
-  g.fillStyle='#175866';
-  g.fillRect(0,0,1024,78);
-  g.font='600 30px system-ui, sans-serif';
-  g.fillStyle='white';
-  g.fillText('大学城校区    /    漫游演示',54,51);
-  g.fillStyle='#194450';
-  g.font='700 55px system-ui, sans-serif';
-  g.fillText(use.kind==='court'?'模拟法庭  ·  陈述练习':use.title,55,182,922);
-  g.fillStyle='#bd7645';
-  g.fillRect(56,219,96,6);
-  g.font='600 41px system-ui, sans-serif';
-  g.fillText('How do I get to the library?',56,320);
-  g.fillStyle='#3e545a';
-  g.font='33px system-ui, sans-serif';
-  g.fillText('穿过钟楼前庭，从语心广场找图书馆。',56,390);
-  g.font='25px system-ui, sans-serif';
-  g.fillText('校园英语    /    示意课件',57,493);
-  g.fillStyle='#205d66';
-  for(let i=0;i<11;i++)g.fillRect(829+i*11,481-(i%3)*12,5,12+12*(i%3));
-  const map=new THREE.CanvasTexture(c);
-  map.colorSpace=THREE.SRGBColorSpace;
+  const map=displayTexture(use);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}));
   face.position.y=-h/2;
   screen.add(face);
@@ -144,6 +126,26 @@ function tagStair(group,plan,o,n) {
   if (n<plan.count) {
     panel(group,0,o.depth-.124,plan.pitch*.5+.59,1.67,.57,n+' F    →    '+(n+1)+' F',
       '半层平台   /   向右折返',{center:true,res:384});
+  }
+}
+
+function tagGallery(group,plan,n) {
+  const frame=plan.gallery.frame;
+  const t=plan.gallery.gate.at;
+  const opt={turn:Math.PI/2,center:true,color:'#153e52',accent:'#9adfea'};
+  panel(group,.228,t,3.103,3.024,.564,'崇实楼    '+n+'F','外廊入口   /   通道示意',opt);
+  panel(group,-.248,t,3.103,3.024,.564,'语心湖    ·    外廊',
+    n+'F    /    通道示意',{...opt,turn:-opt.turn});
+  for(const stair of plan.gallery.stairs.slice(1)) {
+    const [,base]=local(frame,stair.point);
+    for(const up of [false,true]) {
+      if(n===(up?stair.high:stair.low))continue;
+      const s=base+(up?-1.076:stair.run+1.076);
+      panel(group,.225,s,.714,1.801,.436,n+'F    '+(up?'↑':'↓')+'    '+(n+(up?1:-1))+'F',
+        stair.name+'梯  /  示意',opt);
+      // The arrows face occupants coming perpendicular to the window wall.
+      panel(group,.225,s,3.272,2.074,.372,s<t?'楼内入口    →':'←    楼内入口','',opt);
+    }
   }
 }
 
@@ -177,7 +179,7 @@ function makeRoom(root,plan,o,n) {
     n+'F   /   '+(info.use.ref?'资料有记载 · 位置推定':'室内示意'),{res:512});
   const {mode}=info;
   let device;
-  if (mode==='projection'||mode==='computers'||mode==='projector') {
+  if (['projection','computers','projector','mixer','trial','language','lesson','studio'].includes(mode)) {
     device=board(g,o,info.use);
   } else if (mode==='book') {
     device=block(g,-o.width/2+.779,o.depth*.56,1.21,.34,.112,.282,0xdcb16a);
@@ -204,17 +206,30 @@ function makeRoom(root,plan,o,n) {
     }
     return axis;
   });
-  let readingLight;
-  if (mode==='lamps') {
-    readingLight=new THREE.PointLight(0xffcd83,0,10,2);
-    readingLight.position.set(-o.width*.19,1.77,-o.depth*.45);
-    g.add(readingLight);
-  }
+  let lastOn;
   return {g,info,leaf,o,n,show(on,anim,time) {
     leaf.position.x=o.door+1.72*anim;
-    if (device) device.visible=mode==='book'?!on:on;
-    if (info.display) info.display.emissive.setHex(on?mode==='lamps'?0xffe9aa:0x449bdc:0);
-    if (readingLight) readingLight.intensity=on?32:0;
+    if (on!==lastOn) {
+      if (device) device.visible=mode==='book'?!on:on;
+      if (info.monitor) {
+        if(on && !info.monitor.map) {
+          info.monitor.map=displayTexture(info.use,true);
+          info.monitor.needsUpdate=true;
+        }
+        info.monitor.color.setHex(on?0xffffff:0x0e171b);
+        // Disable the simulated signal when powered down. Do not leave a
+        // faint copy of the chart on the panel when cycling Q repeatedly.
+        if(!on && info.monitor.map) {
+          info.monitor.map.dispose();
+          info.monitor.map=null;
+          info.monitor.needsUpdate=true;
+        }
+      }
+      if (info.status) info.status.color.setHex(on?0xff4c30:0x522b27);
+      if (info.softbox) info.softbox.color.setHex(on?0xffffff:0x646a75);
+      if (info.display) info.display.emissive.setHex(on?mode==='lamps'?0xffe9aa:0x449bdc:0);
+      lastOn=on;
+    }
     if (on) for (const axis of fans) axis.rotation.y=time*.004;
   }};
 }
@@ -239,6 +254,32 @@ function dispose(group) {
 export function roomService(root,walk,actor,events) {
   const cache=new Map(), open=new Set(), powered=new Set(), moving=new Map();
   const token=(o,n)=>o.key+'@'+n;
+  // Reuse the same three lights for the occupied room. Creating lights in
+  // every nearby classroom recompiles shaders when the cache changes size.
+  const lightRig=new THREE.Group();
+  const lamps=[0,1,2].map(i=>new THREE.PointLight(0xffffff,0,9,i===2?2:1.07));
+  lightRig.add(...lamps);
+  root.add(lightRig);
+  function illuminate(item) {
+    lightRig.visible=!!item;
+    if(!item)return;
+    const {g,info,o,n}=item;
+    lightRig.position.copy(g.position);
+    lightRig.rotation.copy(g.rotation);
+    const {mode}=info, warm=mode==='trial'||mode==='lamps';
+    for(let i=0;i<2;i++) {
+      const lamp=lamps[i];
+      lamp.position.set((i-.5)*o.width*.498,2.882,-o.depth*.5);
+      lamp.color.setHex(warm?0xffdca1:0xfff9f2);
+      lamp.distance=Math.min(9.6,o.depth*.711);
+      lamp.intensity=Math.min(1,o.width*o.depth/113)*
+        (mode==='trial'?19:mode==='mixer'?3:mode==='studio'||mode==='photo'?5:10);
+    }
+    const spot=lamps[2];
+    spot.position.set(mode==='lamps'?-o.width*.19:-o.width*.5+6.39,2.22,-o.depth*.5);
+    spot.color.setHex(mode==='lamps'?0xffcd83:0xfff6ee);
+    spot.intensity=powered.has(token(o,n))?({lamps:32,photo:77,studio:37}[mode]||0):0;
+  }
   function setDoor(o,n,p) {
     const id=token(o,n);
     if (moving.has(id)) return;
@@ -260,6 +301,10 @@ export function roomService(root,walk,actor,events) {
   }
   function current(pos) {
     return !actor.flight && visibleRooms(actor.level,pos)[0];
+  }
+  function views(o) {
+    if (!o) return [];
+    return cache.get(token(o,actor.level))?.info.views || [];
   }
   function deviceAction(pos,remote=false) {
     const room=current(pos);
@@ -285,7 +330,7 @@ export function roomService(root,walk,actor,events) {
         return {title:'乘坐'+car.name,run:()=>events.lift(plan,car)};
     }
     const under=actor.approach(pos);
-    if (under) return {title:'沿楼梯'+(under.up?'上':'下')+'至 '+under.target+'F',run:()=>events.guide(under)};
+    if (under) return {title:(under.core.straight?'沿外梯':'沿楼梯')+(under.up?'上':'下')+'至 '+under.target+'F',run:()=>events.guide(under)};
     for (const o of plan.rooms) {
       if (!useAt(o,n)) continue;
       const [x,t]=local(o,pos);
@@ -306,10 +351,11 @@ export function roomService(root,walk,actor,events) {
     }
   }
 
-  function update(pos,now,ride,reduceMotion) {
+  function update(pos,now,ride,reduceMotion,software=false) {
     const active=new Set();
     let animate=false;
     const n=actor.level;
+    const occupied=current(pos);
     for (const [id,state] of moving) {
       const t=reduceMotion?1:Math.min(1,(now-state.start)/490);
       state.progress=t*t*(3-2*t);
@@ -333,6 +379,7 @@ export function roomService(root,walk,actor,events) {
           item={g};
           if (type==='lift') item.slide=liftDoors(g,o,k);
           if (type==='stair') tagStair(g,plan,o,k);
+          if (type==='gallery') tagGallery(g,plan,k);
         }
         cache.set(id,item);
       }
@@ -344,8 +391,14 @@ export function roomService(root,walk,actor,events) {
         let amount=open.has(id)?1:0;
         if (state) amount=state.closing?1-state.progress:state.progress;
         const isOn=powered.has(id);
-        if (isOn && item.info.fans.length && !reduceMotion && containsFrame(o,pos,1.63)) animate=true;
-        item.show(isOn,amount,reduceMotion?0:now);
+        // On CPU WebGL keep doorways and room signs in the corridor.
+        // Do not redraw thousands of desks inside other closed rooms.
+        if(software) for (const child of item.g.children) {
+          if(child.isInstancedMesh) child.visible=!occupied || occupied===o || amount>0;
+        }
+        const spin=!reduceMotion && !software && isOn && containsFrame(o,pos,1.63);
+        if (spin && item.info.fans.length) animate=true;
+        item.show(isOn,amount,spin?now:0);
       }
     }
     for (const plan of walk.storeys) {
@@ -353,6 +406,8 @@ export function roomService(root,walk,actor,events) {
         actor.flight?new Set([actor.flight.lower,actor.flight.lower+1]):[n];
       for (const k of visibleLevels) {
         if (k>plan.count) continue;
+        if(plan.gallery && k>1 && distance(pos,plan.gallery.gate.center)<58)
+          ensure({...plan.gallery.frame,key:plan.id+'Gallery'},plan,k,'gallery');
         for (const c of plan.cores) if (distance(pos,c.point)<58) ensure(c,plan,k,'stair');
         for (const o of plan.lifts) if (distance(pos,o.point)<31) ensure(o,plan,k,'lift');
         for (const o of plan.rooms) {
@@ -360,6 +415,7 @@ export function roomService(root,walk,actor,events) {
         }
       }
     }
+    illuminate(occupied && cache.get(token(occupied,n)));
     for (const [id,item] of cache) {
       if (active.has(id)) continue;
       item.g.visible=false;
@@ -370,7 +426,7 @@ export function roomService(root,walk,actor,events) {
     }
     return moving.size>0 || animate;
   }
-  return {action,deviceAction,update,current,
+  return {action,deviceAction,update,current,views,
     isOpen:o=>open.has(token(o,actor.level)),isOn:o=>powered.has(token(o,actor.level))};
 }
 

@@ -94,7 +94,7 @@ function inscriptions(group,id) {
 function addDoor(parent, title, caption, width=4.8) {
   const board = plaque(title,caption);
   const lab=parent.userData.entrance==='lab';
-  board.position.set(0,lab?3.39:3.61,lab?4.88:2.57);
+  board.position.set(0,lab?3.48:3.61,lab?6.971:2.57);
   if (['library','art','hall'].includes(parent.userData.entrance)) {
     board.scale.set(.62,.71,1);
     board.position.set(0,3.56,.292);

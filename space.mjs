@@ -22,6 +22,7 @@ export const facing=([x,y])=>Math.atan2(-x,y);
 export const aim=(p,q)=>facing([q[0]-p[0],q[1]-p[1]]);
 export const datum=(plan,n)=>plan.base+(n-1)*plan.pitch;
 export const useAt=(room,n)=>room.uses[n-room.first];
+export const galleryEntrance=plan=>at(plan.gallery.frame,-2.48,plan.gallery.gate.at);
 export const outlineAt=(f,plan,n)=>plan?.terrace && n>plan.terrace.low?plan.terrace.upper:f.outer;
 
 export function venueStops(plan) {
@@ -39,6 +40,7 @@ export function venueStops(plan) {
 
 export function guards(o) {
   const p=(x,t)=>at(o,x,t), w=o.width/2;
+  if(o.straight) return [[p(-w,0),p(-w,o.run)], [p(w,0),p(w,o.run)]];
   // Side and back rails keep the flight apart from the surrounding floor.
   // The central rail stops short of the far wall to allow a full U-turn.
   return [[p(-w,0),p(-w,o.depth)], [p(w,0),p(w,o.depth)],

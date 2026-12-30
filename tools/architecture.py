@@ -587,7 +587,7 @@ def lab_gallery(f,h,double):
                 sub.rail(z,4.49,"Steel",1.05,1.41,True)
 
 
-def lab_front(group,feature,a,b,h):
+def lab_front(group,feature,a,b,h,access):
     """Model the changing widths in the 57th anniversary album's lake views."""
     wall,walks,roof=Mesh(),Mesh(),Mesh()
     f,g,r=Face(wall,a,b),Face(walks,a,b),Face(roof,a,b)
@@ -602,7 +602,8 @@ def lab_front(group,feature,a,b,h):
     for i,(left,right) in enumerate(zip(modules,modules[1:])):
         x=(left[1]+right[0])*.5
         gap=right[0]-left[1]
-        lab_gallery(g.offset(x,0,gap),h,i in (1,2))
+        if i!=2:
+            lab_gallery(g.offset(x,0,gap),h,i==1)
         canopy=r.offset(x,0,gap)
         canopy.box(0,1.12,h-.41,gap,2.32,.70,"Rim")
         canopy.box(0,5.41,h-.41,gap,1.56,.70,"Rim")
@@ -611,6 +612,9 @@ def lab_front(group,feature,a,b,h):
         # Stand the piers clear of the model approaches to the bridges.
         for k in range(5):
             t=(k-2)*gap*.166-(2.42 if i==0 else 0)
+            if i==2:
+                foot=loop([access["towers"][k]])[0]
+                t=(foot-canopy.o).dot(canopy.u)
             canopy.column(t,5.29,.02,.375,h-.37,"Porcelain",14)
             canopy.column(t,5.29,.03,.402,.26,"Stone",14)
             collider(canopy.at(t,5.29),.403,"实验楼圆柱")

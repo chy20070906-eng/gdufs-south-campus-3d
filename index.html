@@ -110,6 +110,7 @@
       <div id="level-tools">
         <button id="floor-picker" aria-haspopup="dialog" title="楼层地图与传送 (L)"><svg><use href="#steps"/></svg><span>楼层地图</span><kbd>L</kbd></button>
         <button id="device" title="操作室内设备 (Q)" hidden></button>
+        <button id="room-view" title="切换室内机位 (R)" hidden><span>切换机位</span><kbd>R</kbd></button>
       </div>
       <div id="destinations" class="card" hidden>
         <h2>前往示意入口</h2>
@@ -171,15 +172,24 @@
     <div class="floor-toolbar">
       <select id="floor-site" aria-label="选择建筑"></select>
       <div id="floor-tabs" role="group" aria-label="选择楼层"></div>
+      <label class="room-search"><svg><use href="#search"/></svg>
+        <input type="search" id="floor-find" autocomplete="off" placeholder="全区找房号或用途，如 E508" aria-label="按房号或用途跨楼搜索" aria-controls="floor-stops">
+      </label>
     </div>
     <div class="floor-body">
       <div class="floor-chart">
-        <canvas id="floor-diagram" width="1024" height="632" aria-label="楼层示意，点彩色房间或楼梯可前往。也可从旁边的列表选择。"></canvas>
+        <div class="floor-tools">
+          <strong id="floor-caption"></strong><small id="floor-count" role="status"></small>
+          <button id="floor-minus" type="button" title="缩小" aria-label="缩小楼层图"><svg><use href="#minus"/></svg></button>
+          <button id="floor-full" type="button" title="恢复完整楼层图">全图</button>
+          <button id="floor-plus" type="button" title="放大" aria-label="放大楼层图"><svg><use href="#plus"/></svg></button>
+        </div>
+        <canvas id="floor-diagram" tabindex="0" width="1120" height="642" aria-label="楼层示意，点彩色房间或楼梯可前往。滚轮或双指缩放，拖动或用方向键平移。也可从列表选择。"></canvas>
         <div class="floor-key"><span>楼梯</span><span>房间</span><span>电梯</span><span>你在这里</span></div>
       </div>
       <div id="floor-stops"></div>
     </div>
-    <p id="floor-tip"></p>
+    <p id="floor-tip" role="status"></p>
     <a class="atlas-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
   </dialog>
   <dialog id="lift-dialog" aria-labelledby="car-name">
@@ -198,6 +208,7 @@
     <h3>哪些信息有依据？</h3>
     <p>建筑轮廓、内院、水面与道路中心线来自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>。<a href="./data/campus.json" target="_blank" rel="noopener">平面数据</a>与<a href="./data/walk.json" target="_blank" rel="noopener">漫游数据</a>按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 开放。楼名与相对顺序另参考<a href="https://gwkszx.gdufs.edu.cn/jtzy/jtzn.htm" target="_blank" rel="noopener">校考试中心交通指南</a>。</p>
     <p>立面参考<a href="https://news.gdufs.edu.cn/info/1002/94365.htm" target="_blank" rel="noopener">校方航拍</a>，楼名和过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。A、C 座有架空层。校方记录 B 座五层楼顶有四面墙钟。楼层地图的「有记录」只表示资料提及该房间、用途或建设项目。</p>
+    <p>崇实楼参考<a href="https://etr.gdufs.edu.cn/info/1214/7267.htm" target="_blank" rel="noopener">校方实验室列表</a>和<a href="https://etr.gdufs.edu.cn/info/1214/7257.htm" target="_blank" rel="noopener">类型照片</a>。房间面积与容量按资料标示，座位数与具体陈设均为模拟。临湖外梯和平台参考<a href="https://hqc.gdufs.edu.cn/info/1029/1929.htm" target="_blank" rel="noopener">语心湖畔</a>。</p>
     <p>塔位、桥位、建筑高度、未见立面、门位、房间位置、设备与绿化均有推定。场景中的乘梯和骑行仅为模拟。底板不代表校界，请勿按模型实地导航。鸟瞰中点建筑、楼层地图中点 ↗ 可查资料。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
@@ -209,6 +220,7 @@
     <div class="help-options"><button id="sound" aria-pressed="false">开启音效 (V)</button><button id="compose">取景模式 (H)</button></div>
     <p><b>从 A 座出发</b>　按住 W 穿过架空层，按 F 看向楼梯。自己走上台阶，在平台折返，或在梯口按 E 跟随上楼。C 座也可直穿。其他主入口走近后按 E 开门。</p>
     <p><b>在楼内探索</b>　按 L 选楼层和房间，按 E 开门，走进后按 Q 操作设备。电梯前按 E 选层。靠近部分座位按 E 坐下或起身。大会堂与 B8 可上台，在观众席按 Q 切换灯光。</p>
+    <p><b>找房间与外梯</b>　按 L 搜 E508，进演播厅按 Q 切换布景，按 R 换机位，拖动环顾，按 E 返回。搜「湖岸」选 1F 走外梯，上楼后按 Q 沿外廊走进楼内。遇到同号房间，先看楼名。点 ↗ 查看资料。</p>
     <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。E、F、G 可穿向内院。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
     <p><b>转身与行走</b>　WASD 移动，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除。F 面向入口、楼梯或房门。手机左下摇杆行走，滑动转头，轻触相应按钮互动。</p>
     <p><b>骑行与拍照</b>　地图点「骑行」再按 E，W 前进、S 刹车、A D 转向，按 E 下车。T 切换光照，H 隐藏界面，P 保存照片。室内和通行路线均为示意，不能用于实地导航。</p>

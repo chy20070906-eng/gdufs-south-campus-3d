@@ -74,9 +74,22 @@ def arch_bridge(m,a,b):
             pts=[point(t,d,lo-.23),point(u,d,hi-.23),point(u,d,hi),point(t,d,lo)]
             quad(*(pts if side>0 else pts[::-1]),"Stone")
             if depth:
-                d+=side*.025
-                pts=[point(t,d,l),point(u,d,r),point(u,d,r+.19),point(t,d,l+.19)]
+                # Slightly projecting individual arch stones. The joints
+                # diverge towards the extrados, even at the springings.
+                d+=side*.033
+                run=(u-t)*n
+                dz=r-l
+                scale=.207/math.hypot(run,dz)
+                v=Z*(run*scale)-f.u*(dz*scale)
+                p=point(t,d,l)
+                q=point(u,d,r)
+                joint=(q-p).normalized()*.012
+                pts=[p+joint,q-joint,q+v-joint*1.28,p+v+joint*1.28]
                 quad(*(pts if side>0 else pts[::-1]),"Cap")
+                back=f.v*side*.066
+                for i,j in ((0,1),(2,3)):
+                    edge=[pts[j],pts[i],pts[i]-back,pts[j]-back]
+                    quad(*(edge if side>0 else edge[::-1]),"Stone")
     # Small graded ramps over the bank, then five genuine through-arches.
     stations=[.085,.235,.405,.595,.765,.915]
     for t,u in ((0,stations[0]),(stations[-1],1)):
@@ -86,12 +99,19 @@ def arch_bridge(m,a,b):
         left,right=t+.009,u-.009
         span(t,left,.02,.02,"Stone",False)
         span(right,u,.02,.02,"Stone",False)
-        def soffit(k):
-            return .02+(top(k)-.62)*math.sqrt(max(0,1-(2*(k-left)/(right-left)-1)**2))
-        for j in range(16):
-            s=left+(right-left)*j/16
-            e=left+(right-left)*(j+1)/16
-            span(s,e,soffit(s),soffit(e),"Stone",True)
+        # Keep a vertex at the exact centre of the walkway's parabolic
+        # crest. The navigation profile and the GLB share that point.
+        segments=24
+        def soffit(j):
+            theta=j*math.pi/segments
+            k=left+(right-left)*(.5-.5*math.cos(theta))
+            return k,.02+(top(k)-.62)*math.sin(theta)
+        for j in range(segments):
+            s,z=soffit(j)
+            e,h=soffit(j+1)
+            span(s,e,z,h,"Stone",True)
+    # A pale projecting drip ledge and paired horizontal rail members are
+    # visible above the arch spandrels in the school lake photograph.
     # The guardrails are collision boundaries. End details stay on dry land.
     count=math.ceil(n/2.05)
     for sign in (-1,1):
@@ -101,6 +121,8 @@ def arch_bridge(m,a,b):
             x=(t-.5)*n
             z=top(t)
             f.box(x,d,z-.06,.245,.255,1.20,"Cap")
+            f.box(x,d,z+.127,.289,.309,.191,"Stone")
+            f.box(x,d,z+1.062,.28,.293,.063,"Cap")
             f.box(x,d,z+1.12,.31,.31,.115,"Stone")
             if j in (0,count) or j%3==0:
                 f.column(x,d,z+1.23,.096,.062,"Graphite",8)
@@ -112,10 +134,14 @@ def arch_bridge(m,a,b):
             if j==count:
                 continue
             dz=top((j+1)/count)-z
+            f.angle(x,d+sign*.158,z-.134,n/count,dz,.295,.157,"Cap")
+            f.angle(x,d+sign*.163,z-.221,n/count,dz,.246,.045,"Arch")
             for h,depth,thick in ((.095,.32,.20),(.61,.13,.10),(1.02,.165,.13)):
                 f.angle(x,d,z+h,n/count,dz,depth,thick,"Cap")
             for s in (1,2):
-                f.box(x+n*s/(3*count),d,z+dz*s/3+.13,.122,.151,.91,"Cap")
+                y=z+dz*s/3
+                f.box(x+n*s/(3*count),d,y+.13,.122,.151,.91,"Cap")
+                f.box(x+n*s/(3*count),d,y+.79,.161,.177,.183,"Stone")
     return rise
 
 
@@ -396,6 +422,52 @@ def arcade_frame(route,m):
     c,out,inner=loop([route["outer"]["center"],route["outer"]["out"],route["inner"]["center"]])
     u=-normal(out)
     return Face(m,c-u,c+u),(inner-c).length
+
+
+def lab_bank(m,a,b):
+    """Low, grassy lip on the long straight shore opposite the lab.
+
+    The water polygon stays intact. Put the highest strip within the bank
+    setback excluded by collision.mjs, tapering to the lawn on dry land.
+    """
+    f=Face(m,a,b)
+    centre=f.w/2
+    edge=loop(FEATURES["lab"]["outer"])[9:11]
+    u=(edge[1]-edge[0]).normalized()
+    if f.w<120 or f.u.dot(u)>-.99:
+        return False
+    # Suppress tall plants where the stone bridges meet the bank.
+    ends=[(crossing_axis(i,shift)[2]-a).dot(f.u) for _,i,shift in CROSSINGS]
+    rng=random.Random(1929)
+    count=math.ceil(f.w/.58)
+    previous=None
+    for i in range(count+1):
+        t=f.w*i/count
+        near=min(abs(t-x) for x in ends)
+        w=min(1, max(0,(near-3.41)*.59))
+        z=.126+w*(.099+.026*math.sin(.671*t)+rng.uniform(-.016,.017))
+        row=[f.at(t-centre,d,h) for d,h in ((-.083,.078),(.092,.151),(.324,z),
+             (.634,z*.569),(.904,z*.285),(1.34,.002))]
+        if previous:
+            for j,mat in enumerate(("Soil","Shrub","Grass","Grass","Ground")):
+                m.add([previous[j],row[j],row[j+1],previous[j+1]],
+                      [(3,2,1),(3,1,0)],mat)
+        previous=row
+        if w<.2:continue
+        for _ in range(2):
+            base=f.at(t-centre+rng.uniform(-.21,.21),rng.uniform(.042,.556),.11)
+            height=w*rng.uniform(.096,.283)*(1+.47*math.sin(t*1.051))
+            for j in range(6):
+                r=rng.uniform(.61,1.11)
+                angle=j*TAU/6+rng.random()*.54
+                lean=math.cos(angle)*f.u+math.sin(angle)*f.v
+                side=normal(lean)*rng.uniform(.018,.043)
+                tip=base+Z*height*r+lean*height*rng.uniform(.249,.775)
+                mid=base.lerp(tip,.487)+Z*.047
+                verts=[base-side,base+side,mid+side*.67,tip,mid-side*.67]
+                faces=[(0,1,2,4),(2,3,4),(4,3,2,1,0)]
+                m.add(verts,faces,rng.choice(("Shrub","Grass","Grass","Boxwood")))
+    return True
 
 
 def lab_garden(group,bridges):

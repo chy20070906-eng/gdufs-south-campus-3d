@@ -6,6 +6,8 @@ structural meshes, door motion, labels, furniture, routes and collision graph.
 No school floor drawing or image has been vectorised.
 """
 from math import ceil, hypot
+from studies import laboratories, teaching_rooms
+from lakeplan import gallery_plan
 
 # An opening exists only on the upper floors. Both ends are shared OSM edges.
 LINKS = {"AB": (("A", 5), ("B", 0)), "CD": (("C", 15), ("D", 19))}
@@ -19,7 +21,7 @@ FLOORS = {
     "art": ["展览大厅", "美术教室", "排练室", "画室", "展廊"],
     "hall": ["观众厅", "楼座", "上层看台"],
     "b8": ["报告厅", "楼座"],
-    "lab": ["实验教学", "计算机房", "模拟法庭", "语言实验", "研讨室"],
+    "lab": ["实验教学", "计算机与视听", "法学与语言", "经贸与微格", "演播与艺术"],
 }
 # These identify a reported use or an identifiable furniture layout. The
 # position of every reconstruction in its floor is illustrative.
@@ -30,13 +32,9 @@ STUDIES = {
     ("C", "西", 2): ("auditorium", "C201 · 会议室", "90780"),
     ("D", "北", 4): ("meeting", "D402 · 会议室", "92366"),
     ("teaching", "E", 2): ("lecture", "E204 · 教室", "944533"),
-    ("teaching", "E", 3): ("lecture", "E301 · 教室", "82551"),
     ("teaching", "G 东", 3): ("auditorium", "G307 · 报告厅", "zcc7313"),
-    ("lab", "甲", 3): ("court", "A302 · 小模拟法庭", "1859"),
-    ("lab", "乙", 3): ("court", "B307 · 大模拟法庭", "1859"),
     ("lab", "丙", 2): ("meeting", "C201 · 会议室", "79421"),
     ("lab", "甲", 4): ("pc", "A403 · 实验室", "92091"),
-    ("lab", "丙", 4): ("pc", "C401 · 实验室", "zcc7313"),
     ("library", "侧翼", 6): ("exhibit", "校史馆 · 展示厅", "southIndex"),
     ("library", "阅览", 2): ("exhibit", "悦读沙龙室", "southIndex"),
     ("library", "藏书", 4): ("stacks", "中文借阅区 2", "southIndex"),
@@ -83,6 +81,7 @@ def plan_for(feature, count, pitch, base, portals):
     cores, rooms, lifts, wells = [], [], [], []
     evidence = ("OSM 层数标记" if feature.get("levels") else
                 "校方南馆索引" if key=="library" else
+                "实验室清单有二至五楼房号，分区及上限推定" if key=="lab" else
                 "修缮公告提及首层及二至五层" if key=="art" else
                 "修缮公告提及 E 座一至五层，F、G 座层数推定" if key=="teaching" else
                 "示意层数")
@@ -127,10 +126,10 @@ def plan_for(feature, count, pitch, base, portals):
             lift.update(name=title+(' '+str(i+1) if number>1 else ''), key=key+'L'+str(i))
             lifts.append(lift)
 
-    def room(tag, origin, direction, width, depth, mode="class", start=2):
+    def room(tag, origin, direction, width, depth, mode="class", start=2, end=None):
         bay = frame(origin, direction, width, depth)
         low=(key=="hall" and tag=="侧翼") or (key=="library" and tag=="北")
-        last=plan["terrace"]["low"] if low else count
+        last=end if end is not None else plan["terrace"]["low"] if low else count
         bay.update(zone=tag, key=key+"R"+str(len(rooms)), first=start, last=last,
                    door=round(1.85-width*.5, 3), clear=1.58, uses=[])
         for n in range(start,last+1):
@@ -143,13 +142,20 @@ def plan_for(feature, count, pitch, base, portals):
                 ref="southIndex"
             bay["uses"].append(dict(level=n,kind=kind,title=title,ref=ref))
         rooms.append(bay)
+        return bay
 
-    def bay(i, s, width, depth, tag, mode="class", start=2, setback=.52):
+    def bay(i, s, width, depth, tag, mode="class", start=2, end=None, setback=.52):
         # Back windows face the wall at arclength s. A circulation aisle runs
         # between the room entrance and the opposite courtyard/window wall.
         a,u,v = edge(i)
         origin = [a[j]+u[j]*s-v[j]*(depth+setback) for j in range(2)]
-        room(tag,origin,v,width,depth,mode,start)
+        return room(tag,origin,v,width,depth,mode,start,end)
+
+    def study(i, s, width, depth, use):
+        code=use["code"]
+        n=int(code[1])
+        o=bay(i,s,width,depth,code[0],start=n,end=n)
+        o.update(key=key+code, uses=[dict(level=n,**use)])
 
     def well(p, direction, width, depth):
         wells.append(frame(p,direction,width,depth))
@@ -193,27 +199,35 @@ def plan_for(feature, count, pitch, base, portals):
             stair(portal["side"]+" 座",at(loc,7.46,22.68),right(axis),3.92)
         stair("F 座南翼", [46.7,-36.3], east)
         bank("F 座客梯",[39.69,-36.23],[-.011,-1],1)
-        bay(5,20.4,15.5,5.64,"E",("lecture","lecture","class","meeting"),2)
-        bay(74,14.6,13.21,6.65,"E 北","class",1)
-        bay(4,13.1,14.07,5.4,"E 西","class",1)
-        bay(16,19.7,14.04,5.93,"F","lecture")
-        bay(59,16.74,12.6,7.02,"F 北","class",1)
-        bay(24,23.6,14.77,6.1,"G","lecture",1)
-        bay(24,43.21,16.15,6.1,"G 东","class",1)
-        bay(44,12.06,12.0,5.79,"G 北","class",1)
+        teaching_rooms(study)
+        bay(5,20.4,15.5,5.64,"E","lecture",2,2)
+        bay(24,51.21,21.3,7.51,"G 东","class",3,3)
+        bay(74,14.6,13.21,6.65,"E 北","class",1,2)
+        bay(4,13.1,14.07,5.4,"E 西","class",1,2)
+        bay(5,20.4,15.5,5.64,"E",("class","meeting"),4)
+        bay(74,14.6,13.21,6.65,"E 北","class",4)
+        bay(4,13.1,14.07,5.4,"E 西","class",4)
+        bay(16,19.7,14.04,5.93,"F","lecture",4)
+        bay(59,16.74,12.6,7.02,"F 北","class",4)
+        bay(24,23.6,14.77,6.1,"G","lecture",4)
+        bay(24,43.21,16.15,6.1,"G 东","class",5)
+        bay(44,12.06,12.0,5.79,"G 北","class",4)
     elif key=="lab":
         a,u,v=edge(9)
+        plan["gallery"]=gallery_plan(ring[9],ring[10],frame,at,unit)
         # Five independent routes in the single mapped A–E complex. This
         # segmentation is an aid to exploration, not an asserted letter order.
         for i,s in enumerate((17.9,65.6,131.4,173.3,214.0)):
             p=[a[j]+u[j]*s-v[j]*6.08 for j in range(2)]
             stair("临湖 "+str(i+1),p,u)
-        for i,(s,w,tag) in enumerate(((37.6,16,"甲"),(87.4,20,"乙"),(113.8,15.0,"丙"),
-                                      (155.6,16.52,"丁"),(195.6,16,"戊"))):
-            bay(9,s,w,9.48,tag, ("pc","language","meeting","pc"))
+        laboratories(study)
+        # Keep the two older activity/construction records distinct from
+        # the 63 entries in the centre's public laboratory inventory.
+        bay(6,63.4,14.56,7.58,"甲","pc",4,4)
+        bay(9,105.4,14.98,9.4,"丙","meeting",2,2)
         for i,s,w,d in ((0,31,17,8),(6,29,16,7.34),(6,53,16,7.34),(11,30,17,7.8),
                         (14,13,15,8),(18,12,16,9),(23,31,16,7.8)):
-            bay(i,s,w,d,"侧翼", ("language","pc","pc","meeting"),1)
+            bay(i,s,w,d,"侧翼","language",1,1)
     elif key=="library":
         a,u,v=edge(8)
         stair("前厅", [a[j]+u[j]*52.5-v[j]*6.8 for j in range(2)],u,4.62)

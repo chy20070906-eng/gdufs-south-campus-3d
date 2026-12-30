@@ -1,5 +1,5 @@
 // All coordinates are [east, north] in metres, before the Three.js axis change.
-import { at, rect, guards, datum, outlineAt, useAt, local } from './space.mjs';
+import { at, rect, guards, datum, outlineAt, useAt, local, containsFrame } from './space.mjs';
 const PLAYER = 0.36;
 const WALL = PLAYER + 0.30; // includes the window ledges and facade trim
 const HALF_DOOR = 4.8 / 2; // tools/build.py DOOR_WIDTH
@@ -37,6 +37,11 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
   });
   const doors = new Map((ground?walk.doors:[]).map(d => [d.id, { ...d, active: !d.open }]));
   const roomDoors = new Map();
+  const galleries=Array.from(plans.values()).filter(p=>p.gallery).map(p=>({
+    id:p.id, gallery:p.gallery,deck:p.gallery.floors.find(f=>f.n===floor),
+    flights:p.gallery.stairs.filter(c=>floor>=c.low && floor<=c.high),
+  }));
+  const exteriorAt=(x,y)=>galleries.find(({flights})=>flights.some(c=>containsFrame(c,[x,y])));
   const trees = { active: true };
   const water = { active: true };
   const stairs = [...doors.values()].filter(d=>d.stairs).map(d=>({
@@ -149,6 +154,8 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     const door=doors.get(building.id);
     const passages=(ground ? walk.arcades || [] : []).filter(r=>r.id===building.id);
     const outer=passages.map(r=>({...r.outer,width:r.width}));
+    const gallery=plans.get(building.id)?.gallery;
+    if (gallery && !ground) outer.push(gallery.gate);
     const joins=shared.filter(([id])=>id===building.id).map(([,edge])=>edge);
     if (!door?.open) wall(building.outer,WALL,door,null,outer,joins);
     for (const [index,hole] of (building.holes ?? []).entries()) {
@@ -177,6 +184,16 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     }
   }
   for (const footprint of obstacles) solid(footprint, PLAYER);
+  for (const {deck,gallery,flights} of galleries) {
+    if (deck) {
+      for(const [a,b] of deck.barriers)segment(a,b,PLAYER+.091);
+      if(floor===2) for(const p of gallery.towers) segment(p,p,PLAYER+.383);
+    }
+    for (const c of flights) {
+      for(const [a,b] of guards(c)) segment(a,b,PLAYER+.09);
+      if (ground) solid(rect(c,0,c.run+1.36,c.width,2.72),PLAYER+.018);
+    }
+  }
   for (const plan of plans.values()) {
     if (ground && plan.audience) for (const ring of plan.audience.blocks) solid(ring,PLAYER);
     for (const c of plan.cores) {
@@ -227,7 +244,10 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
   }
 
   function insideBuilding(x, y) {
-    return buildings.find(f => inArea(f, x, y))?.id ?? links.find(f=>inArea(f,x,y))?.id ?? null;
+    const id=buildings.find(f => inArea(f, x, y))?.id ?? links.find(f=>inArea(f,x,y))?.id;
+    if (id || ground) return id ?? null;
+    return galleries.find(g=>g.deck?.decks.some(r=>contains(r,x,y)))?.id ??
+      exteriorAt(x,y)?.id ?? null;
   }
 
   function courtyard(x,y) {
@@ -298,5 +318,5 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     trees.active = enabled;
   }
 
-  return { canStand, move, sightline, setDoor, setRoom, setTrees, insideBuilding, courtyard, onBridge, heightAt };
+  return { canStand, move, sightline, setDoor, setRoom, setTrees, insideBuilding, courtyard, onBridge, heightAt, exteriorAt };
 }

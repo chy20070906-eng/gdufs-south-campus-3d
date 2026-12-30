@@ -1,6 +1,7 @@
 // Reusable room studies. All dimensions in metres. Geometry and collision
 // footprints are generated together. Rendering may be deferred independently.
 import {at,rect,useAt} from './space.mjs';
+import {fitLab} from './labkit.mjs';
 
 const steel=0x67747a, black=0x242e38, white=0xf1efe5, oak=0xc88e56,
   beech=0xe0b778, walnut=0x824532, charcoal=0x38424d, red=0x8e2d31,
@@ -45,7 +46,10 @@ export function furnishRoom(o,n,write=null) {
   const blocks=[],seats=[],fans=[],lights=[];
   const box=write || (()=>{});
   const w=o.width,d=o.depth, l=-w/2,r=w/2;
-  const fLecture=o.zone==='F' && kind==='lecture';
+  const fLecture=use.fixture==='smart' || (o.zone==='F' && kind==='lecture');
+  const recording=use.ref==='recordRooms' || use.also==='recordRooms';
+  const lab=use.ref==='labList';
+  let views=[];
   const cabinet=(x,t,b,h,a,c,col)=>box(x,t,b+h/2,a,c,h,col);
   const block=(x,t,a,b)=>blocks.push(rect(o,x,t,a,b));
   const seat=(x,t,dx,dt,caption='坐下')=>seats.push({
@@ -250,9 +254,9 @@ export function furnishRoom(o,n,write=null) {
         1.746,.239,.181,3.49,i%2?0x7c272f:red);
     }
     if (kind==='lecture' && !fLecture) {
-      box(.37,d-.52,3.07,.065,.063,.89,charcoal);
-      box(.37,d-.52,2.67,.17,1.22,.73,black);
-      box(.463,d-.52,2.67,.029,1.16,.66,navy,'display');
+      box(.37,d-1.047,3.07,.065,.063,.89,charcoal);
+      box(.37,d-1.047,2.67,.17,1.22,.73,black);
+      box(.463,d-1.047,2.67,.029,1.16,.66,navy,'display');
     }
     if (write && (narrow || fLecture)) {
       box(0,d-.247,3.472,w-.39,.045,.036,steel);
@@ -267,7 +271,9 @@ export function furnishRoom(o,n,write=null) {
       }
     }
   }
-  if (kind==='seminar') {
+  if (lab) {
+    ({mode,views}=fitLab({o,use,box,block,seat,table,chair,write}));
+  } else if (kind==='seminar') {
     // A509, 2021 event. Deep red panel desks, a tabletop projector,
     // rows at the back, a standing AC unit, pale drapes and square lights.
     const veneer=0x763326;
@@ -420,14 +426,33 @@ export function furnishRoom(o,n,write=null) {
       block(x-1.25,d*.58,.79,1.79);
     }
   }
-  if (write && kind!=='seminar') {
+  if (recording || fLecture) {
+    // Room references establish services, not camera positions. These
+    // virtual views never access a microphone, camera or network service.
+    views.push({x:r-.517,t:d*.5,y:2.312,gx:l+.327,gt:d*.5,gy:1.763,zoom:1.46},
+      {x:l+.986,t:d-.899,y:1.702,gx:r-2,gt:d*.4,gy:1.067,zoom:1.02});
+    if (recording) {
+      mode='lesson';
+      box(r-.163,d*.5,2.854,.152,.381,.461,steel);
+      box(r-.326,d*.5,2.843,.318,.316,.237,black);
+      box(r-.496,d*.5,2.821,.053,.154,.14,0x274558);
+      box(r-.455,d*.5,2.969,.043,.112,.018,0x471215,'status');
+      box(l+.161,.744,2.671,.168,.447,.317,black);
+      box(l+.247,.742,2.679,.023,.349,.21,0x284052,'monitor');
+    }
+  }
+  if (write && !lab && kind!=='seminar') {
     for (const sign of [-1,1]) {
       const x=(w*.5-.248)*sign;
       box(x,d-.69,2.92,.32,.855,.522,white);
       box(x-sign*.168,d-.69,2.842,.03,.788,.113,steel);
     }
   }
-  return {blocks,seats,fans,lights,use,mode,point:at(o,deviceX,deviceT)};
+  if (!views.length) {
+    views.push({x:r-.602,t:d*.57,y:1.797,gx:l+.579,gt:d*.5,gy:1.321,zoom:1.07},
+      {x:l+1.713,t:d-.853,y:1.731,gx:r-.847,gt:d*.338,gy:1.138,zoom:1.02});
+  }
+  return {blocks,seats,fans,lights,use,mode,views,point:at(o,deviceX,deviceT)};
 }
 
 export function roomObstacles(walk,n) {

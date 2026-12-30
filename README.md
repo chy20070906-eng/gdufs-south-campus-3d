@@ -4,7 +4,7 @@
 
 从博学楼 A 座前出发，走进架空层，沿折返楼梯上楼，开门进教室。也可以在语心湖边骑行，从桥上看实验楼，或去凤鸣会堂坐到观众席上。
 
-这是广东外语外贸大学大学城校区（南校区）的非官方开源三维项目。**第一阶段只建教学区和相邻教学配套，生活区未建模。** v0.4 覆盖 10 个建筑单体或建筑群，均有可步行的楼梯，共 46 个模拟楼层。楼栋轮廓、部分外观和用途有公开依据。室内分隔、门位、楼梯、道路细节等包含大量占位，未经现场测绘。请勿据此实地导航或判断校内通行权限。
+这是广东外语外贸大学大学城校区（南校区）的非官方开源三维项目。**第一阶段只建教学区和相邻教学配套，生活区未建模。** v0.5 覆盖 10 个建筑单体或建筑群，均有可步行的楼梯，共 46 个模拟楼层。楼栋轮廓、部分外观和用途有公开依据。室内分隔、门位、楼梯、道路细节等包含大量占位，未经现场测绘。请勿据此实地导航或判断校内通行权限。
 
 ![从教学楼 A 座前望向架空层](docs/entrance.png)
 
@@ -20,6 +20,18 @@
 4. **沿路走到目的地。** 在校园地图或楼层地图勾选「步行前往」，再选目的地。路线会经过沿途的桥梁、入口和楼梯。按移动键、推摇杆或按 Esc 中止。按右下回转箭头回到入口外。
 5. **探索校道和会场。** 到 B 座打印店按 E 制作纪念地图，到 G 座小园坐秋千，或在地图点「骑行」后按 E 上车。在大会堂和 B8 的楼层地图选「观众席」或「舞台」，可以入座、切换灯光和登台。
 
+### 从语心湖走进崇实楼
+
+- **走外梯。** 按 L 搜「湖岸」，选 1F。沿台阶上到二楼，或按 E 跟随上楼。到蓝色平台后，沿栏杆走到「崇实楼」标牌下进楼，也可以按 Q 或点「走入楼内」。外廊东西两侧另有直行楼梯通往三至五楼。中途可以原路下行。
+- **找演播厅。** 按 L 搜 `E508` 或「绿幕」，选崇实楼五楼。默认传送到门外，勾「步行前往」可看完整路线。按 E 开门并走进去。按 Q 切换绿幕和虚拟布景，按 R 轮换四个机位，拖动环顾。按 E 回到原位。
+- **再试几个房间。** 搜 `B307` 去大模拟法庭，搜 `C401` 看经贸仿真实验室的环形工作台，搜 `D504` 试录音台的模拟信号。输入「博学楼 E204」或「崇实楼 E204」可区分同号房间。楼层图可滚轮或双指放大至 6 倍。
+
+| 临湖外梯 | 二楼外廊 | E508 演播厅 |
+| --- | --- | --- |
+| [![湖岸入口和半层平台](docs/lake-stair.png)](docs/lake-stair.png) | [![从临湖平台看楼内入口](docs/gallery.png)](docs/gallery.png) | [![从后方看演播区](docs/studio.png)](docs/studio.png) |
+| B307 大模拟法庭 | C401 经贸仿真实验室 | E303 语言实验室 |
+| [![从审判席看向书记员和旁听席](docs/courtroom.png)](docs/courtroom.png) | [![圆桌、显示器和环形顶灯](docs/trade.png)](docs/trade.png) | [![机位、耳机、桌面隔板与顶灯](docs/language.png)](docs/language.png) |
+
 | A 座架空层 | 折返楼梯 | 二楼普通教室 |
 | --- | --- | --- |
 | [![A 座柱廊](docs/underA.png)](docs/underA.png) | [![从首层向上看楼梯与平台](docs/stairs.png)](docs/stairs.png) | [![开门进教室并打开投影](docs/classroom.png)](docs/classroom.png) |
@@ -34,7 +46,8 @@
 | --- | --- | --- |
 | 走动与转头 | WASD，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除 | 左下摇杆走动，另一根手指滑动转头 |
 | 互动 | E 开门、上楼、乘梯、入座或起身，Q 操作设备，F 看向入口、楼梯或房门 | 点就近出现的按钮，右下准星转向 |
-| 找路 | M 校园地图，L 楼层地图，Esc 关闭 | 右上小地图、左上楼层地图或地点菜单 |
+| 找路 | M 校园地图，L 楼层地图。输入房号后用 ↑ ↓ 选择，Enter 前往，Esc 清空或关闭 | 右上小地图、左上楼层地图或地点菜单 |
+| 室内机位 | 在房间内按 R 依次切换，拖动视角，E 或移动返回 | 点「切换机位」，滑动环顾，点「返回原位」 |
 | 骑行 | W 加速，S 刹车，A 和 D 转向，Q 车铃，E 下车 | 摇杆控制，点提示下车 |
 | 光照和音效 | T 切换日间、黄昏与夜晚，V 开关本地合成音效 | 右下时段按钮，音效在问号菜单里 |
 | 拍照 | H 取景，P 保存含署名的 PNG | 问号菜单进入取景模式，点拍照按钮 |
@@ -44,7 +57,9 @@
 
 ## 还原到什么程度
 
-楼层图中的「有记录」只表示校方资料提及房号、用途或建设项目，点 ↗ 可查看出处。表中的数量是 **v0.4 的建模参数**。223 间房由 52 个平面单元按楼层展开，其中 23 间附用途或房号来源。房间坐标、楼梯、电梯位置与停层都属于模拟。零台电梯只说明未在模型中布置。
+楼层图中的「有记录」只表示校方资料提及房号、用途或建设项目，点 ↗ 可查看出处。表中的数量是 **v0.5 的建模参数**。181 个平面单元按楼层展开为 288 间房，其中 147 间附用途或房号来源。楼层地图可选 456 个地点，室内共有 586 个观察机位。房间坐标、楼梯、电梯位置与停层都属于模拟。零台电梯只说明未在模型中布置。
+
+[逐室记录](docs/sources.md#崇实楼和博学楼教室资料)依据校方[实验室列表](https://etr.gdufs.edu.cn/info/1214/7267.htm)、[实验室概况](https://etr.gdufs.edu.cn/info/1214/7257.htm)、[智慧教室问答](https://etr.gdufs.edu.cn/info/1305/5549.htm)和[录播清单](https://etr.gdufs.edu.cn/info/1181/5689.htm)整理。63 个实验室平面以墙中线面积匹配清单数值，总计 7,999 ㎡。具体长宽、朝向、设备和座位排布无法从这些数字还原。65 个博学楼教学房间与这批实验室共用 21 类陈设配置。所列容量来自资料，不能按场景里的椅子数量推算。电脑、演播和录音操作只显示本地模拟画面，不访问摄像头或麦克风。
 
 | 建筑 | 楼层 | 梯间 | 电梯 | 房间 | 有依据的部分与待核实项 |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -52,13 +67,13 @@
 | 博学楼 B 座 | 5 | 2 | 0 | 17 | 校方公告记载五楼楼顶的四面指针钟，直径约 4 米。网页按设备时间显示北京时间。塔位、玻璃梯构造及打印店外观推定。 |
 | 博学楼 C 座 | 5 | 2 | 2 | 12 | 校方明确提及架空层与两部电梯。C201 参考活动照片中的红色座椅。首层实有封闭房间，模型暂扩大了架空范围。 |
 | 博学楼 D 座 | 5 | 2 | 1 | 18 | 保留内院，参考 D402 会议桌照片和电梯加建公告。外墙部分借鉴同组建筑，电梯现状待核。 |
-| 博学楼 E–G 座 | 5 | 4 | 1 | 38 | 三个内院共用一个 OSM 轮廓。临湖橙色挑出体、遮阳窗和外廊参考照片。修缮文件提及 E 座一至五楼，F、G 层数与分界推定。 |
-| 崇实楼 A–E 座（实验楼） | 5 | 5 | 0 | 55 | 组合轮廓含三个内院，参考临湖圆柱、通檐和外侧梯段。模拟法庭、机房和语言实验室有用途线索。层数、分区、位置推定，实际漫游用楼内梯。 |
+| 博学楼 E–G 座 | 5 | 4 | 1 | 86 | 三个内院共用一个 OSM 轮廓。临湖橙色挑出体、遮阳窗和外廊参考照片。智慧教室与录播资料去重后有 65 个房号，另有 E204 和 G307。E 座修缮文件提到一至五层，F、G 层数与分界推定。 |
+| 崇实楼 A–E 座（实验楼） | 5 | 5 | 0 | 72 | 组合轮廓含三个内院。清单中有 63 个实验室房号，覆盖二至五楼。临湖圆柱、顶架和蓝色梯段有照片依据。另设 3 处可行走外梯，不计入室内梯间数。开口、实际停层与各分区边界推定。 |
 | 大学城校区图书馆 | 6 | 2 | 2 | 33 | 依据南馆索引安排服务、阅读、借阅与校史展示。四柱偏置门廊、遮阳格栅和退台参考航拍。内侧三角形留空按内院近似，设备位置推定。 |
 | 凤鸣会堂（大会堂） | 3 | 2 | 0 | 6 | 按航拍表现通高白柱、弧形挑檐和拱顶，参考典礼照片布置红色座席。侧翼层数、舞台尺寸和容量待核。 |
 | 德馨楼（艺术楼） | 5 | 2 | 1 | 19 | 航拍可见弧面格栅和入口大屏。修缮资料提及首层展览及二至五楼。货梯、画室与排练室位置推定。 |
 | 语心报告厅（B8） | 2 | 2 | 0 | 5 | 玻璃前厅、浅色门框、木色桌排和舞台参考校方照片。侧背立面、屋顶、层数和容量为占位。 |
-| **合计** | **46** | **25** | **7** | **223** | **10 个单体或建筑群，其中两组尚未按每座分别测绘。** |
+| **合计** | **46** | **25** | **7** | **288** | **10 个单体或建筑群，其中两组尚未按每座分别测绘。** |
 
 保留 8 个 OSM 内院，另有 1 个图书馆推定内院。A–B、C–D 连廊在模型的二至五层相通。6 段校道中心线、2 段步道和西南门、B 座打印店、A 座前过街点有 OSM 记录。亲水台、校名墙、门岗、桥灯、旗台、停车带和小园秋千参考校方新闻或航拍。三座桥共用五孔样式。桥位与跨度、道路宽度、标线、铺地、灯具和树位都待复核。
 
@@ -105,8 +120,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### 在 Blender 中编辑
 
-1. 用 Blender 打开 [assets/campus.blend](assets/campus.blend)，在大纲视图按楼栋选择主体、立面、挑檐、屋顶、梯间、房间、场馆或铺地。完整工程包含 632 个网格对象，其中 445 个是可编辑陈设。网页生成的标牌文字、灯光效果与动作为运行时内容。
-2. [geometry.py](tools/geometry.py) 控制入口、楼层依据和基础几何。[floorplan.py](tools/floorplan.py) 定义房间、梯间和电梯。[architecture.py](tools/architecture.py)、[interiors.py](tools/interiors.py) 和 [auditoria.py](tools/auditoria.py) 生成外立面、门窗、楼板开口、楼梯与会场。[grounds.py](tools/grounds.py)、[landmarks.py](tools/landmarks.py) 和 [bicycles.py](tools/bicycles.py) 生成道路周边、桥、地标与停车带。
+要行走、开门、上楼和操控设备，请运行网页版。独立 GLB 是供引擎加载的静态建筑与场地，网页按位置添加室内陈设、标牌、交互与碰撞。完整 Blender 工程另附静态陈设，方便逐层编辑。
+
+1. 用 Blender 打开 [assets/campus.blend](assets/campus.blend)，在大纲视图按楼栋选择主体、立面、挑檐、屋顶、梯间、房间、场馆或铺地。完整工程包含 698 个网格对象，其中 510 个是可编辑陈设。网页生成的标牌文字、灯光效果与动作为运行时内容。
+2. [geometry.py](tools/geometry.py) 控制入口、楼层依据和基础几何。[floorplan.py](tools/floorplan.py) 定义房间、梯间和电梯。[studies.py](tools/studies.py) 将实验室与教室记录分配到占位房间。[lakeplan.py](tools/lakeplan.py) 和 [lakefront.py](tools/lakefront.py) 联合定义临湖外梯、栏杆和外廊。[architecture.py](tools/architecture.py)、[interiors.py](tools/interiors.py) 和 [auditoria.py](tools/auditoria.py) 生成外立面、门窗、楼板开口、楼梯与会场。[grounds.py](tools/grounds.py)、[landmarks.py](tools/landmarks.py) 和 [bicycles.py](tools/bicycles.py) 生成道路周边、桥、地标与停车带。
 3. `siteId`、`source` 和 `placeholder` 标明地物、出处与限制。`osmLevels` 保留原层数标签，图书馆另有 `listedLevels` 和 `floorGuide`。层间距、踏步高、车道宽度等是设计参数。街景和室内的碰撞与楼层参照 [data/walk.json](data/walk.json)，字段见[数据说明](data/README.md)。
 4. 手工导出网页模型时排除带 `previewOnly` 的漫游陈设，选择 glTF 2.0、GLB、+Y Up，开启自定义属性并保留署名，关闭 Draco 压缩。保留物体名称、世界位置、秋千转轴与钟表指针原点。改门位、楼层和家具时同步更新生成脚本，否则碰撞和地图会错位。
 
@@ -118,6 +135,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 blender -b --factory-startup --python-exit-code 1 -P tools/build.py
 blender -b assets/campus.blend --python-exit-code 1 -P tools/check-blend.py
 python3 -B tools/check.py
+python3 -B tools/test-rooms.py
 python3 -B tools/test-headroom.py
 npm test
 python3 -B tools/pack.py
@@ -130,7 +148,7 @@ python3 -B tools/check-package.py
 
 - [viewer.js](viewer.js) 通过 Three.js r171 加载 GLB，以正交相机和 OrbitControls 提供鸟瞰、俯视与拾取。[surfaces.js](surfaces.js)、[daylight.js](daylight.js) 与 [optics.js](optics.js) 生成材质、树冠、反射、光照和屏幕空间环境光遮蔽。[visibility.js](visibility.js) 按空间分块裁剪，低帧率时会降低移动中的画质。
 - [walk.js](walk.js) 管理第一人称视角和交互。[collision.mjs](collision.mjs) 按区域检测墙体、柱、家具、门扇、树干与栏杆。[levels.mjs](levels.mjs) 记录所处楼层、楼梯及平台。[route.mjs](route.mjs) 搜索可行走的路线，沿途经过与手动移动相同的碰撞检测。
-- [minimap.js](minimap.js) 与 [floormap.js](floormap.js) 分别用于校园和楼内选点。[interior.js](interior.js) 和 [roomkit.mjs](roomkit.mjs) 按需实例化房间和设备。[props.mjs](tools/props.mjs) 复用陈设参数，为 Blender 生成静态预览。
+- [minimap.js](minimap.js) 与 [floormap.js](floormap.js) 分别用于校园和楼内选点。[roomindex.mjs](roomindex.mjs) 生成楼层索引和出处链接。[interior.js](interior.js)、[roomkit.mjs](roomkit.mjs) 和 [labkit.mjs](labkit.mjs) 按需实例化房间和设备。[roommedia.js](roommedia.js) 用 Canvas 绘制模拟课件、波形和演播布景。[props.mjs](tools/props.mjs) 复用陈设参数，为 Blender 生成静态预览。
 - [stage.js](stage.js) 处理场馆灯光与座位，[bicycle.js](bicycle.js) 和 [cycling.mjs](cycling.mjs) 处理骑行。[foley.js](foley.js) 在本机合成脚步、开门和铃声。音效默认关闭，不包含音乐或采样录音。
 
 ## 复核与贡献
@@ -142,13 +160,15 @@ python3 -B tools/extract.py ../raw.osm -o ../candidate.json
 diff -u data/campus.json ../candidate.json
 ```
 
-`npm test` 使用 Node.js 检查碰撞、楼梯、房间、骑行、地图投影和路线。`test-headroom.py` 直接在 GLB 网格上检查踏面与净高。测试只能验证虚拟空间的几何和通行。已具备 Python Playwright 与支持 WebGL 2 的 Chromium 时，可从仓库根目录运行浏览器回归。
+`npm test` 使用 Node.js 检查碰撞、楼梯、房间、骑行、地图投影和路线。`test-rooms.py` 核对逐室记录、面积及墙体是否交叉。`test-headroom.py` 直接在 GLB 网格上检查踏面与净高。测试只能验证虚拟空间的几何和通行。已具备 Python Playwright 与支持 WebGL 2 的 Chromium 时，可从仓库根目录运行浏览器回归。
 
 ```sh
 # 断网载入 ZIP 中的 HTML，验证地图、进出建筑与交互
 python3 -B tools/test-viewer.py
 python3 -B tools/test-storeys.py
 python3 -B tools/test-storeys.py --phone
+python3 -B tools/test-labs.py
+python3 -B tools/test-labs.py --phone
 
 # 已在本机 8000 端口启动静态服务时
 python3 -B tools/test-travel.py --url http://127.0.0.1:8000/

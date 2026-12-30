@@ -119,7 +119,8 @@ export function landing(o,type,n,plan) {
 export function journey(actor,walk,origin,destination) {
   if (actor.flight) return;
   const doors=new Map(walk.doors.map(d=>[d.id,d]));
-  const cores=walk.storeys.flatMap(p=>p.cores.map(c=>({...c,last:p.count})));
+  const cores=walk.storeys.flatMap(p=>[...p.cores.map(c=>({...c,first:1,last:p.count})),
+    ...(p.gallery?.stairs||[]).map(c=>({...c,first:c.low,last:c.high}))]);
   const target=destination.point;
   const end=destination.level;
   const from=actor.siteAt(origin),to=destination.plan;
@@ -129,7 +130,7 @@ export function journey(actor,walk,origin,destination) {
     steps.push({point:q,level,...extra});
     pos=q;
   };
-  const route=q=>pathOnFloor(actor.floorWorld(level),cores.filter(c=>c.last>=level),pos,q);
+  const route=q=>pathOnFloor(actor.floorWorld(level),cores.filter(c=>c.first<=level&&c.last>=level),pos,q);
   function walkTo(q) {
     const path=route(q);
     if (!path) return false;

@@ -12,7 +12,7 @@ export function bikeStop(walk) {
 
 export function canRide(world,p) {
   return world.canStand(...p) && !world.insideBuilding(...p) &&
-    !world.onBridge(...p) && world.heightAt(...p)<.075;
+    !world.onBridge(...p) && !world.exteriorAt?.(...p) && world.heightAt(...p)<.075;
 }
 
 function clear(world,p,yaw) {

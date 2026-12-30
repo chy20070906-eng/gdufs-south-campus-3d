@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createTraveller, stairRoute } from './levels.mjs';
-import { at, local, aim, facing, useAt } from './space.mjs';
+import { at, local, aim, facing, useAt, galleryEntrance } from './space.mjs';
 import { roomObstacles } from './roomkit.mjs';
 import { roomService, createRide } from './interior.js';
 import { floorGuide } from './floormap.js';
@@ -147,6 +147,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   let bicycle=null, rider=null;
   let capture=false,cut=false;
   const device=$('#device');
+  const switchView=$('#room-view');
+  let shot=null;
   const plans=new Map(walk.storeys.map(p=>[p.id,p]));
   const effects=makeFoley($('#sound'),say);
 
@@ -227,6 +229,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     wake();
   }
   function stopJourney() {
+    shot=null;
     dismount();
     guided=null;
     if (ride) ride.dispose();
@@ -244,7 +247,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const direction=o.aim?aim(goal,o.aim):facing(o.forward);
     const angle=o.pitch ?? (type==='stair'?(n===plan.count?-.29:.12):0);
     if ($('#walk-floor').checked) {
-      return follow({plan,point:goal,level:n,yaw:direction,pitch:angle,
+      return follow({plan:o.straight&&n===1?undefined:plan,point:goal,level:n,yaw:direction,pitch:angle,
         title:n+'F · '+title.replace('  ·  有记录','')});
     }
     if (!actor.place(n,goal)) return false;
@@ -270,6 +273,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     wake();
   }
   function follow(goal) {
+    shot=null;
     if (actor.flight || ride) return false;
     const trip=journey(actor,walk,position,goal);
     if (!trip?.steps.length) return false;
@@ -320,7 +324,10 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
         // the back of a classroom wall at arm's length.
         const world=actor.floorWorld(n);
         let best=0;
-        const exit=facing(guided.core.forward)+Math.PI;
+        // At a straight flight's upper landing turn towards the protected
+        // passage by the facade. The lake stairs join this same passage.
+        const gallery=guided.core.straight && n>1;
+        const exit=facing(guided.core.forward)+(gallery?Math.PI/2:Math.PI);
         for (let i=-4;i<=4;i++) {
           const dir=exit+i*Math.PI/8;
           let len=0;
@@ -328,7 +335,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
             if (!world.canStand(position[0]-k*Math.sin(dir),position[1]+k*Math.cos(dir))) break;
             len=k;
           }
-          const score=len-.32*Math.abs(i);
+          const score=gallery&&i===0&&len>1?18:len-.32*Math.abs(i);
           if (score>best) {best=score;yaw=dir;}
         }
         guided=null;
@@ -388,7 +395,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     dialog.showModal();
   }
   function canStartAt(x,y) {
-    return collision.canStand(x,y) && !collision.insideBuilding(x,y);
+    return collision.canStand(x,y) && !collision.insideBuilding(x,y) && !collision.exteriorAt(x,y);
   }
   function destination(x,y) {
     // Select an entrance when the hit falls on a building, never spawn inside.
@@ -490,6 +497,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
 
   function faceDoor() {
     if (!nearby || ride) return;
+    shot=null;
     if (rider) {
       rider.look=0;
       yaw=rider.yaw;
@@ -500,7 +508,11 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const [x,y]=seat?.point || position;
     const room=rooms.current(position);
     const core=actor.level>1 || nearby.open || actor.flight ? actor.closestCore(position) : null;
-    const [cx,cy]=room?at(room,room.door,0):core?core.point:
+    const ext=actor.approach(position);
+    const gallery=actor.level>1 && actor.siteAt(position)?.gallery;
+    const [cx,cy]=ext?.core.straight?at(ext.core,0,ext.core.run*.5):
+      gallery && local(gallery.frame,position)[0]>.05?gallery.gate.center:
+      room?at(room,room.door,0):core?core.point:
       collision.courtyard(x,y)?.inner.center || nearby.center;
     yaw=Math.atan2(x-cx,cy-y);
     pitch=0;
@@ -565,6 +577,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     return enabled;
   }
   function getAction(door, distance, indoor) {
+    if (shot) return {title:'返回原位',run:()=>{shot=null;wake();}};
     if (rider) return {title:'下车',run:dismount};
     if (guided?.trip) return {title:'停止步行',run:()=>{guided=null;wake();}};
     if (ride || guided || actor.flight) return null;
@@ -577,6 +590,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     }};
     const floorAction=rooms.action(position,actor.siteAt(position));
     if (floorAction) return floorAction;
+    const stair=actor.approach(position);
+    if (stair?.core.straight)return {title:'沿外梯'+(stair.up?'上':'下')+'至 '+stair.target+'F',run:()=>guideStairs(stair)};
     if (actor.level>1 || rooms.current(position)) return null;
     if (!indoor) {
       const bike=atRack(walk,collision,position);
@@ -627,11 +642,13 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   }
 
   function refresh() {
+    $('#hud').classList.toggle('room-camera',!!shot);
     const atSite=actor.indoor(position);
     const plan=actor.siteAt(position);
     const indoor=plan?.id;
     const room=rooms.current(position);
     const core=actor.closestCore(position,plan);
+    const gallery=plan?.gallery && actor.level>1 && local(plan.gallery.frame,position)[0]>.05;
     const court=actor.level===1 && collision.courtyard(...position);
     const link=walk.links[atSite];
     let distance = Infinity;
@@ -652,7 +669,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const name=room?useAt(room,actor.level).title:link?link.map(([k])=>k).join('–')+' 连廊':
       (views[label] || portals[label] || sites.get(label)).title;
     const nameplate=(indoor?currentFloor+' · ':'')+name;
-    if (here.dataset.site!==label || here.textContent!==nameplate) {
+    if (here.dataset.site!==label || here.textContent!==nameplate ||
+        here.dataset.room!==(room?.key||'') || here.dataset.level!==String(actor.level)) {
       here.textContent=nameplate;
       here.dataset.site = label;
       here.dataset.level=String(actor.level);
@@ -662,8 +680,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const metres = Math.round(distance)+' m';
     range.textContent = rider ? (rider.blocked?'前方受阻 · 转向或下车':'模拟骑行 · '+Math.round(rider.speed*3.6)+' km/h') :
       guided?.trip?'前往 '+guided.trip.goal.title:ride?'乘梯前往 '+ride.to+'F':
-      actor.flight?actor.flight.core.name+'楼梯 · 半层折返':
+      actor.flight?actor.flight.core.name+(actor.flight.core.straight?'外梯 · 直行':'楼梯 · 半层折返'):
       room?plan.title+' · 布局推定':
+      gallery?'临湖外廊 · 开口推定':
       link?'通行楼层推定 · '+currentFloor:
       indoor && (actor.level>1 || nearby.open) ? (actor.level===1?'架空层':'室内示意')+' · 楼梯 '+Math.round(DIST(position,core.point))+' m' :
       atPark ? '秋千位置与外形示意' : court ? court.side+' 座内院 · 通道推定' :
@@ -674,11 +693,22 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       atLake ? '湖畔 · 切换地点' : '距示意入口 '+metres;
     action=getAction(nearby,distance,indoor);
     const remote=rider && effects.enabled ? {title:'响铃',run:()=>effects.play('bell')} :
+      gallery && !actor.flight && !guided ? {title:'走入楼内',run:()=>{
+        if(!follow({plan,point:galleryEntrance(plan),level:actor.level,
+          title:plan.title+' '+actor.level+'F',yaw:facing(plan.gallery.frame.forward)+Math.PI/2}))
+          say('请沿外廊走至楼层标牌下方的开口');
+      }} :
       room ? rooms.deviceAction(position,true) : stageAction(plan,actor.level,position);
     device.hidden=!remote || !!ride;
     if (remote) {
       device.textContent=remote.title;
       device.onclick=remote.run;
+    }
+    switchView.hidden=!room || !!ride || !!guided;
+    if (!switchView.hidden) {
+      const count=rooms.views(room).length;
+      switchView.querySelector('span').textContent=shot?'机位 '+(shot.index+1)+' / '+count:'切换机位';
+      switchView.dataset.shot=shot?String(shot.index+1):'0';
     }
     $('#floor-picker span').textContent=indoor?currentFloor+' · 楼层地图':'楼层地图';
     $('#floor-picker').disabled=$('#mini').disabled=!!ride;
@@ -689,8 +719,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       else if (actor.flight) {
         const c=actor.flight.core;
         const [x,t]=local(c,position);
-        tip=t>=c.run-.3?'走到另一侧，折返继续':'沿台阶前进，平台处'+(x<0?'右':'左')+'转';
+        tip=c.straight?'沿外梯直行至平台':t>=c.run-.3?'走到另一侧，折返继续':'沿台阶前进，平台处'+(x<0?'右':'左')+'转';
       } else if (room) tip=touch.matches?'靠近设备或座椅可互动':'靠近座椅互动 · Q 操作设备';
+      else if (gallery) tip=touch.matches?'从标牌下方进楼，或点「走入楼内」':'从标牌下方进楼 · Q 跟随步行';
       else if (indoor && (actor.level>1 || nearby.open)) {
         tip=touch.matches?'点准星朝向楼梯 · 点楼层地图选房间':'F 面向楼梯 · L 选择楼层和房间';
       } else if (atPark) tip='走近秋千，互动坐下';
@@ -712,6 +743,23 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     maps.paint(...(seat?.point || position),yaw,guided?.points);
   }
 
+  // The visitor stays on their original, collision-tested floor. Preview
+  // cameras can pan and cycle, but can never be used to jump through walls.
+  switchView.onclick=()=>{
+    const o=rooms.current(position);
+    const poses=rooms.views(o);
+    if (!poses.length || ride || guided) return;
+    const index=shot?shot.index+1:0;
+    resetInput();
+    shot=null;
+    if (index<poses.length) {
+      const a=poses[index],p=at(o,a.x,a.t),q=at(o,a.gx,a.gt);
+      shot={o,index,point:p,zoom:a.zoom,y:a.y,yaw:aim(p,q),
+        pitch:Math.atan2(a.gy-a.y,DIST(p,q))};
+    }
+    message='';
+    wake();
+  };
   function move(dt) {
     if (seat) return false;
     const value=code => +keys.has(code);
@@ -811,19 +859,25 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     }
     animateDoors(now);
     const swinging=sway(now);
-    const movingParts=rooms.update(position,now,ride,reduceMotion.matches);
-    const p=ride?.eye || seat?.point || position;
+    const movingParts=rooms.update(position,now,ride,reduceMotion.matches,software);
+    if (shot && rooms.current(position)!==shot.o) shot=null;
+    const p=shot?.point || ride?.eye || seat?.point || position;
     const bob = moving && !rider && !reduceMotion.matches ? Math.sin(step)*.022 : 0;
-    camera.position.set(p[0],(seat?1.24+(seat.rise||0):rider?1.553:eyeHeight+bob)+(ride?.height??actor.height(p)),-p[1]);
+    camera.position.set(p[0],(shot?shot.y+.08:seat?1.24+(seat.rise||0):rider?1.553:eyeHeight+bob)+
+      (ride?.height??actor.height(shot?position:p)),-p[1]);
     if (rider) {
       camera.position.x-=Math.cos(rider.yaw)*rider.lean*1.22;
       camera.position.z-=Math.sin(rider.yaw)*rider.lean*1.22;
     }
-    camera.rotation.set(ride?0:pitch,ride?.direction??yaw,(rider?.lean||0)*.45,'YXZ');
+    camera.rotation.set(shot?.pitch??(ride?0:pitch),shot?.yaw??ride?.direction??yaw,(rider?.lean||0)*.45,'YXZ');
     // Frame the gate and its sightline to the library. Return to the walk
     // lens over the first few metres, without changing the user's direction.
-    const zoom=viewing==='gate' && camera.aspect>1.2 ?
-      1+.94*clamp(1-DIST(p,viewpoints.gate.point)/4,0,1) : 1;
+    // Long lenses should preserve the width of the set in portrait. Cap
+    // the vertical field for wider room overviews to prevent distortion.
+    const roomScale=shot?camera.aspect*Math.tan(camera.fov*Math.PI/360)/
+      (1.82*Math.tan(33*Math.PI/180)):1;
+    const zoom=shot?Math.max(.683,shot.zoom*Math.min(1,roomScale)) :
+      viewing==='gate' && camera.aspect>1.2 ? 1+.94*clamp(1-DIST(p,viewpoints.gate.point)/4,0,1) : 1;
     if (camera.zoom!==zoom) {
       camera.zoom=zoom;
       camera.updateProjectionMatrix();
@@ -900,7 +954,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
 
   // Keyboard, drag-to-look, optional pointer lock, and a second touch on the stick.
   document.addEventListener('keydown',e => {
-    if (!active || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!active || e.altKey || e.ctrlKey || e.metaKey || e.isComposing ||
+        e.target.matches?.('input[type=search],textarea,[contenteditable]')) return;
     if (ride) return;
     if (e.code==='KeyL' && !e.repeat) {
       if ($('#floors').open) $('#floors').close();
@@ -913,7 +968,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       return;
     }
     if ($('dialog[open]')) return;
-    if (e.code==='Escape') { guided=null;showPlaces(false);if(cut)clearView(false);wake();return; }
+    if (e.code==='Escape') { guided=shot=null;showPlaces(false);if(cut)clearView(false);wake();return; }
+    if (e.code==='KeyR' && !e.repeat && !switchView.hidden) switchView.click();
     if (e.code==='KeyV' && !e.repeat) effects.switchSound();
     if (e.code==='KeyH' && !e.repeat) clearView(!cut);
     if (e.code==='KeyP' && !e.repeat) photograph();
@@ -926,6 +982,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       e.preventDefault();
       if (!e.repeat) use();
     } else if (motionKeys.includes(e.code)) {
+      if (!e.code.startsWith('Shift')) shot=null;
       e.preventDefault();
       showPlaces(false);
       guided=null;
@@ -944,6 +1001,12 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     canvas.setPointerCapture(e.pointerId);
   });
   function rotate(dx,dy,scale) {
+    if (shot) {
+      shot.yaw-=dx*scale;
+      shot.pitch=clamp(shot.pitch-dy*scale,-1.28,1.38);
+      wake();
+      return;
+    }
     if (rider) {
       rider.look=clamp(rider.look-dx*scale,-2.24,2.24);
       yaw=rider.yaw+rider.look;
@@ -991,7 +1054,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   }
   pad.onpointerdown=e => {
     if (padId!=null || ride) return;
-    guided=null;
+    guided=shot=null;
     showPlaces(false);
     padId=e.pointerId;
     pad.setPointerCapture(e.pointerId);

@@ -13,6 +13,32 @@ from floorplan import at
 
 def probes(plan):
     pitch=plan["pitch"]
+    gallery=plan.get("gallery")
+    if gallery:
+        for c in gallery["stairs"]:
+            steps=c["steps"]
+            run=(c["run"]-c["rest"])/steps
+            for n in range(c["low"],c["high"]):
+                z=plan["base"]+.08+(n-1)*pitch
+                for s in (-.53,0,.53):
+                    for i in range(steps):
+                        t=(i+.5)*run+(c["rest"] if i>=steps/2 else 0)
+                        yield c["key"],n,*at(c,s,t),z+pitch*(i+1)/steps
+                    if c["rest"]:
+                        yield c["key"],n,*at(c,s,c["run"]/2),z+pitch*.5
+                    if n>1:
+                        yield c["key"],n,*at(c,s,-1.087),z
+                    yield c["key"],n+1,*at(c,s,c["run"]+1.087),z+pitch
+        for f in gallery["floors"]:
+            n=f["n"]
+            z=plan["base"]+.08+(n-1)*pitch
+            for i in range(92):
+                yield "外廊",n,*at(gallery["frame"],1.19,123.36+.246*i),z
+            for i in range(19):
+                yield "进楼开口",n,*at(gallery["frame"],1.19-.21*i,139.536),z
+            if n==2:
+                for i in range(118):
+                    yield "外平台",n,*at(gallery["frame"],6.318,105.68+.245*i),z
     for n in range(1,plan["count"]+1):
         low=plan["base"]+.08+(n-1)*pitch
         for o in plan["rooms"]:

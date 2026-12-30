@@ -21,7 +21,7 @@ MODULES = {
         "viewer.js", "walk.js", "collision.mjs", "outside.js", "furnishings.js", "minimap.js",
         "surfaces.js", "floormap.js", "interior.js", "levels.mjs", "space.mjs", "roomkit.mjs",
         "visibility.js", "optics.js", "daylight.js", "markers.js", "stage.js", "route.mjs",
-        "cycling.mjs", "bicycle.js", "foley.js"
+        "cycling.mjs", "bicycle.js", "foley.js", "labkit.mjs", "roommedia.js", "roomindex.mjs"
     )},
 }
 INPUTS = {
@@ -36,7 +36,9 @@ QUICK_START = """广外三维校园 · 大学城校区（南校区）教学区
 漫游本身无需联网。点击网页中的资料来源或 GitHub 等外部链接时才需要网络。
 
 从 A 座出发，按 W 直走穿过架空层。按 F 看向楼梯，手动上楼或在梯口按 E 跟随。
-按 L 打开楼层地图。选房间到门外，按 E 开门，走进房间按 Q 操作设备。
+按 L 打开楼层地图，搜 E508 或「绿幕」，点崇实楼五楼的演播厅。点 ↗ 可查资料。
+按 E 开门，走进房间按 Q 操作设备。按 R 切换机位，拖动环顾，按 E 回到原位。
+想沿临湖外梯上楼，可按 L 搜「湖岸」，选 1F，按 E 或直接走到二楼外廊，按 Q 走入楼内。
 按 M 打开校园地图。点楼栋、道路、桥面或空地传送。两个地图都可选「步行前往」。
 按方向键、推摇杆或按 Esc 可中止自动步行。E、F、G 临湖入口分别通往三个内院。
 按 E 开门、乘梯、操作秋千、坐下或起身。到 B 座打印店可以制作纪念地图。

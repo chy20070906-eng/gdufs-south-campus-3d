@@ -1074,6 +1074,1843 @@
       "rooms": [
         {
           "point": [
+            -24.438386,
+            40.661628
+          ],
+          "forward": [
+            -0.011365294,
+            -0.999935413
+          ],
+          "width": 17.55,
+          "depth": 6.33,
+          "zone": "E",
+          "key": "teachingE303",
+          "first": 3,
+          "last": 3,
+          "door": -6.925,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E303 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E303",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 140
+            }
+          ]
+        },
+        {
+          "point": [
+            -6.56954,
+            40.45853
+          ],
+          "forward": [
+            -0.011365294,
+            -0.999935413
+          ],
+          "width": 17.55,
+          "depth": 6.33,
+          "zone": "E",
+          "key": "teachingE305",
+          "first": 3,
+          "last": 3,
+          "door": -6.925,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E305 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E305",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 140
+            }
+          ]
+        },
+        {
+          "point": [
+            -23.052214,
+            73.27766
+          ],
+          "forward": [
+            0.006158716,
+            0.999981035
+          ],
+          "width": 13.11,
+          "depth": 7.17,
+          "zone": "E",
+          "key": "teachingE301",
+          "first": 3,
+          "last": 3,
+          "door": -4.705,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E301 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E301",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70,
+              "also": "82551"
+            }
+          ]
+        },
+        {
+          "point": [
+            -36.48196,
+            73.360372
+          ],
+          "forward": [
+            0.006158716,
+            0.999981035
+          ],
+          "width": 13.11,
+          "depth": 7.17,
+          "zone": "E",
+          "key": "teachingE302",
+          "first": 3,
+          "last": 3,
+          "door": -4.705,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E302 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E302",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
+            -36.282673,
+            52.384318
+          ],
+          "forward": [
+            -0.99993649,
+            0.011270174
+          ],
+          "width": 10.03,
+          "depth": 6.68,
+          "zone": "E",
+          "key": "teachingE306",
+          "first": 3,
+          "last": 3,
+          "door": -3.165,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E306 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E306",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 40
+            }
+          ]
+        },
+        {
+          "point": [
+            -36.399319,
+            42.034975
+          ],
+          "forward": [
+            -0.99993649,
+            0.011270174
+          ],
+          "width": 10.03,
+          "depth": 6.68,
+          "zone": "E",
+          "key": "teachingE307",
+          "first": 3,
+          "last": 3,
+          "door": -3.165,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E307 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E307",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 40
+            }
+          ]
+        },
+        {
+          "point": [
+            13.239817,
+            66.041754
+          ],
+          "forward": [
+            0.781728214,
+            0.623619274
+          ],
+          "width": 11.88,
+          "depth": 9.22,
+          "zone": "E",
+          "key": "teachingE308",
+          "first": 3,
+          "last": 3,
+          "door": -4.09,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E308 · 多媒体教室",
+              "kind": "lecture",
+              "code": "E308",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 40
+            }
+          ]
+        },
+        {
+          "point": [
+            -2.76031,
+            0.509645
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF101",
+          "first": 1,
+          "last": 1,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F101 · 智慧教室",
+              "kind": "lecture",
+              "code": "F101",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -12.549704,
+            0.6186
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF102",
+          "first": 1,
+          "last": 1,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F102 · 智慧教室",
+              "kind": "lecture",
+              "code": "F102",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -22.339098,
+            0.727556
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF103",
+          "first": 1,
+          "last": 1,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F103 · 智慧教室",
+              "kind": "lecture",
+              "code": "F103",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            33.425568,
+            0.261621
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF104",
+          "first": 1,
+          "last": 1,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F104 · 智慧教室",
+              "kind": "lecture",
+              "code": "F104",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            23.886173,
+            0.369099
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF105",
+          "first": 1,
+          "last": 1,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F105 · 智慧教室",
+              "kind": "lecture",
+              "code": "F105",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            14.346778,
+            0.476577
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF107",
+          "first": 1,
+          "last": 1,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F107 · 智慧教室",
+              "kind": "lecture",
+              "code": "F107",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            9.427205,
+            -32.471509
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 11.62,
+          "depth": 6.35,
+          "zone": "F",
+          "key": "teachingF108",
+          "first": 1,
+          "last": 1,
+          "door": -3.96,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "F108 · 智慧教室",
+              "kind": "lecture",
+              "code": "F108",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -2.76031,
+            0.509645
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF201",
+          "first": 2,
+          "last": 2,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F201 · 智慧教室",
+              "kind": "lecture",
+              "code": "F201",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -12.549704,
+            0.6186
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF202",
+          "first": 2,
+          "last": 2,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F202 · 智慧教室",
+              "kind": "lecture",
+              "code": "F202",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -22.339098,
+            0.727556
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF203",
+          "first": 2,
+          "last": 2,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F203 · 智慧教室",
+              "kind": "lecture",
+              "code": "F203",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            33.425568,
+            0.261621
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF204",
+          "first": 2,
+          "last": 2,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F204 · 智慧教室",
+              "kind": "lecture",
+              "code": "F204",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            23.886173,
+            0.369099
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF205",
+          "first": 2,
+          "last": 2,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F205 · 智慧教室",
+              "kind": "lecture",
+              "code": "F205",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            14.346778,
+            0.476577
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF207",
+          "first": 2,
+          "last": 2,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F207 · 智慧教室",
+              "kind": "lecture",
+              "code": "F207",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            8.37182,
+            -32.499572
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF208",
+          "first": 2,
+          "last": 2,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F208 · 智慧教室",
+              "kind": "lecture",
+              "code": "F208",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            19.481109,
+            -32.625259
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF209",
+          "first": 2,
+          "last": 2,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F209 · 智慧教室",
+              "kind": "lecture",
+              "code": "F209",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            30.590398,
+            -32.750947
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF210",
+          "first": 2,
+          "last": 2,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F210 · 智慧教室",
+              "kind": "lecture",
+              "code": "F210",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            71.623926,
+            -10.790074
+          ],
+          "forward": [
+            0.792623989,
+            0.609710761
+          ],
+          "width": 7.21,
+          "depth": 10.72,
+          "zone": "F",
+          "key": "teachingF211",
+          "first": 2,
+          "last": 2,
+          "door": -1.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F211 · 智慧教室",
+              "kind": "lecture",
+              "code": "F211",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            67.032804,
+            -4.821616
+          ],
+          "forward": [
+            0.792623989,
+            0.609710761
+          ],
+          "width": 7.21,
+          "depth": 10.72,
+          "zone": "F",
+          "key": "teachingF212",
+          "first": 2,
+          "last": 2,
+          "door": -1.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F212 · 智慧教室",
+              "kind": "lecture",
+              "code": "F212",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            77.726383,
+            -28.69331
+          ],
+          "forward": [
+            0.605792175,
+            -0.795622926
+          ],
+          "width": 12.13,
+          "depth": 8.25,
+          "zone": "F",
+          "key": "teachingF213",
+          "first": 2,
+          "last": 2,
+          "door": -4.215,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F213 · 智慧教室",
+              "kind": "lecture",
+              "code": "F213",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            50.483921,
+            6.816597
+          ],
+          "forward": [
+            0.792749511,
+            0.609547547
+          ],
+          "width": 9.36,
+          "depth": 8.21,
+          "zone": "F",
+          "key": "teachingF214",
+          "first": 2,
+          "last": 2,
+          "door": -2.83,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F214 · 智慧教室",
+              "kind": "lecture",
+              "code": "F214",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            0.964446,
+            -23.179256
+          ],
+          "forward": [
+            -0.811441568,
+            -0.584433556
+          ],
+          "width": 11.4,
+          "depth": 8.6,
+          "zone": "F",
+          "key": "teachingF215",
+          "first": 2,
+          "last": 2,
+          "door": -3.85,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "F215 · 智慧教室",
+              "kind": "lecture",
+              "code": "F215",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -2.76031,
+            0.509645
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF301",
+          "first": 3,
+          "last": 3,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F301 · 智慧教室",
+              "kind": "lecture",
+              "code": "F301",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -12.549704,
+            0.6186
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF302",
+          "first": 3,
+          "last": 3,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F302 · 智慧教室",
+              "kind": "lecture",
+              "code": "F302",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            -22.339098,
+            0.727556
+          ],
+          "forward": [
+            0.011129241,
+            0.999938068
+          ],
+          "width": 9.47,
+          "depth": 7.18,
+          "zone": "F",
+          "key": "teachingF303",
+          "first": 3,
+          "last": 3,
+          "door": -2.885,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F303 · 智慧教室",
+              "kind": "lecture",
+              "code": "F303",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            33.425568,
+            0.261621
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF304",
+          "first": 3,
+          "last": 3,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F304 · 智慧教室",
+              "kind": "lecture",
+              "code": "F304",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            23.886173,
+            0.369099
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF305",
+          "first": 3,
+          "last": 3,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F305 · 智慧教室",
+              "kind": "lecture",
+              "code": "F305",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            14.346778,
+            0.476577
+          ],
+          "forward": [
+            0.011266033,
+            0.999936536
+          ],
+          "width": 9.22,
+          "depth": 7.02,
+          "zone": "F",
+          "key": "teachingF307",
+          "first": 3,
+          "last": 3,
+          "door": -2.76,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F307 · 智慧教室",
+              "kind": "lecture",
+              "code": "F307",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            8.37182,
+            -32.499572
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF309",
+          "first": 3,
+          "last": 3,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F309 · 智慧教室",
+              "kind": "lecture",
+              "code": "F309",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            19.481109,
+            -32.625259
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF310",
+          "first": 3,
+          "last": 3,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F310 · 智慧教室",
+              "kind": "lecture",
+              "code": "F310",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            30.590398,
+            -32.750947
+          ],
+          "forward": [
+            -0.011313021,
+            -0.999936006
+          ],
+          "width": 10.79,
+          "depth": 6.31,
+          "zone": "F",
+          "key": "teachingF311",
+          "first": 3,
+          "last": 3,
+          "door": -3.545,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F311 · 智慧教室",
+              "kind": "lecture",
+              "code": "F311",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            71.623926,
+            -10.790074
+          ],
+          "forward": [
+            0.792623989,
+            0.609710761
+          ],
+          "width": 7.21,
+          "depth": 10.72,
+          "zone": "F",
+          "key": "teachingF312",
+          "first": 3,
+          "last": 3,
+          "door": -1.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F312 · 智慧教室",
+              "kind": "lecture",
+              "code": "F312",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            67.032804,
+            -4.821616
+          ],
+          "forward": [
+            0.792623989,
+            0.609710761
+          ],
+          "width": 7.21,
+          "depth": 10.72,
+          "zone": "F",
+          "key": "teachingF313",
+          "first": 3,
+          "last": 3,
+          "door": -1.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F313 · 智慧教室",
+              "kind": "lecture",
+              "code": "F313",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            77.726383,
+            -28.69331
+          ],
+          "forward": [
+            0.605792175,
+            -0.795622926
+          ],
+          "width": 12.13,
+          "depth": 8.25,
+          "zone": "F",
+          "key": "teachingF314",
+          "first": 3,
+          "last": 3,
+          "door": -4.215,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F314 · 智慧教室",
+              "kind": "lecture",
+              "code": "F314",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            50.483921,
+            6.816597
+          ],
+          "forward": [
+            0.792749511,
+            0.609547547
+          ],
+          "width": 9.36,
+          "depth": 8.21,
+          "zone": "F",
+          "key": "teachingF315",
+          "first": 3,
+          "last": 3,
+          "door": -2.83,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "F315 · 智慧教室",
+              "kind": "lecture",
+              "code": "F315",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            59.986951,
+            -105.029538
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG105",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G105 · 智慧教室",
+              "kind": "lecture",
+              "code": "G105",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            71.04623,
+            -105.155817
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG106",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G106 · 智慧教室",
+              "kind": "lecture",
+              "code": "G106",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            82.105509,
+            -105.282096
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG107",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G107 · 智慧教室",
+              "kind": "lecture",
+              "code": "G107",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            93.164788,
+            -105.408374
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG108",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G108 · 智慧教室",
+              "kind": "lecture",
+              "code": "G108",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            104.224067,
+            -105.534653
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG109",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G109 · 智慧教室",
+              "kind": "lecture",
+              "code": "G109",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            115.283346,
+            -105.660932
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG110",
+          "first": 1,
+          "last": 1,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "title": "G110 · 智慧教室",
+              "kind": "lecture",
+              "code": "G110",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            59.986951,
+            -105.029538
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG201",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G201 · 智慧教室",
+              "kind": "lecture",
+              "code": "G201",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            71.04623,
+            -105.155817
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG202",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G202 · 智慧教室",
+              "kind": "lecture",
+              "code": "G202",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            82.105509,
+            -105.282096
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG203",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G203 · 智慧教室",
+              "kind": "lecture",
+              "code": "G203",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            93.164788,
+            -105.408374
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG204",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G204 · 智慧教室",
+              "kind": "lecture",
+              "code": "G204",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            104.224067,
+            -105.534653
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG205",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G205 · 智慧教室",
+              "kind": "lecture",
+              "code": "G205",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            115.283346,
+            -105.660932
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 10.74,
+          "depth": 7.15,
+          "zone": "G",
+          "key": "teachingG206",
+          "first": 2,
+          "last": 2,
+          "door": -3.52,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G206 · 智慧教室",
+              "kind": "lecture",
+              "code": "G206",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            83.721545,
+            -73.354635
+          ],
+          "forward": [
+            0.011316979,
+            0.999935961
+          ],
+          "width": 10.36,
+          "depth": 6.45,
+          "zone": "G",
+          "key": "teachingG207",
+          "first": 2,
+          "last": 2,
+          "door": -3.33,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G207 · 智慧教室",
+              "kind": "lecture",
+              "code": "G207",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            73.042229,
+            -73.23377
+          ],
+          "forward": [
+            0.011316979,
+            0.999935961
+          ],
+          "width": 10.36,
+          "depth": 6.45,
+          "zone": "G",
+          "key": "teachingG208",
+          "first": 2,
+          "last": 2,
+          "door": -3.33,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G208 · 智慧教室",
+              "kind": "lecture",
+              "code": "G208",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            61.662685,
+            -73.671742
+          ],
+          "forward": [
+            -0.999933541,
+            0.011528826
+          ],
+          "width": 9.95,
+          "depth": 6.18,
+          "zone": "G",
+          "key": "teachingG209",
+          "first": 2,
+          "last": 2,
+          "door": -3.125,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G209 · 智慧教室",
+              "kind": "lecture",
+              "code": "G209",
+              "fixture": "smart",
+              "ref": "smartRooms",
+              "capacity": 70,
+              "also": "recordRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            61.544284,
+            -83.94106
+          ],
+          "forward": [
+            -0.999933541,
+            0.011528826
+          ],
+          "width": 9.95,
+          "depth": 6.18,
+          "zone": "G",
+          "key": "teachingG210",
+          "first": 2,
+          "last": 2,
+          "door": -3.125,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G210 · 智慧教室",
+              "kind": "lecture",
+              "code": "G210",
+              "fixture": "smart",
+              "ref": "smartRooms",
+              "capacity": 70,
+              "also": "recordRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            127.832953,
+            -83.522987
+          ],
+          "forward": [
+            0.797945563,
+            0.602729523
+          ],
+          "width": 7.03,
+          "depth": 10.35,
+          "zone": "G",
+          "key": "teachingG211",
+          "first": 2,
+          "last": 2,
+          "door": -1.665,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G211 · 智慧教室",
+              "kind": "lecture",
+              "code": "G211",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            123.402891,
+            -77.658087
+          ],
+          "forward": [
+            0.797945563,
+            0.602729523
+          ],
+          "width": 7.03,
+          "depth": 10.35,
+          "zone": "G",
+          "key": "teachingG212",
+          "first": 2,
+          "last": 2,
+          "door": -1.665,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G212 · 智慧教室",
+              "kind": "lecture",
+              "code": "G212",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            130.685122,
+            -103.476148
+          ],
+          "forward": [
+            0.598140082,
+            -0.801391566
+          ],
+          "width": 14.68,
+          "depth": 8.28,
+          "zone": "G",
+          "key": "teachingG213",
+          "first": 2,
+          "last": 2,
+          "door": -5.49,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "G213 · 智慧教室",
+              "kind": "lecture",
+              "code": "G213",
+              "fixture": "smart",
+              "ref": "smartRooms"
+            }
+          ]
+        },
+        {
+          "point": [
+            83.687565,
+            -73.264245
+          ],
+          "forward": [
+            0.011316979,
+            0.999935961
+          ],
+          "width": 10.67,
+          "depth": 6.36,
+          "zone": "G",
+          "key": "teachingG309",
+          "first": 3,
+          "last": 3,
+          "door": -3.485,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "G309 · 多媒体教室",
+              "kind": "lecture",
+              "code": "G309",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
+            72.698269,
+            -73.139871
+          ],
+          "forward": [
+            0.011316979,
+            0.999935961
+          ],
+          "width": 10.67,
+          "depth": 6.36,
+          "zone": "G",
+          "key": "teachingG310",
+          "first": 3,
+          "last": 3,
+          "door": -3.485,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "G310 · 多媒体教室",
+              "kind": "lecture",
+              "code": "G310",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
+            65.561701,
+            -105.083192
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 15.05,
+          "depth": 7.16,
+          "zone": "G",
+          "key": "teachingG311",
+          "first": 3,
+          "last": 3,
+          "door": -5.675,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "G311 · 多媒体教室",
+              "kind": "lecture",
+              "code": "G311",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
+            80.930699,
+            -105.258681
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 15.05,
+          "depth": 7.16,
+          "zone": "G",
+          "key": "teachingG312",
+          "first": 3,
+          "last": 3,
+          "door": -5.675,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "G312 · 多媒体教室",
+              "kind": "lecture",
+              "code": "G312",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
+            97.264178,
+            -105.485185
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 15.06,
+          "depth": 7.12,
+          "zone": "G",
+          "key": "teachingG411",
+          "first": 4,
+          "last": 4,
+          "door": -5.68,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "G411 · 多媒体教室",
+              "kind": "lecture",
+              "code": "G411",
+              "fixture": "recordClass",
+              "ref": "recordRooms",
+              "capacity": 70
+            }
+          ]
+        },
+        {
+          "point": [
             -23.221307,
             39.95775
           ],
@@ -1084,9 +2921,9 @@
           "width": 15.5,
           "depth": 5.64,
           "zone": "E",
-          "key": "teachingR0",
+          "key": "teachingR65",
           "first": 2,
-          "last": 5,
+          "last": 2,
           "door": -5.9,
           "clear": 1.58,
           "uses": [
@@ -1095,13 +2932,117 @@
               "kind": "lecture",
               "title": "E204 · 教室",
               "ref": "944533"
-            },
+            }
+          ]
+        },
+        {
+          "point": [
+            101.648345,
+            -105.145219
+          ],
+          "forward": [
+            -0.011417608,
+            -0.999934817
+          ],
+          "width": 21.3,
+          "depth": 7.51,
+          "zone": "G 东",
+          "key": "teachingR66",
+          "first": 3,
+          "last": 3,
+          "door": -8.8,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 3,
-              "kind": "lecture",
-              "title": "E301 · 教室",
-              "ref": "82551"
+              "kind": "auditorium",
+              "title": "G307 · 报告厅",
+              "ref": "zcc7313"
+            }
+          ]
+        },
+        {
+          "point": [
+            -29.933881,
+            73.840053
+          ],
+          "forward": [
+            0.006158716,
+            0.999981035
+          ],
+          "width": 13.21,
+          "depth": 6.65,
+          "zone": "E 北",
+          "key": "teachingR67",
+          "first": 1,
+          "last": 2,
+          "door": -4.755,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
             },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -37.628015,
+            46.594113
+          ],
+          "forward": [
+            -0.99993649,
+            0.011270174
+          ],
+          "width": 14.07,
+          "depth": 5.4,
+          "zone": "E 西",
+          "key": "teachingR68",
+          "first": 1,
+          "last": 2,
+          "door": -5.185,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 1,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            },
+            {
+              "level": 2,
+              "kind": "class",
+              "title": "普通教室",
+              "ref": null
+            }
+          ]
+        },
+        {
+          "point": [
+            -23.221307,
+            39.95775
+          ],
+          "forward": [
+            -0.011365294,
+            -0.999935413
+          ],
+          "width": 15.5,
+          "depth": 5.64,
+          "zone": "E",
+          "key": "teachingR69",
+          "first": 4,
+          "last": 5,
+          "door": -5.9,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 4,
               "kind": "class",
@@ -1128,30 +3069,12 @@
           "width": 13.21,
           "depth": 6.65,
           "zone": "E 北",
-          "key": "teachingR1",
-          "first": 1,
+          "key": "teachingR70",
+          "first": 4,
           "last": 5,
           "door": -4.755,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "class",
@@ -1178,30 +3101,12 @@
           "width": 14.07,
           "depth": 5.4,
           "zone": "E 西",
-          "key": "teachingR2",
-          "first": 1,
+          "key": "teachingR71",
+          "first": 4,
           "last": 5,
           "door": -5.185,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "class",
@@ -1228,24 +3133,12 @@
           "width": 14.04,
           "depth": 5.93,
           "zone": "F",
-          "key": "teachingR3",
-          "first": 2,
+          "key": "teachingR72",
+          "first": 4,
           "last": 5,
           "door": -5.17,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 2,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "lecture",
@@ -1272,30 +3165,12 @@
           "width": 12.6,
           "depth": 7.02,
           "zone": "F 北",
-          "key": "teachingR4",
-          "first": 1,
+          "key": "teachingR73",
+          "first": 4,
           "last": 5,
           "door": -4.45,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "class",
@@ -1322,30 +3197,12 @@
           "width": 14.77,
           "depth": 6.1,
           "zone": "G",
-          "key": "teachingR5",
-          "first": 1,
+          "key": "teachingR74",
+          "first": 4,
           "last": 5,
           "door": -5.535,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "lecture",
@@ -1372,36 +3229,12 @@
           "width": 16.15,
           "depth": 6.1,
           "zone": "G 东",
-          "key": "teachingR6",
-          "first": 1,
+          "key": "teachingR75",
+          "first": 5,
           "last": 5,
           "door": -6.225,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "auditorium",
-              "title": "G307 · 报告厅",
-              "ref": "zcc7313"
-            },
-            {
-              "level": 4,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
             {
               "level": 5,
               "kind": "class",
@@ -1422,30 +3255,12 @@
           "width": 12.0,
           "depth": 5.79,
           "zone": "G 北",
-          "key": "teachingR7",
-          "first": 1,
+          "key": "teachingR76",
+          "first": 4,
           "last": 5,
           "door": -4.15,
           "clear": 1.58,
           "uses": [
-            {
-              "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
-            },
             {
               "level": 4,
               "kind": "class",
@@ -1493,7 +3308,7 @@
       "count": 5,
       "pitch": 4.2,
       "base": 0,
-      "evidence": "示意层数",
+      "evidence": "实验室清单有二至五楼房号，分区及上限推定",
       "cores": [
         {
           "point": [
@@ -1584,108 +3399,1939 @@
       "rooms": [
         {
           "point": [
-            86.31628,
-            143.377065
+            145.796964,
+            161.99035
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 14.68788,
+          "depth": 8.17,
+          "zone": "B",
+          "key": "labB204",
+          "first": 2,
+          "last": 2,
+          "door": -5.494,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "B204 · 公共机房",
+              "kind": "pc",
+              "code": "B204",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 120,
+              "capacity": 66
+            }
+          ]
+        },
+        {
+          "point": [
+            127.067728,
+            161.838662
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 22.03182,
+          "depth": 8.17,
+          "zone": "B",
+          "key": "labB205",
+          "first": 2,
+          "last": 2,
+          "door": -9.166,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "B205 · 公共机房",
+              "kind": "pc",
+              "code": "B205",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 180,
+              "capacity": 109
+            }
+          ]
+        },
+        {
+          "point": [
+            103.442693,
+            161.647323
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 24.4798,
+          "depth": 8.17,
+          "zone": "B",
+          "key": "labB206",
+          "first": 2,
+          "last": 2,
+          "door": -10.39,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "B206 · 公共机房",
+              "kind": "pc",
+              "code": "B206",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 200,
+              "capacity": 128
+            }
+          ]
+        },
+        {
+          "point": [
+            124.359233,
+            129.241898
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 15.67398,
+          "depth": 9.57,
+          "zone": "C",
+          "key": "labC203",
+          "first": 2,
+          "last": 2,
+          "door": -5.987,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "C203 · 公共机房",
+              "kind": "pc",
+              "code": "C203",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 150,
+              "capacity": 90
+            }
+          ]
+        },
+        {
+          "point": [
+            140.40231,
+            129.412207
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 15.67398,
+          "depth": 9.57,
+          "zone": "C",
+          "key": "labC204",
+          "first": 2,
+          "last": 2,
+          "door": -5.987,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "C204 · 心理实验室",
+              "kind": "pc",
+              "code": "C204",
+              "fixture": "psychology",
+              "ref": "labList",
+              "area": 150,
+              "capacity": 30
+            }
+          ]
+        },
+        {
+          "point": [
+            159.057568,
+            129.610245
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 20.89864,
+          "depth": 9.57,
+          "zone": "C",
+          "key": "labC205",
+          "first": 2,
+          "last": 2,
+          "door": -8.599,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "C205 · 公共机房",
+              "kind": "pc",
+              "code": "C205",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 200,
+              "capacity": 128
+            }
+          ]
+        },
+        {
+          "point": [
+            116.956217,
+            106.328055
           ],
           "forward": [
             -0.787819182,
             -0.615906598
           ],
-          "width": 16,
-          "depth": 9.48,
-          "zone": "甲",
-          "key": "labR0",
+          "width": 18.51852,
+          "depth": 10.8,
+          "zone": "C",
+          "key": "labC207",
           "first": 2,
-          "last": 5,
-          "door": -6.15,
+          "last": 2,
+          "door": -7.409,
           "clear": 1.58,
           "uses": [
             {
               "level": 2,
+              "title": "C207 · 公共机房",
               "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
+              "code": "C207",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 200,
+              "capacity": 128
+            }
+          ]
+        },
+        {
+          "point": [
+            186.580179,
+            76.602135
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.07323,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD203",
+          "first": 2,
+          "last": 2,
+          "door": -5.187,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "D203 · 新闻艺术机房",
+              "kind": "pc",
+              "code": "D203",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            172.139813,
+            76.314508
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.07323,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD204",
+          "first": 2,
+          "last": 2,
+          "door": -5.187,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "D204 · 网络视听",
+              "kind": "pc",
+              "code": "D204",
+              "fixture": "video",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            157.070282,
+            76.014349
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 15.33181,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD205",
+          "first": 2,
+          "last": 2,
+          "door": -5.816,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "D205 · 广告与非编",
+              "kind": "pc",
+              "code": "D205",
+              "fixture": "post",
+              "ref": "labList",
+              "area": 134,
+              "capacity": 51
+            }
+          ]
+        },
+        {
+          "point": [
+            218.645843,
+            6.080058
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE203",
+          "first": 2,
+          "last": 2,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "E203 · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E203",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            234.447825,
+            6.24759
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE204",
+          "first": 2,
+          "last": 2,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "E204 · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E204",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            250.249807,
+            6.415122
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE205",
+          "first": 2,
+          "last": 2,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "E205 · 网络视听",
+              "kind": "pc",
+              "code": "E205",
+              "fixture": "video",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            185.232936,
+            20.260281
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 21.93437,
+          "depth": 11.58,
+          "zone": "E",
+          "key": "labE206",
+          "first": 2,
+          "last": 2,
+          "door": -9.117,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "E206 · 网络视听",
+              "kind": "pc",
+              "code": "E206",
+              "fixture": "video",
+              "ref": "labList",
+              "area": 254,
+              "capacity": 128
+            }
+          ]
+        },
+        {
+          "point": [
+            242.609454,
+            22.611182
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 21.56197,
+          "depth": 11.78,
+          "zone": "E",
+          "key": "labE208",
+          "first": 2,
+          "last": 2,
+          "door": -8.931,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 2,
+              "title": "E208 · 网络视听",
+              "kind": "pc",
+              "code": "E208",
+              "fixture": "video",
+              "ref": "labList",
+              "area": 254,
+              "capacity": 128
+            }
+          ]
+        },
+        {
+          "point": [
+            149.330137,
+            161.928962
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 16.22276,
+          "depth": 8.26,
+          "zone": "A",
+          "key": "labA301",
+          "first": 3,
+          "last": 3,
+          "door": -6.261,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 3,
+              "title": "A301 · 法学仿真",
+              "kind": "pc",
+              "code": "A301",
+              "fixture": "law",
+              "ref": "labList",
+              "area": 134,
+              "capacity": 25
+            }
+          ]
+        },
+        {
+          "point": [
+            133.161637,
+            161.798013
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 15.3753,
+          "depth": 8.26,
+          "zone": "A",
+          "key": "labA302",
+          "first": 3,
+          "last": 3,
+          "door": -5.838,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "A302 · 模拟法庭",
               "kind": "court",
-              "title": "A302 · 小模拟法庭",
-              "ref": "1859"
-            },
+              "code": "A302",
+              "fixture": "tribunal",
+              "ref": "labList",
+              "area": 127,
+              "capacity": 30,
+              "also": "1859"
+            }
+          ]
+        },
+        {
+          "point": [
+            118.566936,
+            161.679811
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 13.07506,
+          "depth": 8.26,
+          "zone": "A",
+          "key": "labA303",
+          "first": 3,
+          "last": 3,
+          "door": -4.688,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "A303 · 法学仿真",
+              "kind": "pc",
+              "code": "A303",
+              "fixture": "law",
+              "ref": "labList",
+              "area": 108,
+              "capacity": 50
+            }
+          ]
+        },
+        {
+          "point": [
+            102.580025,
+            161.550333
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 18.15981,
+          "depth": 8.26,
+          "zone": "A",
+          "key": "labA304-2",
+          "first": 3,
+          "last": 3,
+          "door": -7.23,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "A304-2 · 法学仿真",
+              "kind": "pc",
+              "code": "A304-2",
+              "fixture": "law",
+              "ref": "labList",
+              "area": 150,
+              "capacity": 36
+            }
+          ]
+        },
+        {
+          "point": [
+            88.439732,
+            164.485911
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 5.75816,
+          "depth": 5.21,
+          "zone": "A",
+          "key": "labA304-1",
+          "first": 3,
+          "last": 3,
+          "door": -1.029,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "A304-1 · 法学仿真",
+              "kind": "pc",
+              "code": "A304-1",
+              "fixture": "law",
+              "ref": "labList",
+              "area": 30,
+              "capacity": null
+            }
+          ]
+        },
+        {
+          "point": [
+            123.932055,
+            129.17736
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 12.6183,
+          "depth": 9.51,
+          "zone": "B",
+          "key": "labB305",
+          "first": 3,
+          "last": 3,
+          "door": -4.459,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "B305 · 公共机房",
+              "kind": "pc",
+              "code": "B305",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 120,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            136.919623,
+            129.315232
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 12.6183,
+          "depth": 9.51,
+          "zone": "B",
+          "key": "labB306a",
+          "first": 3,
+          "last": 3,
+          "door": -4.459,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "B306a · 公共机房",
+              "kind": "pc",
+              "code": "B306a",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 120,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            149.907191,
+            129.453104
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 12.6183,
+          "depth": 9.51,
+          "zone": "B",
+          "key": "labB306b",
+          "first": 3,
+          "last": 3,
+          "door": -4.459,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "B306b · 公共机房",
+              "kind": "pc",
+              "code": "B306b",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 120,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            89.744527,
+            141.411119
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 22.88058,
+          "depth": 10.97,
+          "zone": "B",
+          "key": "labB307",
+          "first": 3,
+          "last": 3,
+          "door": -9.59,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "B307 · 模拟法庭",
+              "kind": "court",
+              "code": "B307",
+              "fixture": "tribunal",
+              "ref": "labList",
+              "area": 251,
+              "capacity": 176,
+              "also": "1859"
+            }
+          ]
+        },
+        {
+          "point": [
+            186.580179,
+            76.602135
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.07323,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD303",
+          "first": 3,
+          "last": 3,
+          "door": -5.187,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "D303 · 多语种融合",
+              "kind": "language",
+              "code": "D303",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            172.139813,
+            76.314508
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.07323,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD304",
+          "first": 3,
+          "last": 3,
+          "door": -5.187,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "D304 · 多语种融合",
+              "kind": "language",
+              "code": "D304",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            157.699447,
+            76.026881
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.07323,
+          "depth": 8.74,
+          "zone": "D",
+          "key": "labD305",
+          "first": 3,
+          "last": 3,
+          "door": -5.187,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "D305 · 多语种融合",
+              "kind": "language",
+              "code": "D305",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            218.645843,
+            6.080058
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE303",
+          "first": 3,
+          "last": 3,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E303 · 多语种融合",
+              "kind": "language",
+              "code": "E303",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            234.447825,
+            6.24759
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE304",
+          "first": 3,
+          "last": 3,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E304 · 多语种融合",
+              "kind": "language",
+              "code": "E304",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            250.249807,
+            6.415122
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 15.43287,
+          "depth": 7.97,
+          "zone": "E",
+          "key": "labE305",
+          "first": 3,
+          "last": 3,
+          "door": -5.866,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E305 · 多语种融合",
+              "kind": "language",
+              "code": "E305",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            243.497505,
+            17.085655
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 11.23288,
+          "depth": 10.95,
+          "zone": "E",
+          "key": "labE306",
+          "first": 3,
+          "last": 3,
+          "door": -3.766,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E306 · 数字语言",
+              "kind": "language",
+              "code": "E306",
+              "fixture": "audio",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            243.375708,
+            28.687895
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 11.23288,
+          "depth": 10.95,
+          "zone": "E",
+          "key": "labE307",
+          "first": 3,
+          "last": 3,
+          "door": -3.766,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E307 · 语言 AI",
+              "kind": "language",
+              "code": "E307",
+              "fixture": "languageAI",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 60
+            }
+          ]
+        },
+        {
+          "point": [
+            178.893498,
+            25.544087
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 12.5,
+          "depth": 9.84,
+          "zone": "E",
+          "key": "labE309",
+          "first": 3,
+          "last": 3,
+          "door": -4.4,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E309 · 语言 AI",
+              "kind": "language",
+              "code": "E309",
+              "fixture": "languageAI",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 54
+            }
+          ]
+        },
+        {
+          "point": [
+            186.820216,
+            15.404854
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 12.5,
+          "depth": 9.84,
+          "zone": "E",
+          "key": "labE310",
+          "first": 3,
+          "last": 3,
+          "door": -4.4,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 3,
+              "title": "E310 · 数字语言",
+              "kind": "language",
+              "code": "E310",
+              "fixture": "audio",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            142.539634,
+            162.133974
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 15.0,
+          "depth": 8.0,
+          "zone": "B",
+          "key": "labB404",
+          "first": 4,
+          "last": 4,
+          "door": -5.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "B404 · 公共机房",
+              "kind": "pc",
+              "code": "B404",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 120,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            122.170302,
+            161.969003
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 25.0,
+          "depth": 8.0,
+          "zone": "B",
+          "key": "labB406",
+          "first": 4,
+          "last": 4,
+          "door": -10.65,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "B406 · 公共机房",
+              "kind": "pc",
+              "code": "B406",
+              "fixture": "workstation",
+              "ref": "labList",
+              "area": 200,
+              "capacity": 120
+            }
+          ]
+        },
+        {
+          "point": [
+            125.679392,
+            129.74594
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 12.52485,
+          "depth": 10.06,
+          "zone": "B",
+          "key": "labB405a",
+          "first": 4,
+          "last": 4,
+          "door": -4.412,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "B405a · 经贸仿真",
+              "kind": "pc",
+              "code": "B405a",
+              "fixture": "trade",
+              "ref": "labList",
+              "area": 126,
+              "capacity": 60
+            }
+          ]
+        },
+        {
+          "point": [
+            138.573516,
+            129.88282
+          ],
+          "forward": [
+            0.010615113,
+            -0.999943658
+          ],
+          "width": 12.52485,
+          "depth": 10.06,
+          "zone": "B",
+          "key": "labB405b",
+          "first": 4,
+          "last": 4,
+          "door": -4.412,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "B405b · 经贸仿真",
+              "kind": "pc",
+              "code": "B405b",
+              "fixture": "trade",
+              "ref": "labList",
+              "area": 126,
+              "capacity": 48
+            }
+          ]
+        },
+        {
+          "point": [
+            116.645943,
+            105.620869
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 12.45059,
+          "depth": 10.12,
+          "zone": "C",
+          "key": "labC401",
+          "first": 4,
+          "last": 4,
+          "door": -4.375,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "C401 · 经贸仿真",
+              "kind": "pc",
+              "code": "C401",
+              "fixture": "trade",
+              "ref": "labList",
+              "area": 126,
+              "capacity": 54,
+              "also": "zcc7313"
+            }
+          ]
+        },
+        {
+          "point": [
+            124.542229,
+            95.520562
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 12.45059,
+          "depth": 10.12,
+          "zone": "C",
+          "key": "labC402",
+          "first": 4,
+          "last": 4,
+          "door": -4.375,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "C402 · 经贸仿真",
+              "kind": "pc",
+              "code": "C402",
+              "fixture": "trade",
+              "ref": "labList",
+              "area": 126,
+              "capacity": 64
+            }
+          ]
+        },
+        {
+          "point": [
+            137.121585,
+            80.420451
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 13.9795,
+          "depth": 10.73,
+          "zone": "C",
+          "key": "labC404",
+          "first": 4,
+          "last": 4,
+          "door": -5.14,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "C404 · 会计金融",
+              "kind": "pc",
+              "code": "C404",
+              "fixture": "accounting",
+              "ref": "labList",
+              "area": 150,
+              "capacity": 68
+            }
+          ]
+        },
+        {
+          "point": [
+            159.551967,
+            52.670975
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 23.87268,
+          "depth": 11.31,
+          "zone": "C",
+          "key": "labC406",
+          "first": 4,
+          "last": 4,
+          "door": -10.086,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "C406 · 会计金融",
+              "kind": "pc",
+              "code": "C406",
+              "fixture": "accounting",
+              "ref": "labList",
+              "area": 270,
+              "capacity": 92
+            }
+          ]
+        },
+        {
+          "point": [
+            190.369108,
+            77.547777
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 8.25921,
+          "depth": 7.87,
+          "zone": "D",
+          "key": "labD405",
+          "first": 4,
+          "last": 4,
+          "door": -2.28,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "D405 · 微格教学",
+              "kind": "lecture",
+              "code": "D405",
+              "fixture": "micro",
+              "ref": "labList",
+              "area": 65,
+              "capacity": 40
+            }
+          ]
+        },
+        {
+          "point": [
+            181.74161,
+            77.375932
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 8.25921,
+          "depth": 7.87,
+          "zone": "D",
+          "key": "labD406",
+          "first": 4,
+          "last": 4,
+          "door": -2.28,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "D406 · 微格教学",
+              "kind": "lecture",
+              "code": "D406",
+              "fixture": "micro",
+              "ref": "labList",
+              "area": 65,
+              "capacity": 40
+            }
+          ]
+        },
+        {
+          "point": [
+            173.114111,
+            77.204087
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 8.25921,
+          "depth": 7.87,
+          "zone": "D",
+          "key": "labD407",
+          "first": 4,
+          "last": 4,
+          "door": -2.28,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "D407 · 微格教学",
+              "kind": "lecture",
+              "code": "D407",
+              "fixture": "micro",
+              "ref": "labList",
+              "area": 65,
+              "capacity": 32
+            }
+          ]
+        },
+        {
+          "point": [
+            164.486612,
+            77.032242
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 8.25921,
+          "depth": 7.87,
+          "zone": "D",
+          "key": "labD408",
+          "first": 4,
+          "last": 4,
+          "door": -2.28,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "D408 · 微格教学",
+              "kind": "lecture",
+              "code": "D408",
+              "fixture": "micro",
+              "ref": "labList",
+              "area": 65,
+              "capacity": 32
+            }
+          ]
+        },
+        {
+          "point": [
+            215.777497,
+            5.539619
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 8.44504,
+          "depth": 7.46,
+          "zone": "E",
+          "key": "labE401a",
+          "first": 4,
+          "last": 4,
+          "door": -2.373,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E401a · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E401a",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 63,
+              "capacity": 30
+            }
+          ]
+        },
+        {
+          "point": [
+            224.592041,
+            5.63307
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 8.44504,
+          "depth": 7.46,
+          "zone": "E",
+          "key": "labE401b",
+          "first": 4,
+          "last": 4,
+          "door": -2.373,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E401b · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E401b",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 63,
+              "capacity": 30
+            }
+          ]
+        },
+        {
+          "point": [
+            237.42781,
+            5.769155
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 16.48794,
+          "depth": 7.46,
+          "zone": "E",
+          "key": "labE402",
+          "first": 4,
+          "last": 4,
+          "door": -6.394,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E402 · 多语种融合",
+              "kind": "language",
+              "code": "E402",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 60
+            }
+          ]
+        },
+        {
+          "point": [
+            176.358784,
+            27.779648
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 7.37527,
+          "depth": 9.22,
+          "zone": "E",
+          "key": "labE404",
+          "first": 4,
+          "last": 4,
+          "door": -1.838,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E404 · 多语种融合",
+              "kind": "language",
+              "code": "E404",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 68,
+              "capacity": 36
+            }
+          ]
+        },
+        {
+          "point": [
+            181.129147,
+            21.677775
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 7.37527,
+          "depth": 9.22,
+          "zone": "E",
+          "key": "labE405",
+          "first": 4,
+          "last": 4,
+          "door": -1.838,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E405 · 多语种融合",
+              "kind": "language",
+              "code": "E405",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 68,
+              "capacity": 36
+            }
+          ]
+        },
+        {
+          "point": [
+            185.89951,
+            15.575903
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 7.37527,
+          "depth": 9.22,
+          "zone": "E",
+          "key": "labE406",
+          "first": 4,
+          "last": 4,
+          "door": -1.838,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E406 · 多语种融合",
+              "kind": "language",
+              "code": "E406",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 68,
+              "capacity": 36
+            }
+          ]
+        },
+        {
+          "point": [
+            190.669873,
+            9.474031
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 7.37527,
+          "depth": 9.22,
+          "zone": "E",
+          "key": "labE407",
+          "first": 4,
+          "last": 4,
+          "door": -1.838,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E407 · 多语种融合",
+              "kind": "language",
+              "code": "E407",
+              "fixture": "fusion",
+              "ref": "labList",
+              "area": 68,
+              "capacity": 36
+            }
+          ]
+        },
+        {
+          "point": [
+            243.598613,
+            21.743868
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 16.66667,
+          "depth": 10.8,
+          "zone": "E",
+          "key": "labE410",
+          "first": 4,
+          "last": 4,
+          "door": -6.483,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 4,
+              "title": "E410 · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E410",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 180,
+              "capacity": 54
+            }
+          ]
+        },
+        {
+          "point": [
+            184.453187,
+            76.939845
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 14.71292,
+          "depth": 8.36,
+          "zone": "D",
+          "key": "labD502",
+          "first": 5,
+          "last": 5,
+          "door": -5.506,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "D502 · 定量研究",
+              "kind": "pc",
+              "code": "D502",
+              "fixture": "analysis",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 48
+            }
+          ]
+        },
+        {
+          "point": [
+            173.140456,
+            76.714514
+          ],
+          "forward": [
+            -0.019914334,
+            0.99980169
+          ],
+          "width": 7.17703,
+          "depth": 8.36,
+          "zone": "D",
+          "key": "labD504",
+          "first": 5,
+          "last": 5,
+          "door": -1.739,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "D504 · 录音室",
+              "kind": "pc",
+              "code": "D504",
+              "fixture": "recording",
+              "ref": "labList",
+              "area": 60,
+              "capacity": 8
+            }
+          ]
+        },
+        {
+          "point": [
+            216.617836,
+            5.728538
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 8.76963,
+          "depth": 7.64,
+          "zone": "E",
+          "key": "labE503",
+          "first": 5,
+          "last": 5,
+          "door": -2.535,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E503 · 艺术数码",
+              "kind": "pc",
+              "code": "E503",
+              "fixture": "digital",
+              "ref": "labList",
+              "area": 67,
+              "capacity": 30
+            }
+          ]
+        },
+        {
+          "point": [
+            230.141526,
+            5.871916
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 17.53927,
+          "depth": 7.64,
+          "zone": "E",
+          "key": "labE504",
+          "first": 5,
+          "last": 5,
+          "door": -6.92,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E504 · 灯光摄影",
+              "kind": "pc",
+              "code": "E504",
+              "fixture": "photo",
+              "ref": "labList",
+              "area": 134,
+              "capacity": 20
+            }
+          ]
+        },
+        {
+          "point": [
+            247.329935,
+            6.054147
+          ],
+          "forward": [
+            0.010601381,
+            -0.999943804
+          ],
+          "width": 16.09948,
+          "depth": 7.64,
+          "zone": "E",
+          "key": "labE505",
+          "first": 5,
+          "last": 5,
+          "door": -6.2,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E505 · 新闻艺术机房",
+              "kind": "pc",
+              "code": "E505",
+              "fixture": "editing",
+              "ref": "labList",
+              "area": 123,
+              "capacity": 56
+            }
+          ]
+        },
+        {
+          "point": [
+            184.773496,
+            21.075268
+          ],
+          "forward": [
+            -0.787819182,
+            -0.615906598
+          ],
+          "width": 22.1843,
+          "depth": 11.72,
+          "zone": "E",
+          "key": "labE508",
+          "first": 5,
+          "last": 5,
+          "door": -9.242,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E508 · 虚拟演播厅",
+              "kind": "pc",
+              "code": "E508",
+              "fixture": "studio",
+              "ref": "labList",
+              "area": 260,
+              "capacity": 72
+            }
+          ]
+        },
+        {
+          "point": [
+            246.104975,
+            15.435009
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 7.17703,
+          "depth": 8.36,
+          "zone": "E",
+          "key": "labE510",
+          "first": 5,
+          "last": 5,
+          "door": -1.739,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E510 · 播音主持",
+              "kind": "pc",
+              "code": "E510",
+              "fixture": "broadcast",
+              "ref": "labList",
+              "area": 60,
+              "capacity": 10
+            }
+          ]
+        },
+        {
+          "point": [
+            246.025753,
+            22.981624
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 7.17703,
+          "depth": 8.36,
+          "zone": "E",
+          "key": "labE511",
+          "first": 5,
+          "last": 5,
+          "door": -1.739,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E511 · 播音主持",
+              "kind": "pc",
+              "code": "E511",
+              "fixture": "broadcast",
+              "ref": "labList",
+              "area": 60,
+              "capacity": 10
+            }
+          ]
+        },
+        {
+          "point": [
+            245.946532,
+            30.528238
+          ],
+          "forward": [
+            0.999944904,
+            0.010497089
+          ],
+          "width": 7.17703,
+          "depth": 8.36,
+          "zone": "E",
+          "key": "labE512",
+          "first": 5,
+          "last": 5,
+          "door": -1.739,
+          "clear": 1.58,
+          "uses": [
+            {
+              "level": 5,
+              "title": "E512 · 播音主持",
+              "kind": "pc",
+              "code": "E512",
+              "fixture": "broadcast",
+              "ref": "labList",
+              "area": 60,
+              "capacity": 10
+            }
+          ]
+        },
+        {
+          "point": [
+            98.437679,
+            162.196807
+          ],
+          "forward": [
+            -0.008098722,
+            0.999967205
+          ],
+          "width": 14.56,
+          "depth": 7.58,
+          "zone": "甲",
+          "key": "labR63",
+          "first": 4,
+          "last": 4,
+          "door": -5.43,
+          "clear": 1.58,
+          "uses": [
             {
               "level": 4,
               "kind": "pc",
               "title": "A403 · 实验室",
               "ref": "92091"
-            },
-            {
-              "level": 5,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
             }
           ]
         },
         {
           "point": [
-            116.988428,
-            104.143669
+            128.011722,
+            89.913652
           ],
           "forward": [
             -0.787819182,
             -0.615906598
           ],
-          "width": 20,
-          "depth": 9.48,
-          "zone": "乙",
-          "key": "labR1",
-          "first": 2,
-          "last": 5,
-          "door": -8.15,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "court",
-              "title": "B307 · 大模拟法庭",
-              "ref": "1859"
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            133.248363,
-            83.345243
-          ],
-          "forward": [
-            -0.787819182,
-            -0.615906598
-          ],
-          "width": 15.0,
-          "depth": 9.48,
+          "width": 14.98,
+          "depth": 9.4,
           "zone": "丙",
-          "key": "labR2",
+          "key": "labR64",
           "first": 2,
-          "last": 5,
-          "door": -5.65,
+          "last": 2,
+          "door": -5.64,
           "clear": 1.58,
           "uses": [
             {
@@ -1693,112 +5339,6 @@
               "kind": "meeting",
               "title": "C201 · 会议室",
               "ref": "79421"
-            },
-            {
-              "level": 3,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "pc",
-              "title": "C401 · 实验室",
-              "ref": "zcc7313"
-            },
-            {
-              "level": 5,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            158.993258,
-            50.414401
-          ],
-          "forward": [
-            -0.787819182,
-            -0.615906598
-          ],
-          "width": 16.52,
-          "depth": 9.48,
-          "zone": "丁",
-          "key": "labR3",
-          "first": 2,
-          "last": 5,
-          "door": -6.41,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            }
-          ]
-        },
-        {
-          "point": [
-            183.629522,
-            18.901634
-          ],
-          "forward": [
-            -0.787819182,
-            -0.615906598
-          ],
-          "width": 16,
-          "depth": 9.48,
-          "zone": "戊",
-          "key": "labR4",
-          "first": 2,
-          "last": 5,
-          "door": -6.15,
-          "clear": 1.58,
-          "uses": [
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
             }
           ]
         },
@@ -1814,38 +5354,14 @@
           "width": 17,
           "depth": 8,
           "zone": "侧翼",
-          "key": "labR5",
+          "key": "labR65",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.65,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -1864,38 +5380,14 @@
           "width": 16,
           "depth": 7.34,
           "zone": "侧翼",
-          "key": "labR6",
+          "key": "labR66",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.15,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -1914,38 +5406,14 @@
           "width": 16,
           "depth": 7.34,
           "zone": "侧翼",
-          "key": "labR7",
+          "key": "labR67",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.15,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -1964,38 +5432,14 @@
           "width": 17,
           "depth": 7.8,
           "zone": "侧翼",
-          "key": "labR8",
+          "key": "labR68",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.65,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -2014,38 +5458,14 @@
           "width": 15,
           "depth": 8,
           "zone": "侧翼",
-          "key": "labR9",
+          "key": "labR69",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -5.65,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -2064,38 +5484,14 @@
           "width": 16,
           "depth": 9,
           "zone": "侧翼",
-          "key": "labR10",
+          "key": "labR70",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.15,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -2114,38 +5510,14 @@
           "width": 16,
           "depth": 7.8,
           "zone": "侧翼",
-          "key": "labR11",
+          "key": "labR71",
           "first": 1,
-          "last": 5,
+          "last": 1,
           "door": -6.15,
           "clear": 1.58,
           "uses": [
             {
               "level": 1,
-              "kind": "language",
-              "title": "语言实验室",
-              "ref": null
-            },
-            {
-              "level": 2,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 3,
-              "kind": "pc",
-              "title": "计算机房",
-              "ref": null
-            },
-            {
-              "level": 4,
-              "kind": "meeting",
-              "title": "研讨室",
-              "ref": null
-            },
-            {
-              "level": 5,
               "kind": "language",
               "title": "语言实验室",
               "ref": null
@@ -2157,12 +5529,1058 @@
       "wells": [],
       "labels": [
         "实验教学",
-        "计算机房",
-        "模拟法庭",
-        "语言实验",
-        "研讨室"
+        "计算机与视听",
+        "法学与语言",
+        "经贸与微格",
+        "演播与艺术"
       ],
-      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。"
+      "placeholder": "楼层功能有单独来源时仅核实用途。层高、楼梯、分区、房间和通行关系均为演示占位。",
+      "gallery": {
+        "frame": {
+          "point": [
+            55.28,
+            166.84
+          ],
+          "forward": [
+            0.615906598,
+            -0.787819182
+          ],
+          "width": 0,
+          "depth": 227.615682
+        },
+        "towers": [
+          [
+            128.76594,
+            64.253612
+          ],
+          [
+            130.829228,
+            61.614417
+          ],
+          [
+            132.639993,
+            59.298229
+          ],
+          [
+            135.503959,
+            55.63487
+          ],
+          [
+            138.318652,
+            52.034536
+          ]
+        ],
+        "gate": {
+          "edge": 9,
+          "center": [
+            141.221143,
+            56.910863
+          ],
+          "width": 3.468,
+          "at": 139.536
+        },
+        "stairs": [
+          {
+            "point": [
+              125.553114,
+              63.963188
+            ],
+            "forward": [
+              0.615906598,
+              -0.787819182
+            ],
+            "width": 2.2,
+            "depth": 9.0,
+            "key": "labLake",
+            "name": "湖岸",
+            "straight": true,
+            "run": 9.0,
+            "steps": 24,
+            "rest": 1.44,
+            "low": 1,
+            "high": 2
+          },
+          {
+            "point": [
+              129.911229,
+              65.897886
+            ],
+            "forward": [
+              0.615906598,
+              -0.787819182
+            ],
+            "width": 2.25,
+            "depth": 7.84,
+            "key": "labWest",
+            "name": "外廊西",
+            "straight": true,
+            "run": 7.84,
+            "steps": 24,
+            "rest": 0,
+            "low": 2,
+            "high": 5
+          },
+          {
+            "point": [
+              136.415203,
+              57.578516
+            ],
+            "forward": [
+              0.615906598,
+              -0.787819182
+            ],
+            "width": 2.25,
+            "depth": 7.84,
+            "key": "labEast",
+            "name": "外廊东",
+            "straight": true,
+            "run": 7.84,
+            "steps": 24,
+            "rest": 0,
+            "low": 2,
+            "high": 5
+          }
+        ],
+        "floors": [
+          {
+            "n": 2,
+            "panels": [
+              [
+                122.775899,
+                146.584499,
+                0,
+                2.25
+              ],
+              [
+                122.775899,
+                125.49,
+                2.25,
+                4.5
+              ],
+              [
+                133.33,
+                136.05,
+                2.25,
+                4.5
+              ],
+              [
+                143.89,
+                146.584499,
+                2.25,
+                4.5
+              ],
+              [
+                104.91,
+                122.775899,
+                4.945,
+                6.84
+              ],
+              [
+                122.775899,
+                136.05,
+                4.5,
+                6.84
+              ],
+              [
+                133.33,
+                136.05,
+                6.84,
+                9.1
+              ]
+            ],
+            "rails": [
+              [
+                122.775899,
+                0,
+                122.775899,
+                4.5
+              ],
+              [
+                146.584499,
+                0,
+                146.584499,
+                4.5
+              ],
+              [
+                133.32999999999998,
+                2.25,
+                133.32999999999998,
+                4.5
+              ],
+              [
+                143.89000000000001,
+                2.25,
+                143.89000000000001,
+                4.5
+              ],
+              [
+                143.89,
+                4.5,
+                146.584499,
+                4.5
+              ],
+              [
+                104.91,
+                4.945,
+                104.91,
+                6.84
+              ],
+              [
+                104.91,
+                6.84,
+                133.33,
+                6.84
+              ],
+              [
+                136.05,
+                4.5,
+                136.05,
+                9.1
+              ],
+              [
+                133.33,
+                9.1,
+                136.05,
+                9.1
+              ]
+            ],
+            "barriers": [
+              [
+                [
+                  130.898486,
+                  70.114792
+                ],
+                [
+                  127.3533,
+                  67.343212
+                ]
+              ],
+              [
+                [
+                  145.56236,
+                  51.35792
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ],
+              [
+                [
+                  135.626234,
+                  60.414279
+                ],
+                [
+                  133.85364,
+                  59.028489
+                ]
+              ],
+              [
+                [
+                  142.130207,
+                  52.094908
+                ],
+                [
+                  140.357614,
+                  50.709118
+                ]
+              ],
+              [
+                [
+                  140.357614,
+                  50.709118
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ],
+              [
+                [
+                  115.998995,
+                  81.144231
+                ],
+                [
+                  114.506078,
+                  79.977088
+                ]
+              ],
+              [
+                [
+                  114.506078,
+                  79.977088
+                ],
+                [
+                  132.010144,
+                  57.587267
+                ]
+              ],
+              [
+                [
+                  135.528906,
+                  56.885621
+                ],
+                [
+                  131.904938,
+                  54.05245
+                ]
+              ],
+              [
+                [
+                  130.229672,
+                  56.195318
+                ],
+                [
+                  131.904938,
+                  54.05245
+                ]
+              ],
+              [
+                [
+                  116.128986,
+                  81.245856
+                ],
+                [
+                  127.132711,
+                  67.170758
+                ]
+              ],
+              [
+                [
+                  127.361178,
+                  67.349371
+                ],
+                [
+                  126.990903,
+                  67.059895
+                ]
+              ]
+            ],
+            "decks": [
+              [
+                [
+                  130.903644,
+                  70.156903
+                ],
+                [
+                  145.604472,
+                  51.352763
+                ],
+                [
+                  143.78461,
+                  49.930018
+                ],
+                [
+                  129.083781,
+                  68.734159
+                ]
+              ],
+              [
+                [
+                  129.13105,
+                  68.771114
+                ],
+                [
+                  130.839638,
+                  66.585624
+                ],
+                [
+                  129.019775,
+                  65.162879
+                ],
+                [
+                  127.311188,
+                  67.348369
+                ]
+              ],
+              [
+                [
+                  135.631391,
+                  60.45639
+                ],
+                [
+                  137.343611,
+                  58.266253
+                ],
+                [
+                  135.523749,
+                  56.843509
+                ],
+                [
+                  133.811529,
+                  59.033646
+                ]
+              ],
+              [
+                [
+                  142.135365,
+                  52.13702
+                ],
+                [
+                  143.831879,
+                  49.966973
+                ],
+                [
+                  142.012016,
+                  48.544228
+                ],
+                [
+                  140.315502,
+                  50.714276
+                ]
+              ],
+              [
+                [
+                  116.004153,
+                  81.186343
+                ],
+                [
+                  127.044832,
+                  67.063976
+                ],
+                [
+                  125.504646,
+                  65.859879
+                ],
+                [
+                  114.463966,
+                  79.982246
+                ]
+              ],
+              [
+                [
+                  127.358457,
+                  67.385324
+                ],
+                [
+                  135.571018,
+                  56.880463
+                ],
+                [
+                  133.680252,
+                  55.402287
+                ],
+                [
+                  125.467691,
+                  65.907148
+                ]
+              ],
+              [
+                [
+                  132.015301,
+                  57.629379
+                ],
+                [
+                  133.727521,
+                  55.439242
+                ],
+                [
+                  131.899781,
+                  54.010338
+                ],
+                [
+                  130.18756,
+                  56.200476
+                ]
+              ]
+            ]
+          },
+          {
+            "n": 3,
+            "panels": [
+              [
+                122.775899,
+                146.584499,
+                0,
+                2.25
+              ],
+              [
+                122.775899,
+                125.49,
+                2.25,
+                4.5
+              ],
+              [
+                133.33,
+                136.05,
+                2.25,
+                4.5
+              ],
+              [
+                143.89,
+                146.584499,
+                2.25,
+                4.5
+              ]
+            ],
+            "rails": [
+              [
+                122.775899,
+                0,
+                122.775899,
+                4.5
+              ],
+              [
+                146.584499,
+                0,
+                146.584499,
+                4.5
+              ],
+              [
+                122.775899,
+                4.5,
+                125.49,
+                4.5
+              ],
+              [
+                133.33,
+                4.5,
+                136.05,
+                4.5
+              ],
+              [
+                143.89,
+                4.5,
+                146.584499,
+                4.5
+              ]
+            ],
+            "barriers": [
+              [
+                [
+                  130.898486,
+                  70.114792
+                ],
+                [
+                  127.3533,
+                  67.343212
+                ]
+              ],
+              [
+                [
+                  145.56236,
+                  51.35792
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ],
+              [
+                [
+                  127.3533,
+                  67.343212
+                ],
+                [
+                  129.024933,
+                  65.204991
+                ]
+              ],
+              [
+                [
+                  133.85364,
+                  59.028489
+                ],
+                [
+                  135.528906,
+                  56.885621
+                ]
+              ],
+              [
+                [
+                  140.357614,
+                  50.709118
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ]
+            ],
+            "decks": [
+              [
+                [
+                  130.903644,
+                  70.156903
+                ],
+                [
+                  145.604472,
+                  51.352763
+                ],
+                [
+                  143.78461,
+                  49.930018
+                ],
+                [
+                  129.083781,
+                  68.734159
+                ]
+              ],
+              [
+                [
+                  129.13105,
+                  68.771114
+                ],
+                [
+                  130.839638,
+                  66.585624
+                ],
+                [
+                  129.019775,
+                  65.162879
+                ],
+                [
+                  127.311188,
+                  67.348369
+                ]
+              ],
+              [
+                [
+                  135.631391,
+                  60.45639
+                ],
+                [
+                  137.343611,
+                  58.266253
+                ],
+                [
+                  135.523749,
+                  56.843509
+                ],
+                [
+                  133.811529,
+                  59.033646
+                ]
+              ],
+              [
+                [
+                  142.135365,
+                  52.13702
+                ],
+                [
+                  143.831879,
+                  49.966973
+                ],
+                [
+                  142.012016,
+                  48.544228
+                ],
+                [
+                  140.315502,
+                  50.714276
+                ]
+              ]
+            ]
+          },
+          {
+            "n": 4,
+            "panels": [
+              [
+                122.775899,
+                146.584499,
+                0,
+                2.25
+              ],
+              [
+                122.775899,
+                125.49,
+                2.25,
+                4.5
+              ],
+              [
+                133.33,
+                136.05,
+                2.25,
+                4.5
+              ],
+              [
+                143.89,
+                146.584499,
+                2.25,
+                4.5
+              ]
+            ],
+            "rails": [
+              [
+                122.775899,
+                0,
+                122.775899,
+                4.5
+              ],
+              [
+                146.584499,
+                0,
+                146.584499,
+                4.5
+              ],
+              [
+                122.775899,
+                4.5,
+                125.49,
+                4.5
+              ],
+              [
+                133.33,
+                4.5,
+                136.05,
+                4.5
+              ],
+              [
+                143.89,
+                4.5,
+                146.584499,
+                4.5
+              ]
+            ],
+            "barriers": [
+              [
+                [
+                  130.898486,
+                  70.114792
+                ],
+                [
+                  127.3533,
+                  67.343212
+                ]
+              ],
+              [
+                [
+                  145.56236,
+                  51.35792
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ],
+              [
+                [
+                  127.3533,
+                  67.343212
+                ],
+                [
+                  129.024933,
+                  65.204991
+                ]
+              ],
+              [
+                [
+                  133.85364,
+                  59.028489
+                ],
+                [
+                  135.528906,
+                  56.885621
+                ]
+              ],
+              [
+                [
+                  140.357614,
+                  50.709118
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ]
+            ],
+            "decks": [
+              [
+                [
+                  130.903644,
+                  70.156903
+                ],
+                [
+                  145.604472,
+                  51.352763
+                ],
+                [
+                  143.78461,
+                  49.930018
+                ],
+                [
+                  129.083781,
+                  68.734159
+                ]
+              ],
+              [
+                [
+                  129.13105,
+                  68.771114
+                ],
+                [
+                  130.839638,
+                  66.585624
+                ],
+                [
+                  129.019775,
+                  65.162879
+                ],
+                [
+                  127.311188,
+                  67.348369
+                ]
+              ],
+              [
+                [
+                  135.631391,
+                  60.45639
+                ],
+                [
+                  137.343611,
+                  58.266253
+                ],
+                [
+                  135.523749,
+                  56.843509
+                ],
+                [
+                  133.811529,
+                  59.033646
+                ]
+              ],
+              [
+                [
+                  142.135365,
+                  52.13702
+                ],
+                [
+                  143.831879,
+                  49.966973
+                ],
+                [
+                  142.012016,
+                  48.544228
+                ],
+                [
+                  140.315502,
+                  50.714276
+                ]
+              ]
+            ]
+          },
+          {
+            "n": 5,
+            "panels": [
+              [
+                122.775899,
+                146.584499,
+                0,
+                2.25
+              ],
+              [
+                122.775899,
+                125.49,
+                2.25,
+                4.5
+              ],
+              [
+                133.33,
+                136.05,
+                2.25,
+                4.5
+              ],
+              [
+                143.89,
+                146.584499,
+                2.25,
+                4.5
+              ]
+            ],
+            "rails": [
+              [
+                122.775899,
+                0,
+                122.775899,
+                4.5
+              ],
+              [
+                146.584499,
+                0,
+                146.584499,
+                4.5
+              ],
+              [
+                125.49,
+                2.25,
+                125.49,
+                4.5
+              ],
+              [
+                136.05,
+                2.25,
+                136.05,
+                4.5
+              ],
+              [
+                122.775899,
+                4.5,
+                125.49,
+                4.5
+              ],
+              [
+                133.33,
+                4.5,
+                136.05,
+                4.5
+              ],
+              [
+                143.89,
+                4.5,
+                146.584499,
+                4.5
+              ]
+            ],
+            "barriers": [
+              [
+                [
+                  130.898486,
+                  70.114792
+                ],
+                [
+                  127.3533,
+                  67.343212
+                ]
+              ],
+              [
+                [
+                  145.56236,
+                  51.35792
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ],
+              [
+                [
+                  130.797526,
+                  66.590781
+                ],
+                [
+                  129.024933,
+                  65.204991
+                ]
+              ],
+              [
+                [
+                  137.301499,
+                  58.27141
+                ],
+                [
+                  135.528906,
+                  56.885621
+                ]
+              ],
+              [
+                [
+                  127.3533,
+                  67.343212
+                ],
+                [
+                  129.024933,
+                  65.204991
+                ]
+              ],
+              [
+                [
+                  133.85364,
+                  59.028489
+                ],
+                [
+                  135.528906,
+                  56.885621
+                ]
+              ],
+              [
+                [
+                  140.357614,
+                  50.709118
+                ],
+                [
+                  142.017174,
+                  48.58634
+                ]
+              ]
+            ],
+            "decks": [
+              [
+                [
+                  130.903644,
+                  70.156903
+                ],
+                [
+                  145.604472,
+                  51.352763
+                ],
+                [
+                  143.78461,
+                  49.930018
+                ],
+                [
+                  129.083781,
+                  68.734159
+                ]
+              ],
+              [
+                [
+                  129.13105,
+                  68.771114
+                ],
+                [
+                  130.839638,
+                  66.585624
+                ],
+                [
+                  129.019775,
+                  65.162879
+                ],
+                [
+                  127.311188,
+                  67.348369
+                ]
+              ],
+              [
+                [
+                  135.631391,
+                  60.45639
+                ],
+                [
+                  137.343611,
+                  58.266253
+                ],
+                [
+                  135.523749,
+                  56.843509
+                ],
+                [
+                  133.811529,
+                  59.033646
+                ]
+              ],
+              [
+                [
+                  142.135365,
+                  52.13702
+                ],
+                [
+                  143.831879,
+                  49.966973
+                ],
+                [
+                  142.012016,
+                  48.544228
+                ],
+                [
+                  140.315502,
+                  50.714276
+                ]
+              ]
+            ]
+          }
+        ],
+        "placeholder": "校方图片可见临湖外梯、圆柱与蓝色平台。梯段尺寸、平台边界、进楼开口及通行楼层均为占位。"
+      }
     },
     {
       "id": "library",
@@ -8365,40 +12783,40 @@
     },
     {
       "center": [
-        129.194458,
-        63.70549
+        128.765945,
+        64.253609
       ],
       "radius": 0.403,
       "kind": "实验楼圆柱"
     },
     {
       "center": [
-        131.628662,
-        60.59185
+        130.829239,
+        61.614418
       ],
       "radius": 0.403,
       "kind": "实验楼圆柱"
     },
     {
       "center": [
-        134.062866,
-        57.47821
+        132.639999,
+        59.298225
       ],
       "radius": 0.403,
       "kind": "实验楼圆柱"
     },
     {
       "center": [
-        136.49707,
-        54.364571
+        135.503967,
+        55.634872
       ],
       "radius": 0.403,
       "kind": "实验楼圆柱"
     },
     {
       "center": [
-        138.931274,
-        51.250931
+        138.318665,
+        52.034538
       ],
       "radius": 0.403,
       "kind": "实验楼圆柱"

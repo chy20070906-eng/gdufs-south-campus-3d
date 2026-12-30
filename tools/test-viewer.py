@@ -143,9 +143,9 @@ def check(browser, url):
     }"""), "Overlapping map labels"
     page.click("#expand")
     for alias in ("博学楼B座","博学楼F座","崇实楼","凤鸣会堂","德馨楼","语心报告厅"):
-        page.fill("input",alias)
+        page.fill("aside input",alias)
         assert page.locator("#list button:visible").count()==1, alias
-    page.fill("input", "图书馆")
+    page.fill("aside input", "图书馆")
     page.click("#list button:visible")
     page.click("#walk-here")
     page.wait_for_function("document.querySelector('#here').dataset.site === 'library'")

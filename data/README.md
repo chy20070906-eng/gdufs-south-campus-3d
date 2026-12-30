@@ -36,9 +36,12 @@
 | `links` | A–B 与 C–D 两端外墙的边号。二至五层可通行是模型设计。 |
 | `storeys[]` | 一个单体或组合体的楼层定义。`count` 是模拟层数，`pitch` 是层间高差，`base` 是入口高差，`evidence` 与 `placeholder` 说明依据与局限。`labels` 供楼层地图显示。 |
 | `cores`、`lifts`、`wells` | 贯穿楼层的折返楼梯、电梯井与挑空范围。楼梯的 `steps` 表示一跑的级数，`run` 表示一跑的水平长度，`landing` 是折返平台深度。 |
+| `gallery` | 崇实楼临湖外廊。局部 `frame` 的 x 轴朝湖面，t 轴沿立面。`gate` 为各层推定门洞。`stairs` 中 `low`、`high` 是起止层，`straight` 表示直行，`run` 包含休息平台长 `rest`。`floors` 记录每层平台、栏杆和碰撞多边形。 |
 | `rooms` | `first` 至 `last` 为起止层，均含在内。`uses[n-first]` 提供第 n 层用途。非空 `ref` 是楼层地图的来源索引，只佐证名称、用途或建设记录。门中心偏移用 `door` 表示，净开口用 `clear` 表示。 |
+| `rooms[].uses[]` | `code` 为可选房号，跨建筑可能重名。唯一定位使用 `key` 加楼层。`kind` 和可选的 `fixture` 选择模拟陈设，`also` 是第二来源索引。出处见 [roomindex.mjs](../roomindex.mjs)。 |
+| `area`、`capacity` | 可选字段，分别存放清单面积值（按平方米理解）和容量人数，`null` 为该表留空。未列出的字段不作推测。矩形面积以墙中线估算，座位摆放示意与人员容量独立。详见[逐室资料](../docs/sources.md#崇实楼和博学楼教室资料)。 |
 | `terrace`、`audience` | 图书馆和大会堂退台，场馆观众区、排座、舞台高差和侧通道。仅部分单体有值。 |
 
-楼梯、房间及电梯用局部坐标定义。若原点 `point = [a,b]`，前向 `forward = [u,v]`，向右 x 米、向前 t 米处的东、北坐标为 `[a + vx + ut, b − ux + vt]`。房间原点在入口所在墙中线，向前进入房间。楼梯局部 x 小于零的一侧为上行起步方向。楼层编号从 1 开始，楼面基准为 `base + (n − 1) × pitch`。Blender 与 JavaScript 中的变换分别见 [floorplan.py](../tools/floorplan.py) 和 [space.mjs](../space.mjs)。
+楼梯、房间及电梯用局部坐标定义。若原点 `point = [a,b]`，前向 `forward = [u,v]`，向右 x 米、向前 t 米处的东、北坐标为 `[a + vx + ut, b − ux + vt]`。房间原点在入口所在墙中线，向前进入房间。折返楼梯局部 x 小于零的一侧为上行起步方向。直行外梯按 t 增大上行。楼层编号从 1 开始，楼面基准为 `base + (n − 1) × pitch`。Blender 与 JavaScript 中的变换分别见 [floorplan.py](../tools/floorplan.py) 和 [space.mjs](../space.mjs)。
 
 变更轮廓后应重新核对入口边索引，并重新生成模型和漫游数据，避免画面与碰撞位置分离。网页会依据门的开合状态、角色楼层和家具添加动态碰撞。请勿拿推定的房间、设备与路线回填 OpenStreetMap。
