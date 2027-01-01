@@ -47,6 +47,72 @@ function surface(resolution=1) {
   return {g,rect,text,color,texture};
 }
 
+// Illustrative sketches and presentation artwork, generated locally.
+// The drawings are intentionally distinct from the referenced photographs.
+function westDisplay({g,rect,text,color,texture},use) {
+  const room=use.west;
+  const formal=room==='C201',diplomacy=room==='D102';
+  const tint=formal?'#f1c27d':diplomacy?'#a2d3e8':'#d4efde';
+  if(room==='B109') {
+    rect(0,0,768,432,'#fff3de');
+    rect(23,23,722,296,color('#c9dde2','#ffe9b7'));
+    g.fillStyle='#e89b53';g.beginPath();g.arc(592,117,62,0,2*Math.PI);g.fill();
+    for(let i=0;i<62;i++) {
+      g.fillStyle=i%2?'#b1b78b':'#849985';g.beginPath();
+      g.arc(36+11.38*i,217+22*Math.sin(i*1.36),12+i%7,0,2*Math.PI);g.fill();
+    }
+    rect(23,244,722,75,'#6a856a');
+    rect(124,133,508,136,'#cc7d50');
+    for(let i=0;i<15;i++) {
+      rect(135+i*33,141,28,121,'#e6d9c4');
+      for(let j=0;j<4;j++) {
+        rect(137+i*33,147+j*24,24,18,'#517079');
+        rect(139+i*33,147+j*24,2,18,'#edd1a5');
+      }
+      rect(135+i*33,244,28,24,'#354540');
+    }
+    rect(119,128,523,7,'#e4e1c6');
+    rect(443,61,59,208,'#d3926d');
+    rect(471,119,27,150,'#365867');
+    rect(440,55,66,7,'#996752');
+    g.fillStyle='#fff6d8';g.beginPath();g.arc(472,87,21,0,Math.PI*2);g.fill();
+    g.lineWidth=4;g.strokeStyle='#413a37';g.beginPath();
+    g.moveTo(463,83);g.lineTo(472,87);g.lineTo(479,72);g.stroke();
+    for(let i=0;i<4;i++) {
+      g.fillStyle=i%2?'#26574b':'#446859';g.beginPath();
+      g.arc([67,113,633,694][i],239-i*9,42,0,2*Math.PI);g.fill();
+    }
+    text('下课以后',34,386,36,'#2e5349');
+    text('博学楼　/　原创示意画',486,390,20,'#565445');
+    return texture();
+  }
+  const [title,sub]=({
+    B306:['观察与写作','用一组照片讲一个故事'],
+    B403:['城市与影像','从一条街道开始的田野观察'],
+    C201:['语言与世界','人文讲座　　/　　交流与互鉴'],
+    D102:['国际组织模拟会议','多边协商　　议题讨论　　成果分享'],
+    D306:['法律研讨','案例分析　 /　 分组讨论'],
+    D312:['课堂讨论','如何理解一组数据？'],
+    D402:['区域与国别','从地理线索认识文化'],
+    D506:['社会调查','现场观察　 /　 访谈与记录'],
+  })[room]||['课堂练习','如何介绍大学城校区？'];
+  rect(0,0,768,432,color(...(formal?['#7c101e','#ca372a']:diplomacy?
+    ['#173151','#316889']:['#0f383e','#196c67'])));
+  for(let j=0;j<19;j++) {
+    g.strokeStyle=tint+'6d';g.lineWidth=1.43;
+    g.beginPath();
+    if(diplomacy)g.ellipse(711,372,74+j*4,132+j*3,.1*j,0,2*Math.PI);
+    else {g.moveTo(-50,357+j*9);g.bezierCurveTo(426,533,714-j*6,355,818,77-j*12);}
+    g.stroke();
+  }
+  text(use.title,50,73,23,tint);
+  rect(51,103,54,4,tint);
+  text(title,46,221,65,'#fffaf0',643);
+  text(sub,51,288,26,tint);
+  text('博学楼　 /　 场景模拟',50,381,17,'#fff1de');
+  return texture();
+}
+
 // A fictional cityscape for the virtual stage. No third-party map tiles,
 // production stills, recordings, logos or materials are used.
 function skyline({g,color,rect,text},use) {
@@ -95,6 +161,7 @@ function levels({g,color,rect,text},use) {
 export function displayTexture(use,monitor=false) {
   const c=surface(use.fixture==='studio' && !monitor?2:1),{g,rect,text,color,texture}=c;
   const f=use.fixture;
+  if(use.west) return westDisplay(c,use);
   if(use.library){
     const hall=use.library==='hall';
     const light=hall?'#ffd78c':'#9de5d1';

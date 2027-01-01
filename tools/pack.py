@@ -23,7 +23,7 @@ MODULES = {
         "visibility.js", "optics.js", "daylight.js", "markers.js", "stage.js", "route.mjs",
         "cycling.mjs", "bicycle.js", "foley.js", "labkit.mjs", "roommedia.js", "roomindex.mjs",
         "artkit.mjs", "crafts.js", "artbench.js", "libraryfoyer.js", "foyermirror.js",
-        "librarykit.mjs", "reader.js"
+        "librarykit.mjs", "reader.js", "boxue.mjs", "joinery.js"
     )},
 }
 INPUTS = {
@@ -41,6 +41,8 @@ QUICK_START = """广外三维校园 · 大学城校区（南校区）教学区
 按 L 打开楼层地图，搜 E508 或「绿幕」，点崇实楼五楼的演播厅。点 ↗ 可查资料。
 按 E 开门，走进房间按 Q 操作设备。按 R 切换机位，拖动环顾，按 E 回到原位。
 想沿临湖外梯上楼，可按 L 搜「湖岸」，选 1F，按 E 或直接走到二楼外廊，按 Q 走入楼内。
+按 L 搜「C201 报告厅」「国际组织实验室」「博学楼 B403」或「手绘活动」。
+教学楼与实验楼各有一个 C201，请按楼名选择。按 Q 开关讲座屏、收放投影幕或挂上样稿。
 按 L 搜「凤凰台」「多功能报告厅」「研习舱」。到南馆总服务台按 E 选书，到书架开门，走进后按 Q 取书。
 按 B 打开随身读本，去一楼自助机按 E 模拟借还。内容仅本次会话保留，不连接学校系统。
 按 L 搜「德馨楼 A403」去阶梯讲座厅，搜「拉坯」或「皮雕」，进房后按 Q 制作作品。

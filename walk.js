@@ -9,6 +9,7 @@ import { furnish } from './furnishings.js';
 import { approach, buildOutdoors, makeSky, lakeSpot, viewpoints } from './outside.js';
 import { makeMinimap, makeAtlas } from './minimap.js';
 import { foyerMirror } from './foyermirror.js';
+import {tableReflection} from './joinery.js';
 import { makeReader } from './reader.js';
 import { makeReflection, leafyEdges } from './surfaces.js';
 import { distantBuilding, motionBatches } from './visibility.js';
@@ -59,6 +60,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   const swingAxis=new THREE.Vector3(-swing.out[1],0,-swing.out[0]).normalize();
   const inside = furnish(group,features,walk.doors,walk.storeys.find(p=>p.id==='library'));
   const echo=foyerMirror(scene,renderer,model,group);
+  const polish=tableReflection(scene,renderer);
   const actor=createTraveller(features,walk,n=>[
     ...roomObstacles(walk,n),...(n===1?[...inside.obstacles,...outside.obstacles]:[])]);
   const collision=actor.floorWorld(1);
@@ -932,6 +934,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     } else {
       reflection(camera,fast);
       echo(camera,fast,light.exposure,capture||renderer.shadowMap.needsUpdate);
+      polish(camera,rooms.occupied(position),fast,capture||renderer.shadowMap.needsUpdate);
       lens(scene,camera,fast,light.exposure);
     }
     if (capture) {

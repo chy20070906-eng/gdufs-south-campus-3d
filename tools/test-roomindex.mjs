@@ -13,6 +13,11 @@ for(const {use,plan,n} of all) {
   if(use.code) assert.ok(result(use.code).includes(plan.id+' '+n+' '+use.code),use.title);
 }
 assert.deepEqual(result('C201'),['C 2 C201','lab 2 C201']);
+assert.deepEqual(result('C201 报告厅'),['C 2 C201']);
+assert.deepEqual(result('国际组织会议室'),['D 1 D102']);
+assert.deepEqual(result('国际组织实验室'),['D 1 D102']);
+assert.deepEqual(result('博学楼 B403'),['B 4 B403']);
+assert.match(stopDetails(findStops(all,'博学楼 B109')[0]),/活动记录/);
 assert.deepEqual(result('Ｅ２０４'),['teaching 2 E204','lab 2 E204']);
 assert.deepEqual(result('教学楼 e204'),['teaching 2 E204']);
 assert.deepEqual(result('崇实楼 e204'),['lab 2 E204']);

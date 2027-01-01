@@ -10,6 +10,7 @@ from studies import laboratories, teaching_rooms
 from lakeplan import gallery_plan
 from artplan import fit_arts
 from libraryplan import library_spaces
+from boxue import describe_block
 
 # An opening exists only on the upper floors. Both ends are shared OSM edges.
 LINKS = {"AB": (("A", 5), ("B", 0)), "CD": (("C", 15), ("D", 19))}
@@ -28,11 +29,6 @@ FLOORS = {
 # These identify a reported use or an identifiable furniture layout. The
 # position of every reconstruction in its floor is illustrative.
 STUDIES = {
-    ("A", "西", 5): ("seminar", "A509 · 会议室", "91809"),
-    ("B", "南", 2): ("class", "B208 · 教室", "49732"),
-    ("B", "北", 3): ("lecture", "B301 · 教室", "zcc4141"),
-    ("C", "西", 2): ("auditorium", "C201 · 会议室", "90780"),
-    ("D", "北", 4): ("meeting", "D402 · 会议室", "92366"),
     ("teaching", "E", 2): ("lecture", "E204 · 教室", "944533"),
     ("teaching", "G 东", 3): ("auditorium", "G307 · 报告厅", "zcc7313"),
     ("lab", "丙", 2): ("meeting", "C201 · 会议室", "79421"),
@@ -134,6 +130,8 @@ def plan_for(feature, count, pitch, base, portals):
             title = TYPES[kind]
             kind,title,ref = STUDIES.get((key,tag,n),(kind,title,None))
             bay["uses"].append(dict(level=n,kind=kind,title=title,ref=ref))
+        if key in ("A","B","C","D"):
+            describe_block(bay,key)
         rooms.append(bay)
         return bay
 

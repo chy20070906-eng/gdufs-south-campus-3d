@@ -4,7 +4,7 @@
 
 从博学楼 A 座前出发，走进架空层，沿折返楼梯上楼，开门进教室。也可以在语心湖边骑行，从桥上看实验楼，或去凤鸣会堂坐到观众席上。
 
-这是广东外语外贸大学大学城校区（南校区）的非官方开源三维项目。**第一阶段只建教学区和相邻教学配套，生活区未建模。** v0.7 覆盖 10 个建筑单体或建筑群，均有可步行的楼梯，共 46 个模拟楼层。楼栋轮廓、部分外观和用途有公开依据。室内分隔、门位、楼梯、道路细节等包含大量占位，未经现场测绘。请勿据此实地导航或判断校内通行权限。
+这是广东外语外贸大学大学城校区（南校区）的非官方开源三维项目。**第一阶段只建教学区和相邻教学配套，生活区未建模。** v0.8 覆盖 10 个建筑单体或建筑群，均有可步行的楼梯，共 46 个模拟楼层。楼栋轮廓、部分外观和用途有公开依据。室内分隔、门位、楼梯、道路细节等包含大量占位，未经现场测绘。请勿据此实地导航或判断校内通行权限。
 
 ![从教学楼 A 座前望向架空层](docs/entrance.png)
 
@@ -19,6 +19,25 @@
 3. **点地图传送。** 按 M 或点右上角小地图。点建筑到入口外，点道路、空地或桥面落在所选位置。水面、障碍和展示底板外的选点会提示重选。可用滚轮或双指放大至 8 倍，拖动平移。E、F、G 各有一处临湖通道可进入内院。
 4. **沿路走到目的地。** 在校园地图或楼层地图勾选「步行前往」，再选目的地。路线会经过沿途的桥梁、入口和楼梯。按移动键、推摇杆或按 Esc 中止。按右下回转箭头回到入口外。
 5. **探索校道和会场。** 到 B 座打印店按 E 制作纪念地图，到 G 座小园坐秋千，或在地图点「骑行」后按 E 上车。在大会堂和 B8 的楼层地图选「观众席」或「舞台」，可以入座、切换灯光和登台。
+
+### 从博学楼架空层走到报告厅
+
+按 **L** 搜房号或名称，点击目的地。到门口按 **E** 开门，走进去后按 **Q** 操作设备，按 **R** 切换机位。按 **E** 返回之前站立的位置。想自行走楼梯，可以从 A 座穿过架空层，靠近楼梯后沿左侧上楼，在平台折返。
+
+| 搜索词 | 进门后可以做什么 |
+| --- | --- |
+| C201 报告厅 | 从舞台一侧沿过道走到最后一排，靠近座席按 E 坐下。Q 启动讲座大屏。单搜 C201 会同时列出崇实楼的同号会议室。 |
+| 国际组织实验室 | 到 D102 看圆形分区顶灯与弧形会议桌，试着放下幕布、入座、从后排看讲台。也可搜「国际组织会议室」。 |
+| 博学楼 B403、D506 | 打开墙面会议屏。改变视角，观察长桌表面的灯具和屏幕倒影。 |
+| D308、D410 | 观察课桌、提手椅和悬吊风扇。Q 可收起投影幕，露出黑板。 |
+| 手绘活动 | 在 B109 挂上或取下示意画。校方曾公布活动收件地址，模型中的收件桌与作品是原创占位。 |
+
+| 教学楼 C201 报告厅 | D102 国际组织会议室 | B403 会议室 |
+| --- | --- | --- |
+| ![红色座席与大屏](docs/west-C201.png) | ![圆形顶灯及弧形会议桌](docs/west-D102.png) | ![顶棚格栅、屏幕与奖牌](docs/west-B403.png) |
+| ![侧道、阶梯及首排木桌](docs/west-C201-aisle.png) | ![后排听众席](docs/west-D102-aisle.png) | ![D506 长桌与窗侧](docs/west-D506.png) |
+
+这组[实景对照](docs/sources.md#博学楼-ad-座室内实景对照)记录 15 个房号。A509 的楼栋归属待核。照片无法证明准确排数、尺寸、通行方式或现状。所有会议、课件和屏幕演示只在本机运行。
 
 ### 走进大学城图书馆
 
@@ -91,16 +110,16 @@
 
 ## 还原到什么程度
 
-楼层图中的「有记录」只表示校方资料提及房号、用途或建设项目，点 ↗ 可查看出处。表中的数量是 **v0.7 的建模参数**。239 个平面单元按楼层展开为 304 个房间实例，其中 198 个附用途或房号来源。楼层地图可选 476 个地点，室内共有 665 个观察机位。房间坐标、楼梯、电梯位置与停层都属于模拟。零台电梯只说明未在模型中布置。
+楼层图中的「有记录」只表示校方资料提及房号、用途或建设项目，点 ↗ 可查看出处。表中的数量是 **v0.8 的建模参数**。239 个平面单元按楼层展开为 304 个房间实例，其中 208 个附用途或房号来源。楼层地图可选 476 个地点，室内共有 678 个观察机位。房间坐标、楼梯、电梯位置与停层都属于模拟。零台电梯只说明未在模型中布置。
 
 [逐室记录](docs/sources.md#崇实楼和博学楼教室资料)依据校方[实验室列表](https://etr.gdufs.edu.cn/info/1214/7267.htm)、[实验室概况](https://etr.gdufs.edu.cn/info/1214/7257.htm)、[智慧教室问答](https://etr.gdufs.edu.cn/info/1305/5549.htm)和[录播清单](https://etr.gdufs.edu.cn/info/1181/5689.htm)整理。63 个实验室平面以墙中线面积匹配清单数值，总计 7,999 ㎡。具体长宽、朝向、设备和座位排布无法从这些数字还原。65 个博学楼教学房间与这批实验室共用 21 类陈设配置。所列容量来自资料，不能按场景里的椅子数量推算。电脑、演播和录音操作只显示本地模拟画面，不访问摄像头或麦克风。
 
 | 建筑 | 楼层 | 梯间 | 电梯 | 房间 | 有依据的部分与待核实项 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 博学楼 A 座 | 5 | 2 | 0 | 20 | 五层来自 OSM。架空层结合现场反馈和校方活动照片。中庭旗台、步道、方柱与梁底参考实景。架空边界、柱距及 A509 所属楼栋待核。 |
-| 博学楼 B 座 | 5 | 2 | 0 | 17 | 校方公告记载五楼楼顶的四面指针钟，直径约 4 米。网页按设备时间显示北京时间。塔位、玻璃梯构造及打印店外观推定。 |
-| 博学楼 C 座 | 5 | 2 | 2 | 12 | 校方明确提及架空层与两部电梯。C201 参考活动照片中的红色座椅。首层实有封闭房间，模型暂扩大了架空范围。 |
-| 博学楼 D 座 | 5 | 2 | 1 | 18 | 保留内院，参考 D402 会议桌照片和电梯加建公告。外墙部分借鉴同组建筑，电梯现状待核。 |
+| 博学楼 B 座 | 5 | 2 | 0 | 17 | 校方公告记载五楼楼顶的四面指针钟，直径约 4 米。网页按设备时间显示北京时间。B306 与 B403 有会议照片。塔位、玻璃梯构造及打印店外观推定。 |
+| 博学楼 C 座 | 5 | 2 | 2 | 12 | 校方明确提及架空层与两部电梯。C201 参考报告厅的两组照片，设可行走的阶梯座区。首层实有封闭房间，模型暂扩大了架空范围。 |
+| 博学楼 D 座 | 5 | 2 | 1 | 18 | 保留内院，参考 D102 弧桌、D402 围桌、D506 长桌及电梯加建公告。外墙部分借鉴同组建筑，电梯现状待核。 |
 | 博学楼 E–G 座 | 5 | 4 | 1 | 86 | 三个内院共用一个 OSM 轮廓。临湖橙色挑出体、遮阳窗和外廊参考照片。智慧教室与录播资料去重后有 65 个房号，另有 E204 和 G307。E 座修缮文件提到一至五层，F、G 层数与分界推定。 |
 | 崇实楼 A–E 座（实验楼） | 5 | 5 | 0 | 72 | 组合轮廓含三个内院。清单中有 63 个实验室房号，覆盖二至五楼。临湖圆柱、顶架和蓝色梯段有照片依据。另设 3 处可行走外梯，不计入室内梯间数。开口、实际停层与各分区边界推定。 |
 | 大学城校区图书馆 | 6 | 2 | 2 | 37 | [南馆门厅、报告厅、研习舱与借阅空间](docs/sources.md#南馆楼层与室内照片)。四柱偏置门廊、遮阳格栅和退台参考航拍。内侧三角形留空按内院近似，设备位置推定。 |
@@ -157,7 +176,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 要行走、开门、上楼和操控设备，请运行网页版。独立 GLB 是供引擎加载的静态建筑与场地，网页按位置添加室内陈设、标牌、交互与碰撞。完整 Blender 工程另附静态陈设，方便逐层编辑。
 
 1. 用 Blender 打开 [assets/campus.blend](assets/campus.blend)，在大纲视图按楼栋选择主体、立面、挑檐、屋顶、梯间、房间、场馆或铺地。完整工程包含 698 个网格对象，其中 510 个是可编辑陈设。网页生成的标牌文字、灯光效果与动作为运行时内容。
-2. [geometry.py](tools/geometry.py) 控制入口、楼层依据和基础几何。[floorplan.py](tools/floorplan.py) 定义房间、梯间和电梯。[studies.py](tools/studies.py) 将实验室与教室记录分配到占位房间。[artplan.py](tools/artplan.py) 定义德馨楼房间与阶梯座区。[libraryplan.py](tools/libraryplan.py) 定义南馆使用分区、报告厅和两处挑空，[library.py](tools/library.py) 生成门厅。[lakeplan.py](tools/lakeplan.py) 和 [lakefront.py](tools/lakefront.py) 联合定义临湖外梯、栏杆和外廊。[architecture.py](tools/architecture.py)、[interiors.py](tools/interiors.py) 和 [auditoria.py](tools/auditoria.py) 生成外立面、门窗、楼板开口、楼梯与会场。[grounds.py](tools/grounds.py)、[landmarks.py](tools/landmarks.py) 和 [bicycles.py](tools/bicycles.py) 生成道路周边、桥、地标与停车带。
+2. [geometry.py](tools/geometry.py) 控制入口、楼层依据和基础几何。[floorplan.py](tools/floorplan.py) 定义房间、梯间和电梯。[boxue.py](tools/boxue.py) 记录博学楼 A–D 座房号与参考出处。[studies.py](tools/studies.py) 将实验室与教室记录分配到占位房间。[artplan.py](tools/artplan.py) 定义德馨楼房间与阶梯座区。[libraryplan.py](tools/libraryplan.py) 定义南馆使用分区、报告厅和两处挑空，[library.py](tools/library.py) 生成门厅。[lakeplan.py](tools/lakeplan.py) 和 [lakefront.py](tools/lakefront.py) 联合定义临湖外梯、栏杆和外廊。[architecture.py](tools/architecture.py)、[interiors.py](tools/interiors.py) 和 [auditoria.py](tools/auditoria.py) 生成外立面、门窗、楼板开口、楼梯与会场。[grounds.py](tools/grounds.py)、[landmarks.py](tools/landmarks.py) 和 [bicycles.py](tools/bicycles.py) 生成道路周边、桥、地标与停车带。
 3. `siteId`、`source` 和 `placeholder` 标明地物、出处与限制。`osmLevels` 保留原层数标签，图书馆另有 `listedLevels` 和 `floorGuide`。预览陈设可按 `roomKey` 和 `roomLabel` 检索，长名称会在 Blender 大纲视图中简写。层间距、踏步高、车道宽度等是设计参数。街景和室内的碰撞与楼层参照 [data/walk.json](data/walk.json)，字段见[数据说明](data/README.md)。
 4. 手工导出网页模型时排除带 `previewOnly` 的漫游陈设，选择 glTF 2.0、GLB、+Y Up，开启自定义属性并保留署名，关闭 Draco 压缩。保留物体名称、世界位置、秋千转轴与钟表指针原点。改门位、楼层和家具时同步更新生成脚本，否则碰撞和地图会错位。
 
@@ -183,6 +202,7 @@ python3 -B tools/check-package.py
 - [viewer.js](viewer.js) 通过 Three.js r171 加载 GLB，以正交相机和 OrbitControls 提供鸟瞰、俯视与拾取。[surfaces.js](surfaces.js)、[daylight.js](daylight.js) 与 [optics.js](optics.js) 生成材质、树冠、反射、光照和屏幕空间环境光遮蔽。[visibility.js](visibility.js) 按空间分块裁剪，低帧率时会降低移动中的画质。
 - [walk.js](walk.js) 管理第一人称视角和交互。[collision.mjs](collision.mjs) 按区域检测墙体、柱、家具、门扇、树干与栏杆。[levels.mjs](levels.mjs) 记录所处楼层、楼梯及平台。[route.mjs](route.mjs) 搜索可行走的路线，沿途经过与手动移动相同的碰撞检测。
 - [minimap.js](minimap.js) 与 [floormap.js](floormap.js) 分别用于校园和楼内选点。[roomindex.mjs](roomindex.mjs) 生成楼层索引和出处链接。[interior.js](interior.js)、[roomkit.mjs](roomkit.mjs) 和 [labkit.mjs](labkit.mjs) 按需实例化房间和设备。[artkit.mjs](artkit.mjs) 生成艺术楼陈设，和 [space.mjs](space.mjs) 共用阶梯参数。[artbench.js](artbench.js) 和 [crafts.js](crafts.js) 用旋转面、挤出几何和程序纹理制作、展示及导出手作。独立作品 GLB 保存网格、基础颜色贴图与造型参数，凹凸效果只在预览中显示。[roommedia.js](roommedia.js) 用 Canvas 绘制模拟课件、波形和演播布景。[props.mjs](tools/props.mjs) 复用陈设参数，为 Blender 生成静态预览。
+- [boxue.mjs](boxue.mjs) 生成博学楼会议室、报告厅、课桌和顶棚。[joinery.js](joinery.js) 生成木纹和桌面反射。相机移动时暂停反射刷新，静止后只计算所在房间。投影幕依操作展收，Blender 中保留完全展开的形态。
 - [librarykit.mjs](librarykit.mjs) 生成阅览区、书库、展陈、报告厅等陈设。[libraryfoyer.js](libraryfoyer.js) 提供读者服务台和柜门，[foyermirror.js](foyermirror.js) 使用独立渲染层生成局部倒影。[reader.js](reader.js) 实现原创读本、取书、随身阅读和归还。
 - [stage.js](stage.js) 处理场馆灯光与座位，[bicycle.js](bicycle.js) 和 [cycling.mjs](cycling.mjs) 处理骑行。[foley.js](foley.js) 在本机合成脚步、开门和铃声。音效默认关闭，不包含音乐或采样录音。
 
@@ -204,6 +224,8 @@ python3 -B tools/test-storeys.py
 python3 -B tools/test-storeys.py --phone
 python3 -B tools/test-labs.py
 python3 -B tools/test-labs.py --phone
+python3 -B tools/test-boxue.py
+python3 -B tools/test-boxue.py --phone
 python3 -B tools/test-arts.py
 python3 -B tools/test-arts.py --phone
 python3 -B tools/test-library.py

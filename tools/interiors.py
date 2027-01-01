@@ -313,13 +313,15 @@ def enclosure(m,room,plan,n):
     f.box(0,-d,z,w,.126,.96,"Plaster")
     f.box(0,-d,z+.94,w,.26,.093,"Stone")
     f.box(0,-d,z+h-.48,w,.13,.48,"Plaster")
+    use=room["uses"][n-room["first"]]
+    own_fittings=use.get("west") not in (None, "B208", "B301", "A509")
     columns=max(2,round(w/3.1))
     for j in range(columns+1):
         x=(j/columns-.5)*(w-.21)
         f.box(x,-d,z,.117,.153,h,"Aluminium")
-        f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
-    use=room["uses"][n-room["first"]]
-    if use.get("ref")=="labList" or use.get("art") or use.get("library"):
+        if not own_fittings:
+            f.box(x,-d+.16,z+.73,.26,.167,h-1,"Curtain")
+    if use.get("ref")=="labList" or use.get("art") or use.get("library") or own_fittings:
         # The labs and arts spaces have their own lighting and ceiling details.
         return
     for j in range(2):

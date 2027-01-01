@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "pretest": "node tools/test-syntax.mjs",
-    "test": "node tools/test-walk.mjs && node tools/test-layout.mjs && node tools/test-studies.mjs && node tools/test-arts.mjs && node tools/test-library.mjs && node tools/test-levels.mjs && node tools/test-gallery.mjs && node tools/test-cycling.mjs && node tools/test-map.mjs && node tools/test-roomindex.mjs && node tools/test-connectivity.mjs && node tools/test-routes.mjs && node tools/test-guidance.mjs"
+    "test": "node tools/test-walk.mjs && node tools/test-layout.mjs && node tools/test-studies.mjs && node tools/test-arts.mjs && node tools/test-boxue.mjs && node tools/test-library.mjs && node tools/test-levels.mjs && node tools/test-gallery.mjs && node tools/test-cycling.mjs && node tools/test-map.mjs && node tools/test-roomindex.mjs && node tools/test-connectivity.mjs && node tools/test-routes.mjs && node tools/test-guidance.mjs"
   }
 }

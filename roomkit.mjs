@@ -4,6 +4,7 @@ import {at,rect,useAt} from './space.mjs';
 import {fitLab} from './labkit.mjs';
 import {fitLibrary} from './librarykit.mjs';
 import {fitArt} from './artkit.mjs';
+import {fitBoxue} from './boxue.mjs';
 
 const steel=0x67747a, black=0x242e38, white=0xf1efe5, oak=0xc88e56,
   beech=0xe0b778, walnut=0x824532, charcoal=0x38424d, red=0x8e2d31,
@@ -52,6 +53,8 @@ export function furnishRoom(o,n,write=null) {
   const recording=use.ref==='recordRooms' || use.also==='recordRooms';
   const lab=use.ref==='labList';
   let views=[],signs=[];
+  let display,gloss;
+  const west=use.west && !['A509','B208','B301'].includes(use.west);
   const cabinet=(x,t,b,h,a,c,col)=>box(x,t,b+h/2,a,c,h,col);
   const block=(x,t,a,b)=>blocks.push(rect(o,x,t,a,b));
   const seat=(x,t,dx,dt,caption='坐下')=>seats.push({
@@ -273,7 +276,9 @@ export function furnishRoom(o,n,write=null) {
       }
     }
   }
-  if (use.library) {
+  if (west) {
+    ({mode,views,signs,display,gloss}=fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}));
+  } else if (use.library) {
     ({mode,views,signs}=fitLibrary({o,use,box,block,seat,table,chair,write}));
   } else if (use.art) {
     ({mode,views}=fitArt({o,use,box,block,seat,table,chair,studentDesk,fans,write}));
@@ -447,7 +452,7 @@ export function furnishRoom(o,n,write=null) {
       box(l+.247,.742,2.679,.023,.349,.21,0x284052,'monitor');
     }
   }
-  if (write && !lab && !use.art && !use.library && kind!=='seminar') {
+  if (write && !lab && !use.art && !use.library && !west && kind!=='seminar') {
     for (const sign of [-1,1]) {
       const x=(w*.5-.248)*sign;
       box(x,d-.69,2.92,.32,.855,.522,white);
@@ -458,7 +463,7 @@ export function furnishRoom(o,n,write=null) {
     views.push({x:r-.602,t:d*.57,y:1.797,gx:l+.579,gt:d*.5,gy:1.321,zoom:1.07},
       {x:l+1.713,t:d-.853,y:1.731,gx:r-.847,gt:d*.338,gy:1.138,zoom:1.02});
   }
-  return {blocks,seats,fans,lights,use,mode,views,signs,point:at(o,deviceX,deviceT)};
+  return {blocks,seats,fans,lights,use,mode,views,signs,screen:display,gloss,point:at(o,deviceX,deviceT)};
 }
 
 export function roomObstacles(walk,n) {

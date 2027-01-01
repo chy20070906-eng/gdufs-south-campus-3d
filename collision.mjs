@@ -28,7 +28,9 @@ function closestT(s, x, y) {
 export function createCollision(features, walk, obstacles = [], floor = 1) {
   const ground = floor===1;
   const plans = new Map((walk.storeys || []).filter(s=>s.count>=floor).map(s=>[s.id,s]));
-  const stepped=[...plans.values()].flatMap(p=>(p.rooms||[]).filter(o=>useAt(o,floor)?.tiers));
+  const stepped=[...plans.values()].flatMap(plan=>(plan.rooms||[])
+    .filter(room=>useAt(room,floor)?.tiers)
+    .map(room=>({room,base:datum(plan,floor),tiers:useAt(room,floor).tiers})));
   const shared = ground ? [] : Object.values(walk.links || {}).flat();
   const links = ground ? [] : features.filter(f => f.kind==='bridge' &&
     walk.links?.[f.id]?.every(([id])=>plans.has(id)));
@@ -62,16 +64,18 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     });
   }
   function heightAt(x,y) {
+    // A raked classroom floor can also start at ground level (D102).
+    // Apply its own building datum before testing outdoor ramps or bridges.
+    for(const {room,base,tiers} of stepped) {
+      if(containsFrame(room,[x,y])) {
+        const [s,t]=local(room,[x,y]);
+        return base+tierRise(tiers,s,t);
+      }
+    }
     if (!ground) {
       const id=insideBuilding(x,y);
       const plan=plans.get(id) || plans.get(walk.links?.[id]?.[0][0]);
       if(!plan)return NaN;
-      for(const room of stepped) {
-        if(containsFrame(room,[x,y])) {
-          const [s,t]=local(room,[x,y]);
-          return datum(plan,floor)+tierRise(useAt(room,floor).tiers,s,t);
-        }
-      }
       return datum(plan,floor);
     }
     const b = onBridge(x,y);

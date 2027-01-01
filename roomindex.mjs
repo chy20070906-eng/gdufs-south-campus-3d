@@ -5,6 +5,11 @@ const news={
   91809:'1002/91809',49732:'1002/49732',90780:'1002/90780',92366:'1003/92366',
   944533:'1003/944533',82551:'1002/82551',1859:'1003/1859',79421:'1003/79421',
   92091:'1002/92091',92877:'1003/92877',95073:'1003/95073',
+  93559:'1003/93559',98568:'1003/98568',92362:'1003/92362',96873:'1003/96873',
+  92735:'1003/92735',97083:'1003/97083',92236:'1002/92236',92401:'1003/92401',
+  96756:'1010/96756',99288:'1003/99288',91250:'1003/91250',87787:'1003/87787',
+  92293:'1003/92293',100617:'1003/100617',92371:'1003/92371',92170:'1003/92170',
+  79244:'1003/79244',
 };
 const records={
   lib6625:['南馆文化墙','lib.gdufs.edu.cn/info/1133/6625'],
@@ -59,6 +64,8 @@ export function stopDetails({use}) {
   if(!use) return '';
   const labels=[];
   if (use.ref) labels.push(use.scope==='room'?'房号有记录 · 楼层推定':
+    use.scope==='uncertain'?'房号有记录 · 楼栋待核':
+    use.scope==='event'?'活动记录 · 现状待核':
     use.scope==='floor'?'楼层有记录 · 位置推定':
     use.scope==='building'?'用途有记录 · 楼层推定':
     use.scope==='shared'?'二楼有记录 · 两种称呼合并示意':'有记录');
@@ -66,6 +73,7 @@ export function stopDetails({use}) {
   if (use.capacity) labels.push('容量 '+use.capacity+' 人');
   if (use.capacity===null) labels.push('容量未列');
   if (use.also==='recordRooms') labels.push('录播');
+  if (use.aliases) labels.push('另见「'+use.aliases+'」');
   return labels.join(' · ');
 }
 
@@ -79,7 +87,7 @@ export function findStops(all,value) {
     const code=clean(use?.code||title.match(/^[A-G][0-9]+[a-b]?/i)?.[0]||'');
     const alias=({teaching:'教学楼 博学楼',lab:'实验楼 崇实楼',hall:'大会堂',
       b8:'B8 报告厅',art:'艺术楼',library:'图书馆 南馆'})[plan.id]||'教学楼';
-    const names=clean([plan.title,alias,code,title,o.zone||'',n+'F',
+    const names=clean([plan.title,alias,code,title,use?.aliases||'',o.zone||'',n+'F',
       o.straight?'临湖外梯 外廊 语心湖':'',
       use?.art==='concert'?'小剧场 音乐会':'',
       use?.library==='cafe'?'书咖 咖啡':'',o.key==='libraryPhoenix'?'根雕 一楼大堂 大厅':'',
@@ -92,7 +100,9 @@ export function findStops(all,value) {
       use?.ref==='recordRooms'||use?.also==='recordRooms'?'录播':'',
       use?.fixture==='studio'?'演播室 绿幕':'',use?.fixture==='workstation'?'计算机房':'',
       use?.ref==='labList'?'实验室':'',use?.kind==='language'?'语音室 语言实验室':'',
-      plan.title.startsWith('博学楼')?'博学楼'+code:''].join(' '));
+      plan.title.startsWith('博学楼')?'博学楼'+code+'|教学楼'+code:'',
+      plan.id==='lab'?'崇实楼'+code+'|实验楼'+code:'',
+      plan.title+title,code+n+'F'].join('|'));
     if (!query.every(q=>/^\d+f$/.test(q)?q===n+'f':names.includes(q)))continue;
     const rank=code && query.includes(code)?0:clean(title).includes(query[0])?1:2;
     ranked.push({goal,rank});

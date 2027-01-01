@@ -88,7 +88,10 @@
               "level": 5,
               "kind": "seminar",
               "title": "A509 · 会议室",
-              "ref": "91809"
+              "ref": "91809",
+              "west": "A509",
+              "scope": "uncertain",
+              "also": "93559"
             }
           ]
         },
@@ -346,7 +349,9 @@
               "level": 2,
               "kind": "class",
               "title": "B208 · 教室",
-              "ref": "49732"
+              "ref": "49732",
+              "west": "B208",
+              "scope": "room"
             },
             {
               "level": 3,
@@ -394,15 +399,20 @@
             },
             {
               "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "meeting",
+              "title": "B306 · 会议活动",
+              "ref": "92362",
+              "west": "B306",
+              "scope": "room"
             },
             {
               "level": 4,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "meeting",
+              "title": "B403 · 会议室",
+              "ref": "96873",
+              "west": "B403",
+              "scope": "room",
+              "also": "92735"
             },
             {
               "level": 5,
@@ -440,7 +450,9 @@
               "level": 3,
               "kind": "lecture",
               "title": "B301 · 教室",
-              "ref": "zcc4141"
+              "ref": "zcc4141",
+              "west": "B301",
+              "scope": "room"
             },
             {
               "level": 4,
@@ -476,9 +488,11 @@
           "uses": [
             {
               "level": 1,
-              "kind": "lecture",
-              "title": "多媒体教室",
-              "ref": null
+              "kind": "exhibit",
+              "title": "B109 · 手绘活动收件点",
+              "ref": "98568",
+              "west": "B109",
+              "scope": "event"
             },
             {
               "level": 2,
@@ -583,8 +597,17 @@
             {
               "level": 2,
               "kind": "auditorium",
-              "title": "C201 · 会议室",
-              "ref": "90780"
+              "title": "C201 · 报告厅",
+              "ref": "97083",
+              "west": "C201",
+              "scope": "room",
+              "also": "92236",
+              "tiers": {
+                "start": -3.4880000000000004,
+                "step": 1.29,
+                "rows": 8,
+                "rise": 0.127
+              }
             },
             {
               "level": 3,
@@ -633,8 +656,10 @@
             {
               "level": 3,
               "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "title": "C308 · 教室",
+              "ref": "92401",
+              "west": "C308",
+              "scope": "room"
             },
             {
               "level": 4,
@@ -805,15 +830,21 @@
             },
             {
               "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "lecture",
+              "title": "D312 · 课室",
+              "ref": "100617",
+              "west": "D312",
+              "scope": "room",
+              "also": "92293"
             },
             {
               "level": 4,
               "kind": "meeting",
               "title": "D402 · 会议室",
-              "ref": "92366"
+              "ref": "92366",
+              "west": "D402",
+              "scope": "room",
+              "also": "92170"
             },
             {
               "level": 5,
@@ -850,14 +881,18 @@
             {
               "level": 3,
               "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "title": "D308 · 教室",
+              "ref": "87787",
+              "west": "D308",
+              "scope": "room"
             },
             {
               "level": 4,
               "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "title": "D410 · 教室",
+              "ref": "92371",
+              "west": "D410",
+              "scope": "room"
             },
             {
               "level": 5,
@@ -899,9 +934,11 @@
             },
             {
               "level": 3,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "meeting",
+              "title": "D306 · 会议活动",
+              "ref": "91250",
+              "west": "D306",
+              "scope": "room"
             },
             {
               "level": 4,
@@ -911,9 +948,12 @@
             },
             {
               "level": 5,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "meeting",
+              "title": "D506 · 学院会议室",
+              "ref": "96756",
+              "west": "D506",
+              "scope": "room",
+              "also": "79244"
             }
           ]
         },
@@ -937,9 +977,19 @@
           "uses": [
             {
               "level": 1,
-              "kind": "class",
-              "title": "普通教室",
-              "ref": null
+              "kind": "meeting",
+              "title": "D102 · 国际组织会议室",
+              "ref": "99288",
+              "west": "D102",
+              "scope": "room",
+              "also": "96756",
+              "aliases": "国际组织实验室",
+              "tiers": {
+                "start": 1.274,
+                "step": 1.123,
+                "rows": 3,
+                "rise": 0.13
+              }
             },
             {
               "level": 2,

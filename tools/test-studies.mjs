@@ -60,9 +60,9 @@ for(const plan of walk.storeys) for (const o of plan.rooms) for (const use of o.
         issues.add(tag+' obstructed entrance');
     }
   }
-  if(!use.fixture && !use.art && !use.library)continue;
+  if(!use.fixture && !use.art && !use.library && !use.west)continue;
   if(use.fixture)records++;
-  modes.set(use.fixture||use.art||use.library,kit.mode);
+  modes.set(use.fixture||use.art||use.library||use.west,kit.mode);
   if(!seatInReach(o,kit,actor.floorWorld(n)))issues.add(tag+' seat access');
   if(use.ref==='labList') {
     assert.ok(parts.some(p=>p.k==='monitor'),tag+' missing simulated screen');

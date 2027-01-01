@@ -197,3 +197,27 @@ diff -u data/campus.json check.json
 ## 模型内的追溯方式
 
 [楼层定义](../tools/floorplan.py)与[逐室参数](../tools/studies.py)把房号、用途和 `ref`、`also` 写入漫游数据。[检索与链接](../roomindex.mjs)按建筑、楼层和房号区分同名房间，[楼层地图](../floormap.js)显示对应公开链接。入口与结构见 [interiors.py](../tools/interiors.py)，临湖通道见 [lakeplan.py](../tools/lakeplan.py) 和 [lakefront.py](../tools/lakefront.py)，课桌与实验设备见 [roomkit.mjs](../roomkit.mjs) 和 [labkit.mjs](../labkit.mjs)，场馆见 [auditoria.py](../tools/auditoria.py)。门岗、旗台、宣传栏和亲水台见 [landmarks.py](../tools/landmarks.py)，自行车和灯柱见 [bicycles.py](../tools/bicycles.py)。标识采用系统字体，模拟音效由代码合成。仓库中的预览和离线包不含参考照片、原图描摹、官方题字、教材内容、音乐或录音。
+
+## 博学楼 A–D 座室内实景对照
+
+本轮核查于 2026-12-30。原始资料来自校新闻中心及其供稿单位。网页照片和活动材料未查到可再发布的许可。项目仅引用链接和可观察事实，未收入原图、新闻截图、文字展板、演示文稿、标志或人物。屏幕、图画、奖牌、桌面文具、灯具、木纹均由代码独立生成。
+
+`tools/boxue.py` 将下列房号分配给演示平面中的房间，`boxue.mjs` 和 `roomkit.mjs` 中的桌形、开窗、楼层、天花、排数、门位、台阶高度和尺寸未做测绘。房号的百位用作楼层推定。资料里的不同年份不代表某一日期的完整现状。界面可按 L 查房号，旁边的 ↗ 链接到原报道。
+
+| 房号 | 校方原文 | 可见线索与建模取舍 |
+| --- | --- | --- |
+| A509 | [南校区 A509](https://news.gdufs.edu.cn/info/1002/91809.htm)、[A 座 509](https://news.gdufs.edu.cn/info/1003/93559.htm)、[较早照片](https://news.gdufs.edu.cn/info/1003/12246.htm) | 深色桌、桌面投影、立柜式空调与窗帘见较新场景。旧图桌形不同。不能只凭 A509 判定为教学 A 座，单列楼栋待核。 |
+| B109 | [手绘比赛通知](https://news.gdufs.edu.cn/info/1003/98568.htm) | 通知列出大学城校区教学楼 B 座 109 室。模型设临时收件桌和原创示意画，仅表现该次活动，日常用途和内部陈设待核。 |
+| B208、B301 | [B208 教室](https://news.gdufs.edu.cn/info/1002/49732.htm)、[B301 装修记录](https://zcc.gdufs.edu.cn/info/1051/4141.htm) | 保留房号，布置为通用课室。未将同名的其他校区或其他院系房间照片移用于此。 |
+| B306 | [教学楼 B306 活动](https://news.gdufs.edu.cn/info/1003/92362.htm) | 可见亮面长会议桌、高背黑椅、帘布、白色灯盘和墙面展板。桌面反射随相机变化。另有实验楼 B306b，搜索结果独立。 |
+| B403 | [2024 年座谈](https://news.gdufs.edu.cn/info/1003/96873.htm)、[较早报道](https://news.gdufs.edu.cn/info/1003/92735.htm) | 参考端墙显示器、横向信息屏、柜顶奖牌、网格吊顶、吊灯、长桌和高背椅。展陈内容为虚拟示意。 |
+| C201 | [2024 年明确称报告厅](https://news.gdufs.edu.cn/info/1003/97083.htm)、[2021 年正面视角](https://news.gdufs.edu.cn/info/1002/92236.htm)、[早期讲座](https://news.gdufs.edu.cn/info/1002/90780.htm) | 采用红软席、黑色首排、带菱形线脚的木桌、侧帘、墙面音箱、前屏和灯槽。模型设八排及两条边道，非实测容量。与崇实楼 C201 会议室分别检索。 |
+| C308 | [访谈活动](https://news.gdufs.edu.cn/info/1003/92401.htm) | 只采信黑板与浅色讲台线索。桌椅、屏幕与风扇为同类课室占位。 |
+| D102 | [2024 年国际组织实验室](https://news.gdufs.edu.cn/info/1010/96756.htm)、[同年另一活动](https://news.gdufs.edu.cn/info/1003/97530.htm)、[2025 年国际组织会议室](https://news.gdufs.edu.cn/info/1003/99288.htm) | 同一座号和房号在模型里合并为一个目的地，未断定正式更名。两侧视角能看到木色墙板、圆形分区顶灯、弧形桌、黑色座椅、投影幕和后排灰椅。弧度、后排高差及相对位置均为推定，后墙门形饰面无通行设定。 |
+| D306 | [教学楼 D 座 306](https://news.gdufs.edu.cn/info/1003/91250.htm) | 蜜色桌面、中间线槽、两侧扬声器及幕布。活动不能证明固定用途。 |
+| D308、D410 | [D308 活动](https://news.gdufs.edu.cn/info/1003/87787.htm)、[D410 活动](https://news.gdufs.edu.cn/info/1003/92371.htm) | 参考浅色课桌、灰椅提手、绿色吊扇、悬吊灯管、深色黑板与长帘。不同房间共用的细节均为类比。 |
+| D312 | [2021 年课室](https://news.gdufs.edu.cn/info/1003/92293.htm)、[2025 年活动](https://news.gdufs.edu.cn/info/1003/100617.htm) | 早期照片显示弧形灯槽、浅桌和幕布，近年照片前墙有大屏。合成演示采用大屏，不保证两期设备同时存在。 |
+| D402 | [会议照片一](https://news.gdufs.edu.cn/info/1003/92366.htm)、[照片二](https://news.gdufs.edu.cn/info/1003/92170.htm) | 浅色分段围桌、黑椅、卷幕、空调、吊扇与条形通风口。围桌开口及桌数为推定。 |
+| D506 | [与 D102 同文的另一场会议](https://news.gdufs.edu.cn/info/1010/96756.htm)、[2018 年照片](https://news.gdufs.edu.cn/info/1003/79244.htm) | 新照片可见棕色长桌、中央布线带、桌面小植物、壁挂屏与黑椅。旧照片的投影方式未沿用。 |
+
+以上功能仅在本机模拟。幕布展收和按钮响应不代表学校实际控制方式。会议话筒无录音、扩音或联网功能。照片无法核实的真实门牌顺序、背面和邻室关系仍待补证。
