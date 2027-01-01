@@ -7,10 +7,11 @@ Keep laboratory and arts departments with overlapping room codes independent.
 ROOMS = {
     ("A", "西", 5): ("A509", "seminar", "会议室", "91809", "93559"),
     ("B", "西", 1): ("B109", "exhibit", "手绘活动收件点", "98568", None),
-    ("B", "南", 2): ("B208", "class", "教室", "49732", None),
+    ("B", "南", 2): ("B208", "class", "教室", "49732", "26836"),
     ("B", "北", 3): ("B301", "lecture", "教室", "zcc4141", None),
     ("B", "连廊", 3): ("B306", "meeting", "会议活动", "92362", None),
     ("B", "连廊", 4): ("B403", "meeting", "会议室", "96873", "92735"),
+    ("C", "服务", 1): ("C103", "foyer", "爱心妈妈小屋", "82610", None),
     ("C", "西", 2): ("C201", "auditorium", "报告厅", "97083", "92236"),
     ("C", "南", 3): ("C308", "class", "教室", "92401", None),
     ("D", "西", 1): ("D102", "meeting", "国际组织会议室", "99288", "96756"),
@@ -44,3 +45,6 @@ def describe_block(bay, building):
             use["scope"] = "uncertain"
         if code == "B109":
             use["scope"] = "event"
+        if code == "C103":
+            use["scope"] = "historic"
+            use["aliases"] = "职工休息室 母婴室"

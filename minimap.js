@@ -111,6 +111,17 @@ function basemap(features,walk) {
       g.fill();
     }
   }
+  for (const {inner,beds,planting,width} of walk.gardens || []) {
+    const {center:[x,y],out:[u,v]}=inner;
+    line([[x-u*4,y-v*4],[x+u*4,y+v*4]],'#fff6dd',width);
+    for (const ring of beds) area(ring,'#bdd8a8');
+    for (const {point:[a,b],radius} of planting) {
+      g.beginPath();
+      g.arc(a,b,radius*.81,0,Math.PI*2);
+      g.fillStyle='#76a678';
+      g.fill();
+    }
+  }
   if (walk.swing) {
     const [x,y]=walk.swing.center;
     g.beginPath();
@@ -257,7 +268,17 @@ export function makeAtlas(dialog,maps,sites,viewpoints,portals,parks,destination
   let view=fullView, visitor, dragged=false, anchor;
   const follow=dialog.querySelector('#walk-map');
   follow.onchange=()=>paint(view);
-  for (const [id,{title}] of Object.entries(viewpoints)) {
+  const gardens=dialog.querySelector('#atlas-garden');
+  gardens.onchange=()=>{
+    const choice=gardens.value;
+    gardens.selectedIndex=0;
+    if (choice) jump(choice);
+  };
+  for (const [id,{title,garden}] of Object.entries(viewpoints)) {
+    if (garden) {
+      gardens.add(new Option(title,id));
+      continue;
+    }
     const b=document.createElement('button');
     b.type='button';
     b.textContent=title;
@@ -323,7 +344,7 @@ export function makeAtlas(dialog,maps,sites,viewpoints,portals,parks,destination
       span:Math.max(.02,Math.hypot(b[0]-a[0],b[1]-a[1]))};
   }
   wrap.onpointerdown=e=>{
-    if (e.button!==0) return;
+    if (e.button!==0 || e.target.closest('select')) return;
     dragged=pointers.size>0;
     pointers.set(e.pointerId,relative(e));
     anchor={...gesture(),view};

@@ -6,10 +6,11 @@ import { roomService, createRide } from './interior.js';
 import { makeStudio } from './artbench.js';
 import { floorGuide } from './floormap.js';
 import { furnish } from './furnishings.js';
-import { approach, buildOutdoors, makeSky, lakeSpot, viewpoints } from './outside.js';
+import { approach, buildOutdoors, makeSky, lakeSpot, viewpoints, gardenViews } from './outside.js';
 import { makeMinimap, makeAtlas } from './minimap.js';
-import { foyerMirror } from './foyermirror.js';
+import { foyerMirror, streetGlass } from './foyermirror.js';
 import {tableReflection} from './joinery.js';
+import {foldGate} from './foldgate.mjs';
 import { makeReader } from './reader.js';
 import { makeReflection, leafyEdges } from './surfaces.js';
 import { distantBuilding, motionBatches } from './visibility.js';
@@ -55,15 +56,21 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   const park={title:'G 座南侧小园',aim:swing.center,
     point:swing.center.map((v,i)=>v+swing.out[i]*6.5),pitch:-.04};
   const cycling=bikeStop(walk);
-  const views={...viewpoints,park,cycling};
+  const landmarks={...viewpoints,...gardenViews(walk)};
+  const views={...landmarks,park,cycling};
   const swingSeat=model.children.find(o=>o.userData.swingSeat);
   const swingAxis=new THREE.Vector3(-swing.out[1],0,-swing.out[0]).normalize();
   const inside = furnish(group,features,walk.doors,walk.storeys.find(p=>p.id==='library'));
+  const southSash=streetGlass(scene,renderer,model,group,sky,walk.doors.find(d=>d.id==='A'),software);
   const echo=foyerMirror(scene,renderer,model,group);
+  const tileReflection=foyerMirror(scene,renderer,model,group,true);
   const polish=tableReflection(scene,renderer);
   const actor=createTraveller(features,walk,n=>[
     ...roomObstacles(walk,n),...(n===1?[...inside.obstacles,...outside.obstacles]:[])]);
   const collision=actor.floorWorld(1);
+  const gate=foldGate(model,walk.landmarks.southwest,collision,{
+    say,wake,sound:playSound,shadows:()=>{renderer.shadowMap.needsUpdate=true;},
+  });
   const levels=floorGuide(walk,features,{arrive:goToFloor,open:openDialog,ride:takeLift});
   const reader=makeReader({root:group,plan:walk.storeys.find(p=>p.id==='library'),
     service:inside.service,open:openDialog,go:goToFloor,sound:playSound,wake});
@@ -424,7 +431,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
   }
   const travel=$('#travel'), arrived=$('#arrived');
   let arrivalTimer;
-  const atlas=makeAtlas(travel,maps,sites,viewpoints,portals,{park,cycling},destination,id=>{
+  const atlas=makeAtlas(travel,maps,sites,landmarks,portals,{park,cycling},destination,id=>{
     if ($('#walk-map').checked) {
       const view=views[id];
       const d=portals[id] || walk.doors.find(p=>p.id===id);
@@ -639,6 +646,15 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
         openDialog(reading);
       }};
     }
+    const court=!indoor && collision.courtyard(...position);
+    if (court) return {title:'了解内院',run:()=>{
+      reading.querySelector('h2').textContent=court.title || '博学楼 '+court.side+' 座内院';
+      reading.querySelector('p').textContent=(court.source?
+        '校方活动照片可见 D 栋中庭的草坪、景石、树列、修剪过的绿篱和浅色铺装边线。':
+        court.id==='lab'?'北庭、中庭、南庭是模型按相对方向设置的称呼，暂未核实与各实验楼座的对应关系。':
+        '这里保留了教学楼的内院留空。')+court.placeholder;
+      openDialog(reading);
+    }};
     if (door.side && distance<5.6) {
       return {title:'查看 '+door.side+' 座说明', run:()=>{
         reading.querySelector('h2').textContent='博学楼 '+door.side+' 座 · 临湖面';
@@ -681,7 +697,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     let distance = Infinity;
     for (const d of allEntries) {
       const n = DIST(position,d.center);
-      if (n<distance && (!indoor || indoor===d.id) && (!court || court.side===d.side)) {
+      if (n<distance && (!indoor || indoor===d.id) && (!court || (court.side ? court.side===d.side : court.id===d.id))) {
         distance=n;
         nearby=d;
       }
@@ -691,7 +707,8 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
     const atLake = !!bridge || (!indoor && DIST(position,lakeSpot) < Math.min(17,distance));
     if (viewing && DIST(position,views[viewing].point)>5) viewing=null;
     const atPark=!indoor && (viewing==='park' || DIST(position,swing.center)<6.8);
-    const label = atPark ? 'park' : viewing || (atLake ? 'lake' : nearby.key || id);
+    const yardKey=court && (court.key || 'garden-'+court.side);
+    const label = atPark ? 'park' : yardKey || viewing || (atLake ? 'lake' : nearby.key || id);
     const currentFloor=actor.flight?actor.flight.lower+'–'+(actor.flight.lower+1)+'F':actor.level+'F';
     const name=room?useAt(room,actor.level).title:link?link.map(([k])=>k).join('–')+' 连廊':
       (views[label] || portals[label] || sites.get(label)).title;
@@ -713,20 +730,30 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       gallery?'临湖外廊 · 开口推定':
       link?'通行楼层推定 · '+currentFloor:
       indoor && (actor.level>1 || nearby.open) ? (actor.level===1?'架空层':'室内示意')+' · 楼梯 '+Math.round(DIST(position,core.point))+' m' :
-      atPark ? '秋千位置与外形示意' : court ? court.side+' 座内院 · 通道推定' :
+      atPark ? '秋千位置与外形示意' : court ? '开口与绿化推定 · 距首层 '+Math.round(DIST(position,court.inner.center))+' m' :
       indoor && nearby.side ? '首层示意 · 距湖侧出口 '+metres :
       indoor ? '首层示意 · 距门 '+metres :
       bridge ? bridge.side+' 座侧桥 · 桥位推定' : viewing ? '地标视角 · 切换地点' :
       nearby.side ? '距示意通道 '+metres :
       atLake ? '湖畔 · 切换地点' : '距示意入口 '+metres;
     action=getAction(nearby,distance,indoor);
-    const remote=rider && effects.enabled ? {title:'响铃',run:()=>effects.play('bell')} :
+    const gateControl=!rider&&!indoor&&!ride&&!guided&&actor.level===1&&
+      gate.action(position,viewing==='southwest');
+    const returnInside=court && !guided && !ride && !rider && {title:'步行回楼内',run:()=>{
+      const {center,out}=court.inner;
+      const dest=center.map((x,i)=>x-2.52*out[i]);
+      const plan=plans.get(court.id);
+      const focus=actor.closestCore(dest,plan)?.point;
+      if (!follow({level:1,point:dest,title:plan.title+'首层',yaw:focus?aim(dest,focus):aim(center,dest)}))
+        say('请先沿步道走到内院开口附近');
+    }};
+    const remote=gateControl || returnInside || (rider && effects.enabled ? {title:'响铃',run:()=>effects.play('bell')} :
       gallery && !actor.flight && !guided ? {title:'走入楼内',run:()=>{
         if(!follow({plan,point:galleryEntrance(plan),level:actor.level,
           title:plan.title+' '+actor.level+'F',yaw:facing(plan.gallery.frame.forward)+Math.PI/2}))
           say('请沿外廊走至楼层标牌下方的开口');
       }} :
-      room ? rooms.deviceAction(position,true) : stageAction(plan,actor.level,position);
+      room ? rooms.deviceAction(position,true) : stageAction(plan,actor.level,position));
     device.hidden=!remote || !!ride;
     if (remote) {
       device.textContent=remote.title;
@@ -753,6 +780,7 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       else if (indoor && (actor.level>1 || nearby.open)) {
         tip=touch.matches?'点准星朝向楼梯 · 点楼层地图选房间':'F 面向楼梯 · L 选择楼层和房间';
       } else if (atPark) tip='走近秋千，互动坐下';
+      else if (court) tip=touch.matches?'点「步行回楼内」返回首层':'F 面向内院开口 · Q 步行回楼内';
       else if (nearby.side) {
         if (!indoor && !court && !viewing && !atLake && distance<14) tip='沿架空通道进入内院 · 通道为示意';
       } else if (nearby.open && !indoor && distance<32) tip='向前穿过架空层 · 楼梯可步行上下';
@@ -888,9 +916,10 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       say('已抵达 '+actor.level+'F');
     }
     animateDoors(now);
+    const gateMotion=gate.update(now,reduceMotion.matches);
     const swinging=sway(now);
     const locker=inside.service.animate(now,reduceMotion.matches);
-    const movingParts=rooms.update(position,now,ride,reduceMotion.matches,software)||locker;
+    const movingParts=rooms.update(position,now,ride,reduceMotion.matches,software)||locker||gateMotion;
     if (shot && rooms.current(position)!==shot.o) shot=null;
     const p=shot?.point || ride?.eye || seat?.point || position;
     const bob = moving && !rider && !reduceMotion.matches ? Math.sin(step)*.022 : 0;
@@ -933,7 +962,9 @@ export function createWalk({scene,canvas,renderer,sun,features,sites,walk,model,
       renderer.shadowMap.needsUpdate=true;
     } else {
       reflection(camera,fast);
+      southSash(camera,fast,light.exposure,capture||renderer.shadowMap.needsUpdate);
       echo(camera,fast,light.exposure,capture||renderer.shadowMap.needsUpdate);
+      tileReflection(camera,fast,light.exposure,capture||renderer.shadowMap.needsUpdate);
       polish(camera,rooms.occupied(position),fast,capture||renderer.shadowMap.needsUpdate);
       lens(scene,camera,fast,light.exposure);
     }

@@ -98,6 +98,26 @@ def check(browser, url, phone, captures=None):
     assert page.is_visible("#atlas-labels button[data-site=art]")
     click("#atlas-labels button[data-site=library]")
     page.wait_for_function("document.querySelector('#here').dataset.site==='library'")
+    open_map()
+    assert page.locator("#atlas-garden option").count()==9
+    page.select_option("#atlas-garden","garden-D0")
+    page.wait_for_function("document.querySelector('#here').dataset.site==='garden-D0'")
+    page.wait_for_function("document.querySelector('#device').textContent.includes('步行回楼内')")
+    capture("garden")
+    click("#device")
+    page.wait_for_function("""document.querySelector('#here').innerText.includes('1F')
+        && document.querySelector('#here').dataset.site==='D'
+        && !document.querySelector('#range').textContent.includes('前往')""")
+    open_map()
+    click("#viewpoints button[data-view=southwest]")
+    device="document.querySelector('#device')"
+    for index,label in enumerate(("收起伸缩门","展开伸缩门","收起伸缩门")):
+        page.wait_for_function("!"+device+".hidden && "+device+".innerText.includes('"+label+"')")
+        if index==2:
+            break
+        if label=="展开伸缩门":
+            capture("southwest-open")
+        click("#device")
     if phone:
         page.set_viewport_size({"width": 844, "height": 390})
         open_map()

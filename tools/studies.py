@@ -121,6 +121,7 @@ for code,cap in CAPACITY.items():
         MEDIA[code]=dict(title=code+" · 多媒体教室", kind="lecture", code=code,
                          fixture="recordClass", ref="recordRooms", capacity=cap)
 MEDIA["E301"]["also"]="82551"
+MEDIA["E305"]["also"]="12182"
 
 
 def teaching_rooms(add):

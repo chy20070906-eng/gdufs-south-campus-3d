@@ -17,7 +17,12 @@ const swatches = {
   'Fired brick':[.238,.092,.43,2],
   'Stage wall':[.17,2.48,.189,1], 'Stage floor':[1.57,.225,.14,2],
   Beech:[1.49,.16,.053,1], 'Walnut':[.105,1.693,.135,1],
-  'Cream tile':[.135,.09,.29,1], 'Ochre tile':[.097,.097,.31,1], 'Terrazzo':[.87,.87,.19,1],
+  'Cream tile':[.0995,.0995,.365,13], 'Ochre tile':[.0995,.0995,.312,13], 'Terrazzo':[.87,.87,.19,1],
+  'Arcade floor':[.81,.81,.14,12], 'Slip strip':[1,.31,.19,7],
+  'Canopy glass':[1,.4,.22,6], Inox:[1,1,.26,11], Barrel:[1,1,.25,11],
+  'Canopy rib':[1,.4,.15,11], Joint:[.5,.5,.1,1],
+  'Brick paver':[.292,.145,.42,2], Coursing:[.486,.245,.38,2],
+  'Sunlit tile':[.44,.44,.018,1], 'Blue road':[1,1,.17,3],
   'Shadow glass':[1.43,1.83,.18,6], Mirror:[1.72,1.968,.31,6],
   Asphalt:[1,1,.26,3], Ground:[1,1,.25,4], Bark:[1,1,.23,5],
   'Teal glass':[1.4,2.11,.21,6], Reflect:[1.4,2.11,.14,6], 'Dark glass':[1.4,2.11,.12,6],
@@ -25,8 +30,13 @@ const swatches = {
   Curtain:[.14,2.10,.24,8],
   'Plaster':[.64,.64,.079,1],'Ceiling':[.62,.62,.13,1],
   'Stair trim':[.65,.2,.19,1], 'Frame':[.46,.46,.12,1],
+  'Turf':[1,1,.31,4],'Palm bark':[.16,.71,.26,5],'Palm scar':[.09,.5,.31,5],
   'Grass':[1,1,.25,4], 'Boxwood':[1,1,.25,4], 'Shrub':[1,1,.23,4], 'Jade':[1,1,.24,4],
   'Lobby glass':[1.2,1.8,.13,6],
+  'Arcade sash':[1.18,2.046,.189,6], Voile:[1.17,2.046,.074,8],
+  'Sheet steel':[.73,.65,.06,11], Louvre:[.67,.55,.177,11],
+  'Tiles 95':[.095,.095,.34,14], Cornice:[.095,.095,.34,14],
+  Lintel:[.22,.17,.066,1], Soffit:[.15,.15,.12,1],
   'Pearl granite':[1,1,.38,7], 'Satin metal':[1,1,.21,11],
   'Mist near':[1,1,.062,7],'Mist mid':[1,1,.072,7],'Mist far':[1,1,.069,7],
   Marble:[1,1,.14,9],Onyx:[1,1,.035,9],Quartz:[1,1,.85,9],
@@ -72,7 +82,7 @@ export function groundShade(features,walk) {
     darken(x,y,1.83,.71);
   }
   for (const {center,radius} of walk.posts) darken(...center,Math.max(1.14,radius*3.6),.61);
-  for (const p of walk.landmarks?.blocks || []) {
+  for (const p of [...(walk.landmarks?.blocks||[]),...(walk.gardens||[]).flatMap(g=>g.blocks)]) {
     g.beginPath();path(p);
     g.shadowBlur=9;g.shadowColor='#080808b3';g.fillStyle='#444';g.fill();
     g.shadowColor='transparent';
@@ -110,10 +120,18 @@ const detail=`
     vec2 q=abs(fract(p)-.5);
     vec2 joints=smoothstep(.48-w*.58,.50+w*.38,q);
     float edge=max(joints.x,joints.y);
-    float variation=(grain(floor(p))-.5)*(mode>1.5?.144:.062);
+    float variation=(grain(floor(p))-.5)*(mode>1.5?.195:.062);
     float visible=1.-smoothstep(.24,.82,max(w.x,w.y));
     float sandstone=.105*(field(uv*vec2(1.4,.77))-.5);
     diffuseColor.rgb*=1.+visible*(variation-pattern.z*edge)+.153*fine*dirt+sandstone;
+    if(mode>1.5 && abs(n.y)>.96) {
+      float stain=field(uv*.403+field(uv*1.7)*.29);
+      float packed=grain(floor(p));
+      diffuseColor.rgb*=1.-.31*smoothstep(.57,.91,stain);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(1.09,.994,.931),visible*packed);
+      diffuseColor.rgb*=1.+fine*.17*(field(uv*13.91)-.5);
+      diffuseColor.rgb+=.033*visible*smoothstep(.42,.485,q.x)*(1.-edge);
+    }
     if(abs(n.y)<.6) {
       diffuseColor.rgb*=.60+.40*smoothstep(.08,1.47,point.y);
       diffuseColor.rgb*=1.-fine*.17*pow(field(vec2(uv.x*4.1,uv.y*.41)),2.);
@@ -126,9 +144,52 @@ const detail=`
     diffuseColor.rgb*=.54+v+.53*fine*dirt+.15*(field(uv*13.)-.5);
   } else if(mode<5.5) {
     diffuseColor.rgb*=.62+.61*field(vec2(28.,3.)*uv)+fine*.26*dirt;
+  } else if(mode>12.5) {
+    // Small glazed squares terminate at the column arris. Grout and
+    // reflected highlights fade with their projected screen footprint.
+    vec2 p=(uv-vec2(0.,.23))/pattern.xy;
+    vec2 fw=clamp(fwidth(p),.003,1.);
+    vec2 q=abs(fract(p)-.5);
+    vec2 grout=smoothstep(.469-fw*.42,.495+fw*.45,q);
+    vec2 bevel=smoothstep(.414-fw*.36,.467+fw*.38,q)-grout;
+    float wear=field(uv*vec2(3.4,2.12))*.079-.04;
+    float vis=1.-smoothstep(.25,.82,max(fw.x,fw.y));
+    vec3 eye=normalize(cameraPosition-point);
+    float window=sin(8.*dot(eye,n)+point.y*.65+point.x*.096+point.z*.036);
+    float sheen=pow(.5+.5*window,7.);
+    float variation=.092*(grain(floor(p))-.53);
+    diffuseColor.rgb*=1.+vis*(variation-pattern.z*max(grout.x,grout.y))+wear+.073*dirt;
+    totalEmissiveRadiance+=(diffuseColor.rgb*(.11+.03*sheen)+vec3(.027,.031,.035)*sheen+
+      .061*vis*max(bevel.x,bevel.y))*(1.-.87*darkness);
+    diffuseColor.rgb*=.8+.20*smoothstep(.21,.49,point.y);
+    if(mode>13.5 && abs(n.y)<.64) {
+      // Aged runoff under exterior sill bands; varying length and density.
+      float course=mod(uv.y-.98,4.2);
+      float leak=field(uv*vec2(3.9,.39))*.79+.21*field(uv*vec2(19.1,.5));
+      float streak=smoothstep(.541,.944,leak)*smoothstep(2.23,4.18,course);
+      float worn=.098*field(.45*uv)+.266*streak;
+      diffuseColor.rgb*=1.-worn*vec3(1.,1.,.773);
+      diffuseColor.rgb*=.84+.16*smoothstep(0.,.39,course);
+    }
+  } else if(mode>11.5) {
+    // Terrazzo aggregates and small stains. A little bit of reflected
+    // skylight prevents the back of a through-bay from reading as black.
+    vec2 p=vec2(uv.x-.0111*uv.y,uv.y+.0111*uv.x)/pattern.xy;
+    vec2 fw=clamp(fwidth(p),.001,1.);
+    vec2 seam=smoothstep(.489-fw*.6,.499+fw*.46,abs(fract(p)-.5));
+    float stone=field(uv*97.8);
+    float scatter=field(uv*36.)+field(uv*16.3)-1.;
+    float visible=1.-smoothstep(.39,.89,max(fw.x,fw.y));
+    diffuseColor.rgb*=.94+.12*scatter+.113*fine*dirt+visible*(.06*(grain(floor(p))-.5)-
+      .28*max(seam.x,seam.y))+.28*fine*(stone-.54);
+    totalEmissiveRadiance+=diffuseColor.rgb*(.058+evening*.036+darkness*.051);
   } else if(mode>10.5) {
     float band=sin(8.*uv.y+dot(n,normalize(cameraPosition-point))*7.);
     diffuseColor.rgb*=.96+.08*band+fine*.054*dirt;
+    vec3 reflected=reflect(normalize(point-cameraPosition),n);
+    float horizon=smoothstep(-.19,.15,reflected.y);
+    totalEmissiveRadiance+=mix(vec3(.061,.072,.054),vec3(.203,.246,.279),horizon)
+      *(.721+.241*band)*(1.-darkness*.83);
   } else if(mode>9.5) {
     float u=uv.x+.008*sin(uv.y*2.32+field(uv*1.7)*2.)+.03*field(uv*.88);
     float strand=field(vec2(u*113.,uv.y*2.9));
@@ -168,7 +229,8 @@ const detail=`
   }
   if(point.y<4.1) {
     float e=texture2D(groundLight,(vec2(point.x,-point.z)+256.)/640.).r;
-    diffuseColor.rgb*=mix(vec3(e*e,e*e,e),vec3(1.),smoothstep(.08,4.1,point.y));
+    float covered=mode>11.5?.41:0.;
+    diffuseColor.rgb*=mix(vec3(e*e,e*e,e),vec3(1.),max(covered,smoothstep(.08,4.1,point.y)));
   }
   if(shelter>.0) {
     float overhead=(.87+.13*n.y);
@@ -364,6 +426,7 @@ export function leafyEdges(group,walk,software=false) {
       #include <alphatest_fragment>
     `);
   };
+  const updateBeds=grassBeds(group,walk,software);
   const count=software?31:47;
   const patch=new THREE.PlaneGeometry(1,1);
   const cells=new Map();
@@ -406,8 +469,94 @@ export function leafyEdges(group,walk,software=false) {
   }
   for (const {batch} of cells.values()) batch.computeBoundingSphere();
   return (pos,range)=>{
+    updateBeds(pos);
     for (const {batch} of cells.values()) {
       batch.visible=batch.boundingSphere.distanceToPoint(pos)<range;
     }
+  };
+}
+
+// Edge tufts for first-person views. Geometry and pigment are generated from
+// a fixed seed. Batches stop well before the far clip and use no image maps.
+function grassBeds(group,walk,software) {
+  let seed=733591;
+  const rng=()=>(seed=seed*16807%2147483647)/2147483647;
+  const sets=[],temp=new THREE.Object3D(),color=new THREE.Color();
+  function plant(broad) {
+    const g=new THREE.BufferGeometry(),v=[],rgb=[],faces=[];
+    const n=broad?13:5;
+    for(let i=0;i<n;i++) {
+      const a=i*2.39996;
+      const u=Math.cos(a),w=Math.sin(a);
+      const h=.54+rng()*.46;
+      const spread=(broad?.779:.421)*(.6+rng()*.78);
+      const width=broad?.044:.041,base=v.length/3;
+      for(const s of [0,.437,.757,1]) {
+        const t=(broad?.227:.52)*s+(broad?.913:.344)*s*s;
+        const reach=spread*t;
+        const span=s===1?.001:width*(broad?.74+Math.sin(s*Math.PI):1.07-s);
+        const z=h*(broad?s*2.11-s*s*1.79:s*1.303-s*s*.49);
+        const lum=broad?.14+s*.93:.186+s*.83;
+        v.push(u*reach-w*span,z,w*reach+u*span,u*reach+w*span,z,w*reach-u*span);
+        rgb.push(lum,lum,lum*.822,lum*.9,lum,lum*.91);
+      }
+      for(let k=0;k<3;k++) {
+        const j=base+2*k;
+        faces.push(j,j+1,j+2,j+2,j+1,j+3);
+      }
+    }
+    g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+    g.setIndex(faces);
+    g.computeVertexNormals();
+    return g;
+  }
+  const short=plant(false),tall=plant(true);
+  const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  function batch(g,n,range,add) {
+    const mesh=new THREE.InstancedMesh(g,mat,n);
+    mesh.name='地被 · 模型占位';
+    mesh.receiveShadow=true;
+    for(let i=0;i<n;i++) {
+      const [x,y,z,s,tone]=add(i);
+      temp.position.set(x,z,-y);
+      temp.rotation.y=rng()*Math.PI*2;
+      temp.scale.set(s,s*(.64+rng()*.614),s);
+      temp.updateMatrix();
+      mesh.setMatrixAt(i,temp.matrix);
+      color.setHex(tone).multiplyScalar(.751+.611*rng());
+      mesh.setColorAt(i,color);
+    }
+    mesh.computeBoundingSphere();
+    sets.push({mesh,range});
+    group.add(mesh);
+  }
+  for(const [ring,level] of [
+    ...(walk.landmarks?.lawns||[]).map(r=>[r,.073]),
+    ...(walk.gardens||[]).flatMap(c=>c.beds.map(r=>[r,.082])),
+  ]) {
+    const [[x,y],[x1,y1],,[x2,y2]]=ring;
+    const w=Math.hypot(x-x1,y-y1),d=Math.hypot(x-x2,y-y2);
+    const n=Math.ceil(w*d*(software?6:17));
+    batch(short,n,software?19:31,()=>{
+      const a=.26/w+rng()*(1-.52/w),b=.26/d+rng()*(1-.52/d);
+      const px=x+(x1-x)*a+(x2-x)*b,py=y+(y1-y)*a+(y2-y)*b;
+      const patch=Math.sin(px*2.74+.77*py)*Math.cos(py*2.73+Math.sin(px*3.7));
+      return [px,py,level,.073+rng()*.097+.046*patch,
+        patch>0?(rng()<.75?0x7e9f4b:0x9db955):(rng()<.83?0x65913e:0x98ac59)];
+    });
+  }
+  for(const [x,y] of walk.landmarks?.palms||[]) {
+    // The six entrance planters on the A side have a clear soil surface
+    // inside the low surrounding hedge. Do not grow blades on paved squares.
+    if(y< -166 || y> -152)continue;
+    batch(tall,41,software?21:44,i=>{
+      const a=i*2.4,r=.33+.81*Math.sqrt((i+.5)/41);
+      return [x+Math.cos(a)*r,y+.94*Math.sin(a)*r,.41,.54+rng()*.414,
+        rng()<.61?0x57953f:0x85a642];
+    });
+  }
+  return p=>{
+    for(const {mesh,range} of sets) mesh.visible=mesh.boundingSphere.distanceToPoint(p)<range;
   };
 }

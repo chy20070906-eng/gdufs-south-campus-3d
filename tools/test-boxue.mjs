@@ -14,7 +14,7 @@ const actor=createTraveller(features,walk,n=>[...roomObstacles(walk,n),
 const rooms=all.filter(g=>g.use?.west);
 const numbers=new Set(rooms.map(g=>g.use.west));
 assert.deepEqual([...numbers].sort(),[
-  'A509','B109','B208','B301','B306','B403','C201','C308',
+  'A509','B109','B208','B301','B306','B403','C103','C201','C308',
   'D102','D306','D308','D312','D402','D410','D506',
 ]);
 assert.equal(rooms.length,numbers.size);

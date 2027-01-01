@@ -54,7 +54,8 @@ export function furnishRoom(o,n,write=null) {
   const lab=use.ref==='labList';
   let views=[],signs=[];
   let display,gloss;
-  const west=use.west && !['A509','B208','B301'].includes(use.west);
+  const west=use.west && !['A509','B301'].includes(use.west);
+  const recordedE=use.fixture==='recordClass' && use.code==='E305';
   const cabinet=(x,t,b,h,a,c,col)=>box(x,t,b+h/2,a,c,h,col);
   const block=(x,t,a,b)=>blocks.push(rect(o,x,t,a,b));
   const seat=(x,t,dx,dt,caption='坐下')=>seats.push({
@@ -276,7 +277,7 @@ export function furnishRoom(o,n,write=null) {
       }
     }
   }
-  if (west) {
+  if (west || recordedE) {
     ({mode,views,signs,display,gloss}=fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}));
   } else if (use.library) {
     ({mode,views,signs}=fitLibrary({o,use,box,block,seat,table,chair,write}));
@@ -440,7 +441,7 @@ export function furnishRoom(o,n,write=null) {
   if (recording || fLecture) {
     // Room references establish services, not camera positions. These
     // virtual views never access a microphone, camera or network service.
-    views.push({x:r-.517,t:d*.5,y:2.312,gx:l+.327,gt:d*.5,gy:1.763,zoom:1.46},
+    if (!recordedE) views.push({x:r-.517,t:d*.5,y:2.312,gx:l+.327,gt:d*.5,gy:1.763,zoom:1.46},
       {x:l+.986,t:d-.899,y:1.702,gx:r-2,gt:d*.4,gy:1.067,zoom:1.02});
     if (recording) {
       mode='lesson';
@@ -452,7 +453,7 @@ export function furnishRoom(o,n,write=null) {
       box(l+.247,.742,2.679,.023,.349,.21,0x284052,'monitor');
     }
   }
-  if (write && !lab && !use.art && !use.library && !west && kind!=='seminar') {
+  if (write && !lab && !use.art && !use.library && !west && !recordedE && kind!=='seminar') {
     for (const sign of [-1,1]) {
       const x=(w*.5-.248)*sign;
       box(x,d-.69,2.92,.32,.855,.522,white);

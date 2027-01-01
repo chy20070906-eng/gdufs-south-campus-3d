@@ -42,6 +42,7 @@ const keys={
   council:['开始圆桌会议','结束圆桌会议'],forum:['开始讲座','结束讲座'],
   drawings:['挂上手绘样稿','取下手绘样稿'],meetingTV:['点亮会议屏','关闭会议屏'],
   teaching:['点亮教学屏','关闭教学屏'],
+  quiet:['点亮台灯','关闭台灯'],
   computers:['启动电脑','关闭电脑'],lamps:['点亮阅览灯','熄灭阅览灯'],
   gallery:['切换展画','还原展画'],practice:['打开琴谱架','收起琴谱架'],
   book:['取下样书','放回样书'],
@@ -243,6 +244,7 @@ function makeRoom(root,plan,o,n,studio,reader) {
   const note=info.use.scope==='room'?'房号有记录 · 楼层推定':
     info.use.scope==='uncertain'?'房号有记录 · 楼栋待核':
     info.use.scope==='event'?'活动记录 · 现状待核':
+    info.use.scope==='historic'?'2019 年记录 · 内部示意':
     info.use.scope==='building'?'用途有记录 · 楼层推定':
     info.use.scope==='shared'?'两种称呼 · 合并示意':
     info.use.ref?'资料有记载 · 位置推定':'室内示意';
@@ -319,7 +321,7 @@ function makeRoom(root,plan,o,n,studio,reader) {
       }
       if (info.status) info.status.color.setHex(on?0xff4c30:0x522b27);
       if (info.softbox) info.softbox.color.setHex(on?0xffffff:0x646a75);
-      if (info.display) info.display.emissive.setHex(on?mode==='lamps'?0xffe9aa:0x449bdc:0);
+      if (info.display) info.display.emissive.setHex(on?mode==='lamps'||mode==='quiet'?0xffe9aa:0x449bdc:0);
       lastOn=on;
     }
     if (on) for (const axis of fans) axis.rotation.y=time*.004;
@@ -388,8 +390,12 @@ export function roomService(root,walk,actor,events) {
     spot.color.setHex(mode==='recital'?0xfff7e6:warm?0xffce8f:0xfff6ee);
     if(info.screen)spot.position.set(-o.width*.5+1.982,2.324,-o.depth*.5);
     if(mode==='forum')spot.color.setHex(0xff8672);
+    if(mode==='quiet') {
+      spot.position.set(-o.width*.5+.527,1.512,-o.depth*.5);
+      spot.color.setHex(0xffc786);
+    }
     spot.intensity=on?({lamps:32,lecture:27,photo:77,studio:37,concert:42,recital:29,piano:2.67,dance:66,
-      forum:6,council:4,meetingTV:3,teaching:5}[mode]||0):0;
+      forum:6,council:4,meetingTV:3,teaching:5,quiet:3.187}[mode]||0):0;
   }
   function setDoor(o,n,p) {
     const id=token(o,n);

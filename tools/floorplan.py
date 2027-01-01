@@ -173,6 +173,10 @@ def plan_for(feature, count, pitch, base, portals):
         bay(3,9.25,15.21,10.96,"西", ("lecture","class","meeting","class"))
         bay(6,13.76,13.5,6.5,"南")
         bay(3,33.5,11.33,7.1,"西二")
+        # The 2019 opening is explicitly located in C103. The source
+        # establishes an enclosure, not its side or exact size. Keep the
+        # central east–west path and the C entrance free for pedestrians.
+        bay(3,7.78,7.08,5.16,"服务","foyer",1,1,setback=1.28)
     elif key=="D":
         stair("北翼", [-157.6,38.63], west)
         stair("连廊", [-110.0,-1.18], west)

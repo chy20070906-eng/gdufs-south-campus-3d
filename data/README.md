@@ -33,6 +33,9 @@
 | `front` | 正门校名墙的中心与朝向。两条步道 `paths` 和墙体、树池等障碍 `blocks` 用多边形表达。仅校道中心线来自 OSM。 |
 | `swing` | G 座南侧示意秋千。记录中心、朝向、转轴高度 `height` 和静止时的碰撞范围 `ring`。与 GLB 中带有 `swingSeat` 的网格对应。 |
 | `landmarks` | 广场、岗亭、打印店、横道、宣传栏、亲水台、旗台和棕榈等。`blocks` 是实心占位多边形，`paths` 是铺地图形。`racks` 表示 4 处模拟取车点，真实车数和停放范围未知。 |
+| `gardens[]` | 新增的 B、D 及崇实楼三个内院。用 `id` 和 `ring` 对应原始建筑及第几个 OSM 内圈，编号从零开始。仅首层开放。`inner.edge`、`center`、`out` 为开口边号、中点、朝内院的单位向量，`width` 为净开口模拟宽度。地图的 `point`、`aim`、植树点 `planting`、草地 `beds` 和碰撞边界 `blocks` 均为推定。 |
+| `landmarks.southwest.grille` | 伸缩门的闭合段、单节水平距离、竖向间距和收拢步距。GLB 上的 `foldIndex` 与 `foldSign` 用于确定滑动铰点及交叉杆方向，不能当作现实控制参数。 |
+| `landmarks.lawns` | A 座前地被生成范围。稀疏草叶由浏览器从固定随机种子生成，树位和树种未经实测。 |
 | `links` | A–B 与 C–D 两端外墙的边号。二至五层可通行是模型设计。 |
 | `storeys[]` | 一个单体或组合体的楼层定义。`count` 是模拟层数，`pitch` 是层间高差，`base` 是入口高差，`evidence` 与 `placeholder` 说明依据与局限。`labels` 供楼层地图显示。 |
 | `cores`、`lifts`、`wells` | 折返楼梯、电梯井与挑空范围。`wells` 在 `first` 至 `last`（默认 2 至顶层）扣除楼板，`enclosed` 用封墙代替栏杆。南馆门厅与报告厅分别只在二楼、三楼开洞。楼梯的 `steps` 表示一跑的级数，`run` 表示一跑的水平长度，`landing` 是折返平台深度。 |
@@ -51,4 +54,4 @@
 
 ## 博学楼 A–D 座房间
 
-`storeys[].rooms[].uses[].west` 是单独查到的教学楼房号。它和实验楼、艺术学院可能同名，不能跨楼合并。房间键配合楼层标识唯一的空间实例。D102 的 `aliases` 收录另一篇报道的称呼。`scope=room` 只确认房号，`uncertain` 表示楼栋归属待核，`event` 表示仅有特定活动记录。C201 和 D102 的 `tiers` 为碰撞、相机升降和阶梯座区共用的模拟参数。出处与限制见[实景对照](../docs/sources.md#博学楼-ad-座室内实景对照)。
+`storeys[].rooms[].uses[].west` 是单独查到的教学楼房号。它和实验楼、艺术学院可能同名，不能跨楼合并。房间键配合楼层标识唯一的空间实例。D102 的 `aliases` 收录另一篇报道的称呼。`scope=room` 只确认房号，`uncertain` 表示楼栋归属待核，`event` 表示仅有特定活动记录，`historic` 用于 C103 的历史用途。C201 和 D102 的 `tiers` 为碰撞、相机升降和阶梯座区共用的模拟参数。出处与限制见[实景对照](../docs/sources.md#博学楼-ad-座室内实景对照)。

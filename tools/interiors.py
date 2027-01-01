@@ -118,7 +118,7 @@ def pilotis(m, entry, key, c, u, out, rings, plan):
     p0=c.copy()
     cuts=voids(plan)
     def clear(p, clearance):
-        for o in plan["cores"]+plan["lifts"]:
+        for o in plan["cores"]+plan["lifts"]+[r for r in plan["rooms"] if r["first"]==1]:
             p1,direction=loop([o["point"],o["forward"]])
             dx,dt=(p-p1).dot(normal(direction)), (p-p1).dot(direction)
             if abs(dx)<o["width"]/2+clearance and -clearance<dt<o["depth"]+clearance:
@@ -128,7 +128,8 @@ def pilotis(m, entry, key, c, u, out, rings, plan):
         m.beam(a,b,.32,3.43,.37,"Plaster")
         m.beam(a,b,.36,3.39,.081,"Tile")
     # Clip every beam at the same shaft edges as the floor above it.
-    for direction,perp,spacing,offset in ((inward,axis,6.96,3.48),(axis,inward,6.84,1.06 if key=="A" else -1.18)):
+    for direction,perp,spacing,offset in ((inward,axis,6.96,3.48),(inward,axis,6.96,0),
+                                          (axis,inward,6.84,1.06 if key=="A" else -1.18)):
         if key=="C" and perp==inward:
             spacing=7.35
         for i in range(-14,15):
@@ -141,8 +142,12 @@ def pilotis(m, entry, key, c, u, out, rings, plan):
                 if hi-lo<.57:
                     continue
                 a,b=origin+direction*(lo+.12), origin+direction*(hi-.12)
-                m.beam(a,b,.43,3.405,.379,"Plaster")
-                m.beam(a,b,.46,3.337,.075,"Tile")
+                if offset==0:
+                    m.beam(a,b,.201,3.604,.192,"Plaster")
+                    continue
+                m.beam(a,b,.435,3.297,.507,"Sunlit tile")
+                m.beam(a,b,.454,3.283,.042,"Plaster")
+                m.beam(a,b,.537,3.699,.098,"Plaster")
     for i in range(-12,13):
         for j in range(-7,4):
             centre=p0+axis*(6.96*i+3.48)
@@ -151,20 +156,38 @@ def pilotis(m, entry, key, c, u, out, rings, plan):
             if not all(inside(p+axis*x+inward*y,rings[0])
                        for x in (-.50,.50) for y in (-.50,.50)) or not clear(p,1.06):
                 continue
-            accent="Ochre tile" if (i+j)%4==2 else "Cream tile"
-            m.box(p,axis,.70,.69,FLOOR,3.37,accent)
-            m.box(p,axis,.78,.77,.08,.31,"Stair trim")
-            m.box(p,axis,.72,.72,.39,.045,"Aluminium")
-            m.box(p,axis,.728,.72,2.81,.115,"Cream tile")
-            m.box(p,axis,.73,.73,2.925,.08,"Steel")
-            m.box(p,axis,.74,.74,3.01,.41,"Plaster")
+            # The 2026 C-block photo has small square ceramic tiles, a
+            # straight tile/plaster transition, and a pale beam soffit.
+            accent="Ochre tile" if (i//2+j)%4==2 else "Cream tile"
+            m.box(p,axis,.696,.696,FLOOR,2.624,accent)
+            m.box(p,axis,.738,.738,.08,.161,"Stair trim")
+            m.box(p,axis,.727,.727,.227,.026,"Canopy rib")
+            m.box(p,axis,.709,.709,2.681,.028,"Joint")
+            m.box(p,axis,.677,.677,2.709,.767,"Sunlit tile")
+            m.box(p,axis,.696,.696,3.187,.116,"Plaster")
             collider(p,.50,"博学楼 "+key+" 座架空层方柱")
+    # Recessed twin tubes centered between the two beam grids. Keep the
+    # stair openings, lift car and enclosed room clear of fittings.
+    for i in range(-12,13):
+        for j in range(-7,4):
+            d=4.48+j*6.84 if key=="A" else 2.495+j*7.35
+            p=p0+axis*(6.96*i+1.639)+inward*d
+            if not clear(p,1.193) or not all(inside(p+inward*k,rings[0]) for k in (-1.135,1.135)):
+                continue
+            m.box(p,inward,1.331,.246,3.662,.136,"Seam")
+            m.box(p,inward,1.378,.275,3.657,.032,"Enamel")
+            for side in (-1,1):
+                m.box(p+inward*.639*side,inward,.083,.243,3.593,.072,"Inox")
+                m.box(p+axis*.072*side,inward,1.194,.044,3.604,.052,"Lamp")
     if key=="A":
         for i in range(-6,7):
             for j in (2.77,5.25):
                 p=p0+axis*(i*6.51)+inward*j
                 if inside(p,rings[0]):
-                    m.strip(p-axis*.614,p+axis*.614,.116,FLOOR+.006,"Stair trim")
+                    m.strip(p-axis*.614,p+axis*.614,.116,FLOOR+.006,"Slip strip")
+                    for t in (-.034,0,.034):
+                        q=p+inward*t
+                        m.strip(q-axis*.608,q+axis*.608,.012,FLOOR+.008,"Canopy rib")
     for x in (-2.92,2.92):
         entry.box(c+u*x+out*.1, u,.053,.12,2.978,.48,"Steel")
     entry.box(c+out*.135,u,6.12,.226,2.86,.57,"Frame")
@@ -286,6 +309,23 @@ def enclosure(m,room,plan,n):
     door,half=room["door"],room["clear"]*.5
     z=FLOOR+(n-1)*plan["pitch"]
     h=plan["pitch"]-.48
+    use=room["uses"][n-room["first"]]
+    if use.get("west")=="C103":
+        # This is a private staff amenity. No real users, personal items,
+        # or claimed equipment inventory. Opaque screens on every side.
+        for s in (-1,1):
+            f.box(s*w/2,-d/2,z,.15,d,h,"Plaster")
+            f.box(s*w/2,-d/2,z,.18,d,.162,"Stair trim")
+        f.box(0,-d,z,w,.154,h,"Plaster")
+        f.box(0,-d,z,w,.186,.162,"Stair trim")
+        for a,b in ((-w/2,door-half),(door+half,w/2)):
+            f.box((a+b)/2,0,z,b-a,.154,h,"Plaster")
+            f.box((a+b)/2,0,z,b-a,.18,.162,"Stair trim")
+        f.box(door,0,z+2.335,half*2,.184,h-2.335,"Plaster")
+        for s in (-1,1):
+            f.box(door+s*half,0,z,.092,.194,2.362,"Enamel")
+        f.box(door,0,z+2.324,half*2+.18,.19,.086,"Enamel")
+        return
     # Full-height solid end partitions and an internal wall with borrowed light.
     for side in (-1,1):
         f.box(side*w/2,-d*.5,z,.155,d,h,"Plaster")
@@ -313,8 +353,8 @@ def enclosure(m,room,plan,n):
     f.box(0,-d,z,w,.126,.96,"Plaster")
     f.box(0,-d,z+.94,w,.26,.093,"Stone")
     f.box(0,-d,z+h-.48,w,.13,.48,"Plaster")
-    use=room["uses"][n-room["first"]]
-    own_fittings=use.get("west") not in (None, "B208", "B301", "A509")
+    own_fittings=use.get("west") not in (None, "B301", "A509") or (
+        use.get("fixture")=="recordClass" and use.get("code")=="E305")
     columns=max(2,round(w/3.1))
     for j in range(columns+1):
         x=(j/columns-.5)*(w-.21)

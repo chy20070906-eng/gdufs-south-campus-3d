@@ -23,7 +23,7 @@ MODULES = {
         "visibility.js", "optics.js", "daylight.js", "markers.js", "stage.js", "route.mjs",
         "cycling.mjs", "bicycle.js", "foley.js", "labkit.mjs", "roommedia.js", "roomindex.mjs",
         "artkit.mjs", "crafts.js", "artbench.js", "libraryfoyer.js", "foyermirror.js",
-        "librarykit.mjs", "reader.js", "boxue.mjs", "joinery.js"
+        "librarykit.mjs", "reader.js", "boxue.mjs", "joinery.js", "foldgate.mjs"
     )},
 }
 INPUTS = {
@@ -48,6 +48,9 @@ QUICK_START = """广外三维校园 · 大学城校区（南校区）教学区
 按 L 搜「德馨楼 A403」去阶梯讲座厅，搜「拉坯」或「皮雕」，进房后按 Q 制作作品。
 可以导出 GLB。点「放入展厅」后，按 L 搜「一楼展厅」，进门按 R 近看。仅当次漫游保留。
 按 M 打开校园地图。点楼栋、道路、桥面或空地传送。两个地图都可选「步行前往」。
+点地图左上角「内院」可选八处中庭。E 看资料，Q 沿模型开口走回楼内。首层开口是占位。
+在「教学区西南门」按 Q 收展伸缩门。仅作本地演示，门岗和侧道不代表实地通行条件。
+按 L 搜「母婴室」去 C103，历史房号有报道，室内为占位。B208 和教学楼 E305 参考旧课堂照片。
 按方向键、推摇杆或按 Esc 可中止自动步行。E、F、G 临湖入口分别通往三个内院。
 按 E 开门、乘梯、操作秋千、坐下或起身。到 B 座打印店可以制作纪念地图。
 点地图「骑行」按 E 上车，W 前进、S 刹车、A D 转向、E 下车。骑行仅为模拟。

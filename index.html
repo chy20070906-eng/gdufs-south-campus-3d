@@ -153,6 +153,9 @@
     <div id="atlas-wrap">
       <canvas id="atlas" width="1440" height="1440" tabindex="0" aria-label="教学区传送地图。点楼栋、道路或空地，滚轮或双指缩放，拖动或方向键平移。"></canvas>
       <div id="atlas-labels"></div>
+      <select id="atlas-garden" aria-label="前往内院">
+        <option value="" disabled selected>内院</option>
+      </select>
       <span id="map-north">↑ N</span>
       <div id="atlas-tools" role="group" aria-label="地图缩放">
         <button type="button" id="atlas-in" aria-label="放大传送地图" title="放大"><svg><use href="#plus"/></svg></button>
@@ -233,6 +236,7 @@
     <p>立面参考<a href="https://news.gdufs.edu.cn/info/1002/94365.htm" target="_blank" rel="noopener">校方航拍</a>，楼名和过湖通道参考<a href="https://news.gdufs.edu.cn/info/1002/100045.htm" target="_blank" rel="noopener">校庆返校指引</a>。A、C 座有架空层。校方记录 B 座五层楼顶有四面墙钟。楼层地图的「有记录」只表示资料提及该房间、用途或建设项目。</p>
     <p>崇实楼参考<a href="https://etr.gdufs.edu.cn/info/1214/7267.htm" target="_blank" rel="noopener">校方实验室列表</a>和<a href="https://etr.gdufs.edu.cn/info/1214/7257.htm" target="_blank" rel="noopener">类型照片</a>。房间面积与容量按资料标示，座位数与具体陈设均为模拟。临湖外梯和平台参考<a href="https://hqc.gdufs.edu.cn/info/1029/1929.htm" target="_blank" rel="noopener">语心湖畔</a>。</p>
     <p>南馆按<a href="https://lib.gdufs.edu.cn/gybg/lczy.htm" target="_blank" rel="noopener">楼层索引</a>与<a href="https://lib.gdufs.edu.cn/info/1006/9898.htm" target="_blank" rel="noopener">2026 年服务区表</a>选取用途。门厅和报告厅参考校方照片，木雕、展品、读本与借阅流程为原创示意。</p>
+    <p>A 座临街面借鉴 B 座历史照片。D 座中庭参考<a href="https://news.gdufs.edu.cn/info/1002/943133.htm" target="_blank" rel="noopener">校方报道</a>。八个内院的首层开口、铺装和绿化为占位。西南门可在模型里按 Q 收展，现实门禁以学校规定为准。</p>
     <p>塔位、桥位、建筑高度、未见立面、门位、房间位置、设备与绿化均有推定。场景中的乘梯和骑行仅为模拟。底板不代表校界，请勿按模型实地导航。鸟瞰中点建筑、楼层地图中点 ↗ 可查资料。</p>
     <h3>开放与复用</h3>
     <p>原创代码采用 MIT 许可，原创模型美术采用 CC BY 4.0。保留 OSM 署名及数据许可。参考照片和第三方底图未收入项目。</p>
@@ -247,7 +251,7 @@
     <p><b>找房间与外梯</b>　按 L 搜 E508，进演播厅按 Q 切换布景，按 R 换机位，拖动环顾，按 E 返回。搜「湖岸」选 1F 走外梯，上楼后按 Q 沿外廊走进楼内。遇到同号房间，先看楼名。点 ↗ 查看资料。</p>
     <p><b>图书馆</b>　按 L 搜「凤凰台」「多功能报告厅」或「研习舱」。在总服务台按 E 选书，去书架开门、走进后按 Q 取书。B 翻阅，一楼自助机可模拟借还。</p>
     <p><b>艺术楼工作室</b>　按 L 搜「拉坯」或「皮雕」，进屋按 Q 制作。可导出 GLB 或放在一楼展厅，进展厅按 R 近看。刷新后恢复样品。</p>
-    <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。E、F、G 可穿向内院。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
+    <p><b>点地图传送</b>　按 M 选楼栋、道路、桥面或地标。滚轮或双指缩放，放大后拖动。左上角可选 8 个内院，Q 步行回楼内。两张地图都可勾选步行，按移动键或 Esc 取消。右下回转箭头返回入口。</p>
     <p><b>转身与行走</b>　WASD 移动，Shift 快走。拖动转头，双击尝试锁定鼠标，Esc 解除。F 面向入口、楼梯或房门。手机左下摇杆行走，滑动转头，轻触相应按钮互动。</p>
     <p><b>骑行与拍照</b>　地图点「骑行」再按 E，W 前进、S 刹车、A D 转向，按 E 下车。T 切换光照，H 隐藏界面，P 保存照片。室内和通行路线均为示意，不能用于实地导航。</p>
   </dialog>

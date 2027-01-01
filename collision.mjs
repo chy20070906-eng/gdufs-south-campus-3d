@@ -40,6 +40,7 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
   });
   const doors = new Map((ground?walk.doors:[]).map(d => [d.id, { ...d, active: !d.open }]));
   const roomDoors = new Map();
+  const gate={active:true};
   const galleries=Array.from(plans.values()).filter(p=>p.gallery).map(p=>({
     id:p.id, gallery:p.gallery,deck:p.gallery.floors.find(f=>f.n===floor),
     flights:p.gallery.stairs.filter(c=>floor>=c.low && floor<=c.high),
@@ -165,13 +166,14 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
   for (const building of buildings) {
     const door=doors.get(building.id);
     const passages=(ground ? walk.arcades || [] : []).filter(r=>r.id===building.id);
+    const gardens=(ground ? walk.gardens || [] : []).filter(r=>r.id===building.id);
     const outer=passages.map(r=>({...r.outer,width:r.width}));
     const gallery=plans.get(building.id)?.gallery;
     if (gallery && !ground) outer.push(gallery.gate);
     const joins=shared.filter(([id])=>id===building.id).map(([,edge])=>edge);
     if (!door?.open) wall(building.outer,WALL,door,null,outer,joins);
     for (const [index,hole] of (building.holes ?? []).entries()) {
-      const route=passages.find(r=>r.ring===index);
+      const route=passages.find(r=>r.ring===index) || gardens.find(r=>r.ring===index);
       if (!route) solid(hole, WALL);
       else {
         wall(hole,WALL,null,null,[{...route.inner,width:route.width}]);
@@ -232,8 +234,11 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     }
   }
   if (ground) {
+    const grille=walk.landmarks?.southwest?.grille;
+    if(grille)segment(grille.from,grille.to,PLAYER+.362,gate);
     for (const {ring} of walk.front?.blocks ?? []) solid(ring,PLAYER);
     for (const ring of walk.landmarks?.blocks ?? []) solid(ring,PLAYER);
+    for (const yard of walk.gardens ?? []) for (const ring of yard.blocks) solid(ring,PLAYER);
     if (walk.swing) solid(walk.swing.ring,PLAYER);
     for (const {center,radius} of walk.posts ?? []) segment(center,center,PLAYER+radius);
     for (const tree of walk.trees) segment(tree, tree, PLAYER+.35, trees);
@@ -331,5 +336,8 @@ export function createCollision(features, walk, obstacles = [], floor = 1) {
     trees.active = enabled;
   }
 
-  return { canStand, move, sightline, setDoor, setRoom, setTrees, insideBuilding, courtyard, onBridge, heightAt, exteriorAt };
+  function setGate(open) {
+    gate.active=!open;
+  }
+  return { canStand, move, sightline, setDoor, setRoom, setTrees, setGate, insideBuilding, courtyard, onBridge, heightAt, exteriorAt };
 }

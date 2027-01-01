@@ -171,6 +171,107 @@ def classroom(f, h, levels, pitch, mat, blue=False, compact=False):
                     f.panel(x+side*glass_width/2,.15,z+1.05,.095,height,"Stone")
 
 
+def south_face(f,h,levels,pitch):
+    """A's street wall. Details use the B photo as a visual analogue.
+
+    Recesses, front glazing plane, metal sunshades and the ventilating
+    sash are individual parts. Keep the underside of the pilotis clear.
+    The repeating module is tied to the existing interior grid, not a survey.
+    """
+    n=max(1,round((f.w-.85)/5.95))
+    step=(f.w-.85)/n
+    # Blue-grey spandrels of the lower storeys sit between tiled piers.
+    for i in range(1,levels):
+        z=i*pitch
+        top=i==levels-1
+        count=n*2 if top else n
+        span=step*.5 if top else step
+        sill=z+(1.07 if top else 1.126)
+        height=2.219 if top else 2.046
+        width=span*(.539 if top else .867)
+        # Horizontal return at the top of the recessed glazing.
+        f.box(0,.151,z+3.291,f.w-.42,.538,.643,"Tiles 95" if top else "Cornice")
+        if top:
+            f.box(0,.187,z-.342,f.w-.42,.619,1.43,"Tiles 95")
+            f.box(0,.182,z+3.61,f.w-.42,.636,h-z-3.123,"Tiles 95")
+        for j in range(count):
+            x=(j+.5-count/2)*span
+            code=j*23+i*39
+            u=width*.5
+            for s in (-1,1):
+                # White vertical reveal and graphite rubber stops.
+                f.box(x+s*(u+.075),.318,sill-.044,.15,.517,height+.127,"Tiles 95")
+                f.box(x+s*(u-.028),.164,sill,.063,.16,height,"Aluminium")
+                f.panel(x+s*(u-.078),.201,sill,.04,height,"Recess")
+            if top:
+                for s in (-1,1):
+                    fw=(span-width-.297)*.5
+                    f.box(x+s*(span-fw)*.5,.189,sill-.016,fw-.009,.632,height+.049,"Tiles 95")
+            else:
+                # Six powder-coated rails, open at the top and bottom, with
+                # narrower supports under each condenser. No printed brands.
+                f.box(x,.13,z-.234,span-.328,.496,1.25,"Sheet steel")
+                f.panel(x,.387,z+.162,width,.869,"Rail")
+                for k in range(6):
+                    f.box(x,.484,z+.196+k*.147,width+.092,.197,.079,"Louvre")
+                    f.panel(x,.586,z+.245+k*.147,width+.076,.031,"Aluminium")
+                for s in (-1,1):
+                    f.box(x+s*(u-.166),.424,z+.162,.05,.113,.884,"Rail")
+                if j%3==1 or (j+i)%7==0:
+                    air_unit(f,x+width*.283,.621,z+.202)
+            # Cast stone drip edge, shadow line and underside of the head.
+            f.box(x,.337,sill-.118,width+.296,.677,.127,"Stone")
+            f.box(x,.423,sill-.012,width+.289,.561,.039,"Cap")
+            f.box(x,.271,sill+height,width+.284,.551,.12,"Lintel")
+            f.box(x,.431,sill+height+.069,width+.314,.692,.107,"Tiles 95")
+            f.box(x,.714,sill+height+.057,width+.295,.073,.064,"Soffit")
+            f.panel(x,.096,sill,width,height,"Arcade sash")
+            if code%5!=0:
+                for q,s in enumerate((-1,1)):
+                    w=width*(.087+.063*((code+q*2)%5))
+                    dx=x+s*(width-w)*.5
+                    f.panel(dx,.108,sill+.021,w,height*.724,"Voile")
+                    for k in range(3):
+                        f.panel(dx+(k-1)*w*.262,.114,sill+.021,.018,height*.724,"Lintel")
+            c=2 if top else 5
+            sep=width/c
+            for k in range(1,c):
+                f.box(x+(k-c*.5)*sep,.164,sill,.061,.113,height,"Aluminium")
+                f.panel(x+(k-c*.5)*sep-.024,.224,sill,.017,height,"Enamel")
+            f.box(x,.164,sill+height*.718,width,.131,.079,"Aluminium")
+            f.box(x,.147,sill+.029,width,.174,.072,"Aluminium")
+            f.panel(x,.145,sill+height-.102,width,.108,"Recess")
+            # A few awning lights left ajar. Pitch is a rendering choice.
+            if code%3==0:
+                width2=sep-.065
+                px=x+((code%7)%c+.5-c*.5)*sep
+                y=sill+height-.066
+                a=f.at(px-width2/2,.407,y-.412)
+                b=f.at(px+width2/2,.407,y-.412)
+                top0=f.at(px-width2/2,.237,y)
+                top1=f.at(px+width2/2,.237,y)
+                f.m.add([a,b,top1,top0],[(0,1,2,3)],"Reflect")
+                f.box(px,.409,y-.463,width2,.059,.053,"Steel")
+                for s in (-1,1):
+                    x0=px+s*(width2*.5-.019)
+                    v=Face(f.m,f.at(x0,.322-1),f.at(x0,.322+1))
+                    v.angle(.084,0,y-.439,-.169,.446,.04,.042,"Steel")
+    for j in range(n+1):
+        x=(j-n*.5)*step
+        f.box(x,.286,SLAB,.49,.621,(levels-1)*pitch-SLAB-.25,
+              "Tiles 95" if j%4==0 else "Sheet steel")
+        for s in (-1,1):
+            f.box(x+s*.206,.608,SLAB,.061,.051,(levels-1)*pitch-SLAB-.29,"Aluminium")
+        if j%4==2:
+            pipe=(levels-1)*pitch-.135
+            f.column(x,.712,SLAB,.064,pipe-SLAB,"Enamel",10)
+            for k in range(1,levels-1):
+                for y in (.15,2.342):
+                    f.column(x,.712,k*pitch+y,.075,.076,"Steel",10)
+                    f.box(x,.608,k*pitch+y,.161,.21,.058,"Aluminium")
+            f.box(x,.632,SLAB,.17,.235,.148,"Enamel")
+
+
 def blinds(f,x,d,z,w,h,code):
     """Asymmetric pale curtains behind selected window panels."""
     if code%5 in (0,3):
@@ -1010,7 +1111,7 @@ def facade_layers(f, roof, key, r, i, h, pitch, levels, base):
     elif key=="teaching" and i==16:
         flag_front(f,h)
     elif key=="A" and i==2:
-        classroom(f,h,levels,pitch,base,True)
+        south_face(f,h,levels,pitch)
         # Mark the ends of the long wall next to the open ground storey.
         for s in (-1,1):
             x=s*(f.w/2-.27)

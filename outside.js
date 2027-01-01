@@ -23,6 +23,17 @@ export const viewpoints = {
   copy: {title:'B 座打印店', point:[-76,-115.1], aim:[-63.6,-115.18], pitch:.023},
   terrace: {title:'湖畔亲水台', point:[17.14,149.45], aim:[35.5,101], pitch:-.045},
 };
+// Named internal views are inside the OSM holes. They can also be reached
+// through the lobby at ground level. The lab names are orientation aids.
+export function gardenViews(walk) {
+  const entries=(walk.gardens||[]).map(({key,title,point,aim})=>
+    [key,{title,point,aim,pitch:.104,garden:true}]);
+  for (const {side,inner,planters} of walk.arcades||[]) {
+    entries.push(['garden-'+side,{title:'博学楼 '+side+' 座内院',point:localPoint(inner,0,5),
+      aim:planters[1],pitch:.113,garden:true}]);
+  }
+  return Object.fromEntries(entries);
+}
 export function approach(door) {
   const distance = {A:30.5,lab:20.8,art:18,b8:10,library:22,hall:23,B:21.25}[door.id] ?? 15.5;
   return localPoint(door,0,distance);

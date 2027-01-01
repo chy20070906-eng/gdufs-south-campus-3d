@@ -123,7 +123,15 @@ export function journey(actor,walk,origin,destination) {
     ...(p.gallery?.stairs||[]).map(c=>({...c,first:c.low,last:c.high}))]);
   const target=destination.point;
   const end=destination.level;
-  const from=actor.siteAt(origin),to=destination.plan;
+  // An OSM courtyard is outdoors for light, map and room detection. A trip
+  // still needs to enter its enclosing building, including opening the
+  // entrance door. Resolve both ends symmetrically, even for a map click.
+  const world=actor.floorWorld(1);
+  const inCourt=actor.level===1 && world.courtyard(...origin);
+  const outCourt=end===1 && world.courtyard(...target);
+  const planAt=(p,court)=>walk.storeys.find(b=>b.id===(court?.id || world.insideBuilding(...p)));
+  const from=actor.siteAt(origin) || (inCourt?planAt(origin,inCourt):undefined);
+  const to=destination.plan || (end===1?planAt(target,outCourt):undefined);
   let pos=origin,level=actor.level;
   const steps=[];
   const emit=(q,extra={})=>{
@@ -158,14 +166,25 @@ export function journey(actor,walk,origin,destination) {
     }
     return false;
   }
-  function pass(plan,inward) {
-    const door=doors.get(plan.id);
+  function pass(door,inward) {
     const point=s=>door.center.map((v,i)=>v+door.out[i]*s);
     const side=inward?1:-1;
     if (!walkTo(point(side*1.31))) return false;
     // The main entrance span was split at this exact centre in collision.mjs.
     emit(point(-side*1.31),{door:door.open?undefined:door.id});
     return true;
+  }
+  function entrances(plan,court) {
+    if (!plan) return [null];
+    const all=[doors.get(plan.id)];
+    if (court?.outer) {
+      // The lakeside arcade is convenient from a bridge. From the central
+      // court going out via the main entrance can save a trip around a wing.
+      all.push({...court.outer,open:true});
+      const cost=d=>distance(origin,d.center)+distance(d.center,target);
+      all.sort((a,b)=>cost(a)-cost(b));
+    }
+    return all;
   }
   if (from===to || (from?.id && from.id===to?.id)) {
     if (!climb(from,end,target) || !walkTo(target)) return;
@@ -175,9 +194,16 @@ export function journey(actor,walk,origin,destination) {
     if (linked && end>1) {
       if (!climb(from,end,target) || !walkTo(target)) return;
     } else {
-      if (from && (!climb(from,1,doors.get(from.id).center) || !pass(from,false))) return;
-      if (to && (!pass(to,true) || !climb(to,end,target))) return;
-      if (!walkTo(target)) return;
+      // Rebuild only an incomplete plan. No doors have been operated yet.
+      for (const exit of entrances(from,inCourt)) for (const entry of entrances(to,outCourt)) {
+        pos=origin;
+        level=actor.level;
+        steps.length=0;
+        if (exit && (!climb(from,1,exit.center) || !pass(exit,false))) continue;
+        if (entry && (!pass(entry,true) || !climb(to,end,target))) continue;
+        if (walkTo(target)) return {steps,level,goal:destination};
+      }
+      return;
     }
   }
   return {steps,level,goal:destination};

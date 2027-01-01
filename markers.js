@@ -22,17 +22,21 @@ function noticeCase(root,frame) {
     board.add(m);
   }
   for (const s of [-1,1]) {
-    sheet(0,2.46,s*(s>0?.151:.115),6.11,.243,(g,c)=>{
-      g.fillStyle='#8d9ca1';g.fillRect(0,0,1024,c.height);
-      g.fillStyle='#802e23';g.font='bold 32px system-ui';g.textAlign='center';
-      g.fillText('宣　　 传　　 栏',512,20);
+    sheet(0,2.464,s*(s>0?.151:.127),6.11,.262,(g,c)=>{
+      const metal=g.createLinearGradient(0,0,989,27);
+      for(const [t,tint] of [[0,'#9eaaa6'],[.24,'#d4d9cc'],[.53,'#9caaa8'],[.64,'#bec2b6'],[.82,'#979f98'],[1,'#dee4e0']])
+        metal.addColorStop(t,tint);
+      g.fillStyle=metal;g.fillRect(0,0,1024,c.height);
+      g.fillStyle='#8e281e';g.font='bold 34px system-ui';g.textAlign='center';
+      g.shadowColor='#63231e77';g.shadowBlur=1;g.shadowOffsetY=2;
+      [...'宣传栏'].forEach((letter,i)=>g.fillText(letter,512+(i-1)*202,22));
     });
     for (const j of [-1,1]) {
       const left=s*j<0;
-      sheet(j*1.47,1.602,s*(s===1?.153:.158),2.747,1.272,(g,c)=>{
-        g.fillStyle=left?'#9b3f32':'#104f4c';
+      sheet(j*1.47,1.602,s*.152,2.747,1.272,(g,c)=>{
+        g.fillStyle=s===1?(left?'#a31f16':'#be3420'):(left?'#9b3f32':'#104f4c');
         g.fillRect(0,0,1024,c.height);
-        g.fillStyle=left?'#ca7250':'#23716a';
+        g.fillStyle=s===1?'#de5d33':left?'#ca7250':'#23716a';
         for(let i=0;i<26;i++){
           const v=Math.sin(i*.398)*92;
           g.fillRect(i*43,375+v,32,235);

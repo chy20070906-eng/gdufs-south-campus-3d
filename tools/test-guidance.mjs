@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {layout} from './props.mjs';
 import {createTraveller} from '../levels.mjs';
 import {roomObstacles} from '../roomkit.mjs';
-import {approach,viewpoints} from '../outside.js';
+import {approach,viewpoints,gardenViews} from '../outside.js';
 import {at,distance,venueStops} from '../space.mjs';
 import {journey,landing} from '../route.mjs';
 
@@ -53,6 +53,15 @@ for (const plan of plans.values()) {
   run('Campus A to '+id,1,start('A'),{level:1,point:from});
 }
 for(const [key,{point}] of Object.entries(viewpoints)) run(key,1,start('A'),{level:1,point});
+for (const [key,{point}] of Object.entries(gardenViews(walk))) {
+  const yard=actor.floorWorld(1).courtyard(...point);
+  assert.equal(yard?.key || 'garden-'+yard?.side,key);
+  const {center,out}=yard.inner;
+  const lobby=center.map((x,i)=>x-2.52*out[i]);
+  run('Garden from A '+key,1,start('A'),{level:1,point});
+  run('Inside '+key,1,point,{level:1,point:lobby});
+  run('Exit '+key,1,point,{level:1,point:start(yard.id)});
+}
 for(const links of Object.values(walk.links)) {
   const [p,q]=links.map(([id])=>plans.get(id));
   run('bridge '+p.id+q.id,2,at(p.cores[0],-1,-1.27),

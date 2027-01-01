@@ -107,14 +107,15 @@ for (const enabled of [true, false, true]) {
   for (const {center} of walk.posts) assert.ok(!campus.canStand(...center));
 }
 
-// Closed rooms must retain the player even after long oblique movements.
+// A closed building retains the walker within its own perimeter, including
+// its walkable open-air courtyard, even after long oblique movements.
 for (const { id, center, out } of walk.doors.filter(d=>!d.open && d.id!=='teaching')) {
   let p = center.map((c, i) => c - 2 * out[i]);
   for (let i = 0; i < 65; i++) {
     const a = 2.4 * i;
     p = campus.move(...p, 17 * Math.cos(a), 17 * Math.sin(a));
     assert.ok(campus.canStand(...p), id);
-    assert.equal(campus.insideBuilding(...p), id);
+    assert.equal(campus.insideBuilding(...p) ?? campus.courtyard(...p)?.id, id);
   }
 }
 

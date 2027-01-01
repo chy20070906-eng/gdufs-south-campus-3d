@@ -90,7 +90,7 @@ def check(browser,url,phone,captures):
         if code=="D102":
             assert search("国际组织会议室",1).get_attribute("data-dest")==room
         row=search(query,1)
-        assert row.get_attribute("data-site")==code[0]
+        assert row.get_attribute("data-site")==("teaching" if room.startswith("teaching") else code[0])
         assert row.get_attribute("data-floor")==code[1]
         assert row.get_attribute("data-dest")==room
         if code=="B109":
@@ -128,7 +128,10 @@ def check(browser,url,phone,captures):
         visit("C201 报告厅","CR0","C201","开始讲座","结束讲座",True)
         visit("国际组织实验室","DR3","D102","开始圆桌会议","结束圆桌会议",True)
         visit("博学楼 B403","BR1","B403","点亮会议屏","关闭会议屏",True)
+        visit("母婴室","CR3","C103","点亮台灯","关闭台灯")
         if not phone:
+            visit("博学楼 B208","BR0","B208","打开投影","关闭投影",True)
+            visit("博学楼 E305","teachingE305","E305","开启授课预览","结束授课预览",True)
             visit("博学楼 B306","BR1","B306","打开投影","关闭投影")
             visit("D312 课室","DR0","D312","点亮教学屏","关闭教学屏",True)
             visit("博学楼 D506","DR2","D506","点亮会议屏","关闭会议屏",True)

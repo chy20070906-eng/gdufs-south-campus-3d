@@ -3,11 +3,13 @@
 import assert from 'node:assert/strict';
 import { layout } from './props.mjs';
 import { createCollision } from '../collision.mjs';
-import { viewpoints } from '../outside.js';
+import { viewpoints, gardenViews, localPoint } from '../outside.js';
+import {roomObstacles} from '../roomkit.mjs';
 import { fullView, mapPoint, worldPoint, frameMap } from '../minimap.js';
 
 const {features,walk,inside,outside} = layout();
 const campus = createCollision(features,walk,[...inside.obstacles,...outside.obstacles]);
+const upstairs=createCollision(features,walk,roomObstacles(walk,2),2);
 const centre=[.5,.5];
 for (const anchor of [centre,[0,0],[1,1],[.2,.7],mapPoint(fullView,112,25)]) {
   const point=worldPoint(fullView,...anchor);
@@ -43,6 +45,31 @@ for (const [name,{point,aim,pitch}] of Object.entries(viewpoints)) {
   assert.ok(Math.hypot(aim[0]-x,aim[1]-y)>10 && Math.abs(pitch)<1,name);
   const side = name.startsWith('wing') ? name.slice(-1) : name==='facade' ? 'F' : undefined;
   assert.equal(campus.onBridge(x,y)?.side,side,name);
+}
+const gardens=gardenViews(walk);
+assert.equal(Object.keys(gardens).length,8);
+for (const [key,{point}] of Object.entries(gardens)) {
+  checkPoint(point);
+  const yard=campus.courtyard(...point);
+  assert.equal(yard.key || 'garden-'+yard.side,key);
+  assert.ok(yard.placeholder.includes('占位'));
+  assert.ok(campus.canStand(...point) && !upstairs.canStand(...point));
+  for (const s of [-1.34,0,1.34]) {
+    const p=localPoint(yard.inner,s,-1.35),q=localPoint(yard.inner,s,1.35);
+    assert.equal(campus.insideBuilding(...p),yard.id);
+    assert.equal(campus.insideBuilding(...q),null);
+    assert.ok(campus.sightline(p,q) && !upstairs.canStand(...q),key);
+    assert.equal(campus.courtyard(...q),yard);
+  }
+  if (!yard.blocks) continue;
+  for (const ring of yard.blocks) {
+    const center=ring[0].map((x,i)=>(x+ring[2][i])*.5);
+    assert.ok(!campus.canStand(...center));
+  }
+  for (const tree of yard.planting) {
+    assert.ok(!campus.canStand(...tree.point));
+    assert.equal(campus.courtyard(...tree.point),yard);
+  }
 }
 for (const {side,a,b} of walk.bridges) {
   for (const t of [.25,.5,.75]) {

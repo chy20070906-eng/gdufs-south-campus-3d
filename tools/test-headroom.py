@@ -82,6 +82,18 @@ def probes(plan):
 def verify():
     walk=json.loads((ROOT/"data/walk.json").read_text(encoding="utf8"))
     samples=[p for plan in walk["storeys"] for p in probes(plan)]
+    # Check across all physical inner archways. The lobby floor is at .08
+    # and the outdoor pavers start at .059 with a flush threshold between.
+    for r in walk["gardens"]+walk["arcades"]:
+        door=r["inner"]
+        x,y=door["center"]
+        u,v=door["out"]
+        for side in (-1.37,0,1.37):
+            for i in range(-12,13):
+                t=i*.12
+                samples.append((r.get("title",r.get("side")),1,
+                                x+t*u-side*v,y+t*v+side*u,
+                                .08 if t<-.25 else .067))
     # Spatially index the probes, not the triangles. A long slab or beam can
     # cover multiple floors or a whole courtyard without being subdivided.
     buckets=defaultdict(list)
@@ -95,7 +107,7 @@ def verify():
         name=node["name"]
         for (a,b,h),(c,d,j),(e,f,k) in triangles(doc,buf,node):
             den=(c-a)*(f-b)-(d-b)*(e-a)
-            if abs(den)<1e-9 or max(h,j,k)<.065:
+            if abs(den)<1e-9 or max(h,j,k)<.045:
                 continue
             u,v=floor(min(a,c,e)/step),floor(min(b,d,f)/step)
             for sx in range(u,floor(max(a,c,e)/step)+1):

@@ -170,6 +170,11 @@ kbd { display:inline-block; border-radius:5px; padding:3px 6px; font:600 12px/1.
 #atlas-wrap { touch-action:none; user-select:none; -webkit-user-select:none }
 #atlas { inset:0; width:100%; height:100%; cursor:crosshair; display:block }
 #atlas:focus-visible { outline:3px solid #45a68e; outline-offset:-3px }
+#atlas-garden { position:absolute; left:9px; top:9px; max-width:78px; height:34px;
+  border:1px solid #cbdcd2; border-radius:9px; padding:0 7px; color:#155348;
+  background:#fffffff5; box-shadow:0 1px 6px #234d391a; font:650 13px system-ui;
+  cursor:pointer; touch-action:manipulation }
+#atlas-garden:focus-visible { outline:3px solid #45a68e }
 #atlas-wrap.dragging #atlas { cursor:grabbing }
 #atlas-tools { position:absolute; display:flex; flex-direction:column; background:#fffffff5; border:1px solid #d5e1da; border-radius:12px; padding:2px; right:9px; bottom:9px; color:var(--pine); box-shadow:0 2px 8px #2d493915 }
 #atlas-tools button { width:36px; height:36px; font-size:12px; font-weight:650; touch-action:manipulation }

@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from geometry import (ROOT, DATA, CREDIT, FEATURES, ENTRANCE, POSTS, STEPS, TAU, Z, FLOOR, CEILING, SLAB,
-                      arcade_plan, OPEN_WIDTH, OPEN_GROUND, ENTRY_SHIFT,
+                      arcade_plan, OPEN_GROUND, ENTRY_SHIFT,
                       HEAD, DOOR_WIDTH, WIDTHS, PITCH, BANDS, LISTED, ROAD_WIDTH, Mesh, collection,
                       edges, loop, normal, entrance, inside)
 import grounds
@@ -21,6 +21,7 @@ import landmarks
 import auditoria
 import library
 import bicycles
+import gardens
 from floorplan import plan_for, LINKS
 from architecture import facade_layers, architectural_roof, end_wall, clock, lab_front, Face
 
@@ -30,6 +31,8 @@ PALETTE = {
     "Porcelain": "f4eee0", "Brick": "c2694d", "Ochre": "e69c64",
     "Aluminium": "b9c7cc", "Steel": "70838b", "Rail": "416579",
     "Teal glass": "476879", "Dark glass": "243e4d", "Reflect": "7899aa",
+    "Arcade sash":"4b6978","Voile":"b2b2a9","Cornice":"d6cec2","Sheet steel":"748e9e",
+    "Lintel":"9b9890","Tiles 95":"f1ebdf","Soffit":"c4beaf","Louvre":"526f80",
     "Powder blue": "8ba4ba", "Tile": "e6e1d5", "Recess": "4f5557", "Curtain": "cad6d3",
     "Ash": "dedcd6", "Granite": "cd9889", "Sandstone": "d9b194",
     "Burnt sienna": "ab543a", "Stone": "b3b2a8", "Cap": "dbd9cc",
@@ -39,6 +42,7 @@ PALETTE = {
     "Soil": "594537", "Grass": "6b934b", "Shrub": "4c7237", "Boxwood": "799646",
     "Library red": "bc5645", "Roof": "e1ded1", "Rim": "fffaf0",
     "Glass": "477185", "Sky": "84a9b4", "Shade": "395769", "Trim": "acbfc1",
+    "Turf":"78984c","Palm scar":"837469","Palm bark":"705744",
     "Ground": "92ac70", "Base": "f6f4ea", "Edge": "b2c9ae", "Gravel": "c6bcaa",
     "Paving": "f6f0e2", "Asphalt": "7d878b", "Stripe": "f6f4df",
     "Water": "518b82", "Ripple": "91b6a0", "Bank": "a8a58b",
@@ -52,6 +56,10 @@ PALETTE = {
     "Terrazzo": "ddd9cb", "Ceiling": "f6f4ef", "Handrail": "5c453a",
     "Caution": "dfa433", "Stair trim": "585e65", "Cream tile": "f2ebdd",
     "Ochre tile": "d99460", "Rose granite": "bc837d", "Shadow glass": "243847",
+    "Arcade floor": "e4ddcd", "Slip strip": "a19a8c",
+    "Canopy glass": "96c4c2", "Inox": "abbabc", "Barrel": "d6d4c1",
+    "Brick paver": "ad7667", "Coursing": "d5c1a7", "Blue road": "99dce8",
+    "Canopy rib": "787f80", "Sunlit tile": "fffbf0", "Joint": "a29a88",
     "Hall stone": "ce9184", "Silver zinc": "c6ced6", "Art tile": "c18070",
     "Mirror": "577992", "Enamel": "e2e6e7", "Jade": "376450",
     "Fired brick": "953f2d", "Scarlet": "de2910", "Gold": "ffde00",
@@ -79,12 +87,12 @@ def setup():
         rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
         mat.diffuse_color = tuple(((c + .055) / 1.055) ** 2.4 for c in rgb) + (1,)
         mat.roughness = .88
-        if name in ("Lobby glass", "Lamp"):
+        if name in ("Lobby glass", "Canopy glass", "Lamp"):
             mat.use_nodes = True
             sockets = mat.node_tree.nodes.get("Principled BSDF").inputs
             sockets["Base Color"].default_value = mat.diffuse_color
-            if name == "Lobby glass":
-                sockets["Alpha"].default_value = .24
+            if name in ("Lobby glass", "Canopy glass"):
+                sockets["Alpha"].default_value = .24 if name=="Lobby glass" else .58
                 sockets["Roughness"].default_value = .28
                 mat.surface_render_method = 'BLENDED'
             else:
@@ -101,7 +109,7 @@ def setup():
             region.view_distance = 635
 
 
-def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans, details):
+def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans, details, yards):
     def xy(v):
         return [round(v.x, 7), round(v.y, 7)]
 
@@ -121,7 +129,7 @@ def write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, p
             "placeholder": "室内、门位、楼梯、连廊通行、桥位、广场、绿化及底板边界为演示占位，不可用于实地导航。",
             "storeys":plans, "links":LINKS, "landmarks":details,
             "doors": doors, "bridges": bridges, "plazas": plazas, "posts": POSTS,
-            "inferredCourts": courts, "front":front, "arcades":arcades, "swing":swing,
+            "inferredCourts": courts, "front":front, "arcades":arcades, "gardens":yards, "swing":swing,
             "boundary": list(map(xy, outline)), "trees": [xy(p) for p,r in trees],
             "treeRadii": [round(r,3) for p,r in trees]}
     (ROOT / "data/walk.json").write_text(
@@ -222,8 +230,7 @@ def lobby(group, f, rings, base, arcades, plan):
     c, out = entrance(key)
     u = -normal(out)
     floor, walls, entry = Mesh(), Mesh(), Mesh()
-    floor.prism(rings, .005, FLOOR, "Travertine")
-    tile_and_light(walls, rings+interiors.voids(plan), c, u, out, plan["pitch"])
+    floor.prism(rings, .005, FLOOR, "Arcade floor" if key in OPEN_GROUND else "Travertine")
     if key in OPEN_GROUND:
         interiors.pilotis(walls,entry,key,c,u,out,rings,plan)
         note = "博学楼架空层 · 开敞范围、柱距、梁与灯位均为推定占位"
@@ -231,22 +238,26 @@ def lobby(group, f, rings, base, arcades, plan):
         walls.object(group,"架空层柱网与梁",f,note)
         entry.object(group,"架空层导牌",f,note)
         return
+    tile_and_light(walls, rings+interiors.voids(plan), c, u, out, plan["pitch"])
     openings={}
     for route in arcades:
-        for ring,part in ((0,route["outer"]),(route["ring"]+1,route["inner"])):
-            openings[(ring,part["edge"])]=loop([part["center"]])[0]
+        parts=[(route["ring"]+1,route["inner"])]
+        if "outer" in route:
+            parts.append((0,route["outer"]))
+        for ring,part in parts:
+            openings[(ring,part["edge"])]=loop([part["center"]])[0],route["width"]
     for r, poly in enumerate(rings):
         for i, (a,b) in enumerate(edges(poly)):
             walls.box(a, (b-a).normalized(), .42, .44, 0, SLAB, "Plaster")
             if (r,i) in openings:
-                mid=openings[(r,i)]
+                mid,width=openings[(r,i)]
                 axis=(b-a).normalized()
-                offset=axis*(OPEN_WIDTH/2+.28)
+                offset=axis*(width/2+.28)
                 lobby_wall(walls,a,mid-offset,base)
                 lobby_wall(walls,mid+offset,b,base)
                 for sign in (-1,1):
                     walls.box(mid+offset*sign,axis,.56,.56,0,SLAB,"Tile")
-                walls.box(mid,axis,OPEN_WIDTH,.54,3.48,.32,"Tile")
+                walls.box(mid,axis,width,.54,3.48,.32,"Tile")
             elif r == 0 and end_wall(key,i):
                 walls.box((a+b)*.5,(b-a).normalized(),(b-a).length,.36,0,SLAB,base)
             elif r == 0 and i == ENTRANCE[key]:
@@ -261,7 +272,7 @@ def lobby(group, f, rings, base, arcades, plan):
         mesh.object(group, part, f, note)
 
 
-def building(f, rings, arcades):
+def building(f, rings, arcades, yards):
     key = f["id"]
     group = collection(key + " · " + f["name"] + " · 外观研究与细节占位")
     body, facade, roof, apron = Mesh(), Mesh(), Mesh(), Mesh()
@@ -275,7 +286,7 @@ def building(f, rings, arcades):
     interiors.add_levels(group,f,plan,rings)
     auditoria.build(group,f,plan)
     library.lobby(group,f,plan)
-    lobby(group, f, rings, base, arcades,plan)
+    lobby(group, f, rings, base, arcades+yards,plan)
     terrace=plan.get("terrace")
     profile=[loop(terrace["upper"])]+rings[1:] if terrace else rings
     roof.prism(profile, h, h+.38, "Rim", "Roof")
@@ -322,6 +333,8 @@ def building(f, rings, arcades):
         mesh.object(group, part, f, note)
     if key == "B":
         clock(group,f,rings[0])
+    for yard in yards:
+        gardens.create(group,f,rings,yard)
     for passage in arcades:
         grounds.covered_walk(group,f,rings,passage)
     if key in STEPS:
@@ -519,6 +532,12 @@ def landscape(group, outline, polygons, lines, special):
         for _ in range(RNG.randrange(2,7)):
             p = center+Vector((RNG.gauss(0, 11), RNG.gauss(0, 11), 0))
             plant(p, RNG.uniform(2.85, 5.85))
+    # Keep two open views up the A frontage. The outer foliage is an
+    # inferred continuation of campus shade planting, not surveyed tree data.
+    anchor,out=entrance("A")
+    for offset,depth,r in ((-27.65,22.8,5.81),(-16.18,20.4,4.32),
+                           (29.28,19.02,5.29),(17.06,21.16,5.15)):
+        special.append((anchor-normal(out)*offset+out*depth,r))
     trees.extend(special)
     for p,r in trees:
         timber(m,p,r)
@@ -582,6 +601,7 @@ def main():
     polygons, lines, plans = [], [], []
     courts=[grounds.library_court()]
     arcades=arcade_plan()
+    yards=gardens.plan()
     for f in FEATURES.values():
         if f["kind"] == "road":
             road(roads, f)
@@ -594,7 +614,8 @@ def main():
                 rings.append(loop(court["ring"]))
         polygons.append(rings[0])
         if f["kind"] == "building":
-            plans.append(building(f, rings, [a for a in arcades if a["id"]==f["id"]]))
+            plans.append(building(f,rings,[a for a in arcades if a["id"]==f["id"]],
+                                  [r for r in yards if r["id"]==f["id"]]))
         elif f["kind"] == "bridge":
             bridge(crossings, f, rings)
         else:
@@ -618,8 +639,9 @@ def main():
         v=normal((b-a).normalized())*7.5
         reserve.append([a+v,b+v,b-v,a-v])
     planted = grounds.garden_trees(arcades,front) + grounds.lab_garden(site,bridges)
+    planted.extend((loop([p["point"]])[0],p["radius"]) for r in yards for p in r["planting"])
     trees = landscape(site, outline, polygons+reserve, lines, planted)
-    write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans,details)
+    write_walk(outline, trees, bridges, plazas, courts, front, arcades, swing, plans,details,yards)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out / "campus.glb"), export_format='GLB',

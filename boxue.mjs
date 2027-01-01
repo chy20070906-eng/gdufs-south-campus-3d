@@ -1,4 +1,4 @@
-// Room-scale studies of the A–D teaching blocks. The photos identify a limited
+// Room-scale studies of the A–D teaching blocks and E305. The photos identify a limited
 // number of fixtures, not dimensions, capacities or exact current locations.
 // Each visible desk or rostrum shares its layout with the collision model.
 const ivory=0xf3f0e8, plaster=0xebe6d9, shell=0xede9df, black=0x1d2023,
@@ -8,7 +8,7 @@ const ivory=0xf3f0e8, plaster=0xebe6d9, shell=0xede9df, black=0x1d2023,
 const {sin,cos,PI}=Math, tau=2*PI;
 
 export function fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}) {
-  const id=use.west, half=o.width/2, d=o.depth, w=o.width;
+  const id=use.west||use.code, half=o.width/2, d=o.depth, w=o.width;
   const l=-half,r=half, mid=d*.5, top=3.648;
   const views=[],signs=[];
   let mode='projection', display, gloss;
@@ -113,7 +113,7 @@ export function fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}) {
       fans.push([x,mid,3.04,fanColor]);
     }
   }
-  function media(span=3.255,h=1.82,y=2.776,type='screen',inset=.291) {
+  function media(span=3.255,h=1.82,y=2.776,type='screen',inset=.291,mid=d*.5) {
     const tv=type==='tv',led=type==='led';
     const x=l+inset;
     const roll=!(tv||led), sheet=roll?'roller':'box';
@@ -546,6 +546,74 @@ export function fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}) {
     camera(l+.813,mid-3.223,1.622,r-2.927,mid,1.117,1.083);
     camera(x+.71,mid-.663,1.229,l+.164,mid,1.294,1.098);
   }
+  function legacyRoom(recorded) {
+    // B208: the published 2013 class has wooden backs in a pale metal
+    // surround, open drapes and a screen to the right of the chalkboard.
+    // E305: 2017 lecture, two blocks of varnished timber benches with a
+    // centre aisle. Never substitute the unrelated laboratory of that name.
+    curtains(recorded?0xc7b49a:0xc2b8a2);
+    rails(recorded?0xefdaad:0xecf1e6);
+    const chalk=recorded?mid:mid-.21;
+    const span=recorded?4.72:4.88;
+    box(l+.14,chalk,1.815,.078,span+.117,1.453,0x687778);
+    box(l+.186,chalk,1.815,.027,span,1.365,0x133b33);
+    box(l+.198,chalk,1.093,.159,span+.128,.058,chrome);
+    for(let j=0;j<4;j++) box(l+.246,chalk-1.36+j*.161,1.137,.025,.12,.025,[ivory,0xffc597,0xe1ffb5,ivory][j]);
+    box(l+.228,chalk-1.714,1.156,.091,.187,.076,0x733b22);
+    for (const s of side) {
+      box(l+.27,chalk+s*1.43,2.77,.113,1.43,.067,ivory);
+      box(l+.282,chalk+s*1.43,2.733,.085,1.357,.015,0xfff8dc,'lamp');
+      if(!recorded) speaker(mid+s*(mid-.471),2.66);
+    }
+    media(recorded?2.36:2.447,recorded?1.804:1.787,2.827,'screen',.357,recorded?mid:mid+1.198);
+    // The service table is evidence of historic capacity only. Leave the
+    // entrance, side aisles and central walking path clear in the model.
+    const n=recorded?10:6, cols=recorded?4:6;
+    const pitch=(w-5.59)/(n-1);
+    const light=0xb8bebd, wood=recorded?0xc2844b:0xcf8d64, tube=recorded?0x242d36:light;
+    for(let k=0;k<n;k++) for(let j=0;j<cols;j++) {
+      const x=l+3.483+pitch*k, half=j+.5-cols/2;
+      const t=mid+half*.645+(recorded?Math.sign(half)*.612:0);
+      const p=frame(x,t,0);
+      block(x+.262,t,1.087,.644);
+      seat(x+.524,t,-1,0,'坐到课桌前');
+      if(!write) continue;
+      p(0,0,.756,.451,.643,.046,recorded?0xd49555:0xe0bd92,'grain');
+      p(-.178,0,.569,.049,.613,.334,wood,'grain');
+      p(.007,0,.548,.351,.594,.021,tube);
+      p(.523,0,.446,.392,.51,.043,wood,'grain');
+      for(const sign of side) {
+        p(0,sign*.282,.38,.051,.042,.706,tube);
+        p(-.007,sign*.28,.03,.423,.046,.048,tube);
+        p(.711,sign*.238,.449,.038,.036,.839,tube,'pole');
+        p(.358,sign*.209,.211,.032,.032,.39,tube);
+        p(.532,sign*.219,.039,.431,.035,.047,tube);
+      }
+      if(recorded) {
+        for(let q=0;q<3;q++) p(.714,0,.576+q*.109,.054,.528,.087,wood,'grain');
+        for(const sign of side) p(.743,.212*sign,.794,.011,.027,.027,tube,'round');
+      } else {
+        p(.712,0,.737,.057,.508,.237,wood,'grain');
+        p(.707,0,.861,.052,.499,.037,tube);
+        for(const sign of side) p(.742,.211*sign,.751,.01,.017,.017,0x948f82);
+      }
+      if((j+3*k)%7===0) notebook(x,t,0,.781,k);
+    }
+    if(!recorded) {
+      // Narrow ventilation slots are visible above the right-hand curtains.
+      for(let j=-1;j<=1;j++) {
+        box(w*j*.282,d-.39,3.378,1.45,.147,.273,plaster);
+        box(w*j*.282,d-.47,3.373,1.37,.019,.196,ink);
+        for(let i=-2;i<=2;i++) box(w*j*.282,d-.483,3.373+i*.036,1.363,.013,.009,steel);
+      }
+      camera(r-1.11,mid+.237,1.623,l+.521,mid+.63,1.693,1.191);
+      camera(1.736,d-1.018,1.737,l+.317,mid,1.444,1.146);
+    } else {
+      camera(r-1.222,mid,1.58,l+.731,mid,1.261,1.936);
+      camera(-2.539,mid,1.427,l+.348,mid,1.63,1.316);
+    }
+    camera(l+1.469,d-.934,1.637,r-1.051,mid,1.247,1.069);
+  }
   function course() {
     const latest=id==='D312', chalk=id==='C308';
     curtains(latest?0xe0c3ab:chalk?0xd1cabd:0xc7bcb1,!latest && !chalk);
@@ -638,7 +706,45 @@ export function fitBoxue({o,use,box,block,seat,table,studentDesk,fans,write}) {
     camera(1.155,mid,1.469,l+.185,mid,1.535,1.695);
     camera(l+1.656,d-.734,1.463,.541,mid-.412,1.073,1.219);
   }
-  if(id==='C201') auditorium();
+  function restRoom() {
+    // Only the room number, date, purpose and a white wall near the plaque
+    // come from the source. This neutral, empty lounge is illustrative.
+    mode='quiet';
+    crown();
+    for(const s of side)for(const x of [-2,0,2]) light(x,mid+s*1.244,3.509,.104);
+    for(const s of side) {
+      const t=mid+s*1.012;
+      block(r-.72,t,1.114,1.733);
+      box(r-.681,t,.223,.933,1.602,.346,0x967455);
+      box(r-.71,t,.469,.902,1.684,.216,0x88a599,'seat');
+      box(r-.312,t,.846,.39,1.679,.947,0x628278,'backrest');
+      for(const v of side)
+        box(r-.739,t+.747*v,.619,.983,.197,.405,0x6a897e,'seat');
+      seat(r-.627,t,-1,0,'坐下休息');
+    }
+    block(.753,mid,.936,1.636);
+    table(.753,mid,.931,1.631,maple,.487);
+    plant(.746,mid+.302,.488);
+    box(.768,mid-.312,.507,.28,.389,.034,0x9a7351);
+    block(l+.396,mid,.475,3.287);
+    box(l+.397,mid,.518,.462,3.218,.962,0xd9bb94,'grain');
+    box(l+.398,mid,1.021,.534,3.254,.071,ivory);
+    for(let i=-2;i<=2;i++) {
+      box(l+.643,mid+i*.628,.549,.053,.619,.891,plaster);
+      box(l+.688,mid+i*.628-.187,.804,.049,.165,.029,chrome);
+    }
+    const p=frame(l+.395,mid,0,1.057);
+    p(0,0,.043,.307,.307,.076,oak,'pole');
+    p(0,0,.263,.034,.034,.456,steel,'pole');
+    p(0,0,.498,.426,.419,.276,0xffe2ba,'display');
+    signs.push({x:l+.147,t:mid,y:2.373,a:2.576,b:.548,text:'C103　 /　 爱心妈妈小屋',
+      subtitle:'2019 年有记录　 ·　 内部陈设为占位',color:'#48675a',turn:PI/2});
+    camera(l+.982,.753,1.59,r-1.074,mid+.181,1.126,1.044);
+    camera(r-1.392,d-.622,1.499,l+.217,mid-.342,1.435,1.134);
+  }
+  if(id==='C103') restRoom();
+  else if(id==='C201') auditorium();
+  else if(id==='B208'||id==='E305') legacyRoom(id==='E305');
   else if(id==='D102') council();
   else if(id==='D402') horseShoe();
   else if(id==='B109') collection();

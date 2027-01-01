@@ -171,6 +171,7 @@ export function motionBatches(model,parent) {
     root.visible=enabled;
     if (enabled) for (const {set,node} of batches) {
       set.visible=node.visible;
+      set.position.copy(node.position);
       set.quaternion.copy(node.quaternion);
     }
   };

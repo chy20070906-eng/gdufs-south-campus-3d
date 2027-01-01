@@ -67,6 +67,109 @@ def booth(f,data,x,w,desk):
         f.box(x+sign*(w/2-.051),0,.094,.102,4.24,3.65,"Burnt sienna")
 
 
+def scissor_gate(group,site,data):
+    """One pin joint per crossed pair. World locations in walk.json align
+    with Blender pivots, so the browser needs no copy of the mesh."""
+    anchor=-3.529
+    depth=.213
+    count=10
+    pitch=.601
+    folded=.132
+    middle=.859
+    rise=.832
+    head=.302
+    gate=data["southwest"]["grille"]=dict(anchor=anchor,offset=depth,count=count,
+        pitch=pitch,folded=folded,rise=rise,height=middle,head=head)
+    gate["from"]=xy(site.at(anchor,depth))
+    gate["to"]=xy(site.at(anchor+pitch*count+head,depth))
+    # The folded pack and its shoes always take up part of the lane.
+    minimum=count*folded+head+.14
+    solid(data,site,anchor-.12+minimum*.5,depth,minimum,.709)
+
+    def mount(mesh,name,x,where,sign):
+        obj=mesh.object(group,name,DECOR,"西南门伸缩门 · 外形参考校方照片，折叠构造与开度为交互占位")
+        pivot=site.at(x,depth,middle)
+        offset=pivot-obj.location
+        for v in obj.data.vertices:
+            v.co-=offset
+        obj.location=pivot
+        obj["foldIndex"]=where
+        obj["foldSign"]=sign
+
+    for i in range(count+1):
+        x=anchor+i*pitch
+        m=Mesh()
+        f=frame(m,site.o,site.v)
+        # Vertical steel hoops, red retroreflector and axle blocks.
+        for s in (-1,1):
+            f.box(x,depth+s*.217,.218,.074,.077,1.273,"Inox")
+            f.box(x,depth+s*.217,1.206,.076,.083,.157,"Library red")
+            f.box(x,depth+s*.221,.221,.091,.097,.152,"Steel")
+            f.box(x,depth+s*.223,.125,.122,.114,.169,"Graphite")
+            f.box(x,depth+s*.275,.191,.065,.021,.066,"Rail")
+        f.box(x,depth,.297,.079,.509,.075,"Steel")
+        f.box(x,depth,1.458,.086,.514,.066,"Inox")
+        f.box(x,depth,1.519,.087,.477,.047,"Enamel")
+        f.box(x,depth,middle-.034,.085,.381,.067,"Inox")
+        if i==count:
+            f.box(x+.136,depth,.219,.312,.63,1.586,"Inox")
+            f.box(x+.136,depth,.167,.322,.646,.141,"Graphite")
+            f.box(x+.136,depth,1.79,.356,.677,.089,"Steel")
+            for s in (-1,1):
+                f.box(x+.136,depth+s*.331,.671,.26,.047,.846,"Frame")
+                f.box(x+.136,depth+s*.334,1.572,.243,.047,.123,"Library red")
+                for j in range(4):
+                    f.box(x+.136,depth+s*.363,.713+j*.099,.177,.017,.031,"Satin metal")
+        mount(m,"西南门折架 %02d"%i,x,float(i),0)
+        if i==count:
+            break
+        for sign in (-1,1):
+            m=Mesh()
+            f=frame(m,site.o,site.v)
+            for s in (-1,1):
+                t=depth+s*(.129+.026*sign)
+                f.angle(x,t,middle-sign*rise/2,pitch,rise*sign,.038,.059,"Enamel")
+                f.box(x+pitch/2,t,middle-.039,.081,.057,.078,"Inox")
+            mount(m,"西南门交叉杆 %02d %s"%(i,"左" if sign<0 else "右"),
+                  x+pitch/2,i+.5,sign)
+
+    x=anchor+pitch*count+.563
+    solid(data,site,x,depth,.483,2.402)
+    site.box(x,depth,.134,.483,2.402,.247,"Cap")
+    site.box(x,depth,.38,.318,.373,1.38,"Steel")
+    site.box(x,depth,.976,.375,.455,.694,"Enamel")
+    site.box(x,depth+.232,1.202,.264,.036,.196,"Graphite")
+    site.box(x,depth+.256,1.218,.124,.018,.046,"Jade")
+    site.box(x,depth,1.753,.36,.417,.049,"Graphite")
+    for s in (-1,1):
+        site.column(x,depth+s*.921,.384,.06,.578,"Graphite",12)
+        site.column(x,depth+s*.921,.772,.063,.101,"Caution",12)
+
+
+def lane_railings(f,data):
+    # Standing lanes and steel dividers on each side of the gate. The
+    # apparent openings are an illustration, not campus access information.
+    for x in (-8.819,-7.509,-6.18,-4.957):
+        solid(data,f,x,-.026,.171,3.164)
+        for y in (-1.543,1.49):
+            f.column(x,y,.111,.051,1.039,"Inox")
+            f.column(x,y,.122,.084,.116,"Steel")
+        for z in (.295,.495,1.127):
+            f.box(x,-.021,z,.056,3.145,.057,"Inox")
+        f.box(x,0,.562,.065,1.527,.451,"Canopy glass")
+        f.box(x,0,.919,.075,1.545,.077,"Sky")
+        f.box(x,.963,1.018,.148,.37,.192,"Frame")
+        f.box(x,.972,1.217,.088,.251,.012,"Jade")
+    for x in (3.18,5.516):
+        solid(data,f,x,-1.628,.103,4.403)
+        f.box(x,-1.628,1.082,.054,4.4,.046,"Inox")
+        f.box(x,-1.628,.425,.05,4.4,.039,"Steel")
+        for j in range(6):
+            y=.545-j*.862
+            f.column(x,y,.126,.037,.986,"Inox")
+            f.column(x,y,.806,.041,.125,"Library red")
+
+
 def southwest(group,data):
     m=Mesh()
     p=anchor("southwest")
@@ -99,25 +202,27 @@ def southwest(group,data):
             f.box(-4.32+u*.29,d,.95,.09,.62,2.66,"Tile")
         f.box(-6.81,d,3.51,4.81,.72,.21,"Rim")
         f.box(-6.81,d+.39,3.44,4.81,.13,.13,"Lamp")
-    # Folded grilles either side of the open route. Simulation only, not an
-    # assertion that this private entrance is open to visitors.
-    for x,n in ((-8.19,2),(-6.56,2),(5.98,7)):
-        width=.227*n+.18
-        solid(data,f,x,.16,width,.74)
-        f.box(x,.16,.14,width,.66,.12,"Steel")
-        for i in range(n):
-            t=x-width/2+.16+i*.227
-            f.box(t,.16,.23,.09,.36,1.14,"Enamel")
-            f.box(t,.16,1.14,.091,.38,.15,"Library red")
-            for sign in (-1,1):
-                f.angle(t,.39,.33,.219*sign,.85,.062,.06,"Aluminium")
+    lane_railings(f,data)
+    scissor_gate(group,f,data)
+    # Short fixed wing at the right, behind the side pedestrian lane.
+    solid(data,f,6.021,.119,.931,.651)
+    for j in range(5):
+        x=5.621+j*.201
+        f.box(x,.119,.171,.105,.471,1.228,"Enamel")
+        f.box(x,.119,1.139,.109,.473,.107,"Library red")
+        for sign in (-1,1):
+            f.angle(x,.376,.401,.216*sign,.709,.061,.053,"Inox")
     for x in (-13.3,-10.1,-4.97,7.45,11.47):
         f.column(x,3.55,.065,.079,.91,"Graphite")
         f.column(x,3.55,.79,.081,.08,"Caution")
         collider(f.at(x,3.55),.08,"门前立柱")
     for i in range(-11,12):
         f.box(.94*i,10.21,.138,.47,3.64,.01,"Stripe")
-        f.box(.94*i+.31,10.27,.14,.143,3.64,.01,"Sky")
+        # The photo shows tapered cyan shadows on the white paint.
+        x=.94*i+.235
+        m.add([f.at(x,8.391,.15),f.at(x,12.026,.15),
+               f.at(x+.245,12.705,.15),f.at(x+.123,9.026,.15)],
+              [(0,1,2,3)],"Blue road")
     m.object(group,"西南门岗亭与门前铺装",DECOR,
         "OSM 西南门点位 · 据校方改造图示意双岗亭。位置微调、门扇开度和过街布局占位。现实为受限入口。")
 
@@ -199,13 +304,26 @@ def zebra(group,data):
     u=(a-q).normalized()
     w=normal(u)
     g=Face(m,(a+q)*.5-w,(a+q)*.5+w)
-    pavement(data,g,0,0,10.71,(a-q).length,"Brick plaza",.056)
+    pavement(data,g,0,0,10.71,(a-q).length,"Brick paver",.067)
     for side in (-1,1):
         for j,mat in ((4.72,"Path"),(5.04,"Dark paving")):
-            m.strip(a+w*side*j,q+w*side*j,.19,.062,mat)
-    for j in range(1,6):
+            m.strip(a+w*side*j,q+w*side*j,.19,.071,mat)
+    for j in range(1,12):
         center=q+u*j*2.52
-        m.strip(center-w*4.72,center+w*4.72,.24,.062,"Path")
+        m.strip(center-w*4.72,center+w*4.72,.203,.071,"Coursing")
+        for sign in (-1,1):
+            v=center+u*.166*sign
+            m.strip(v-w*4.72,v+w*4.72,.047,.071,"Dark paving")
+    # Flush slots, end frames and a removable grate. These are visual
+    # approximations along the two edges, not mapped underground services.
+    for sign in (-1,1):
+        for j in (1.74,12.04,24.41):
+            p=q+w*sign*4.29+u*j
+            grill=Face(m,p-u,p+u)
+            grill.box(0,0,.069,.851,.387,.009,"Steel")
+            grill.box(0,0,.078,.783,.321,.003,"Recess")
+            for k in range(14):
+                grill.box((k-6.5)*.055,0,.081,.021,.336,.012,"Satin metal")
     m.object(group,"A 座过街点与步行铺装",DECOR,
              "OSM 过街点，地面衔接、色彩和宽度为示意。没有据 layer=-1 推断隧道形态。")
 
@@ -342,18 +460,33 @@ def palm(m,p,h,rng):
     """Feather palms. Arching stems and tapered opposite leaflets."""
     u=Vector((1,0,0))
     stem=Face(m,p-u,p+u)
-    stem.column(0,0,.04,.213,h,"Bark",9)
-    stem.column(0,0,.04,.296,.63,"Bark",10)
-    for i in range(1,int(h/.28)):
-        stem.column(0,0,.27*i,.223,.053,"Teak" if i%4 else "Soil",9)
-    stem.column(0,0,h-.66,.291,1.03,"Shrub",9)
+    # Irregular leaf scars wrap a tapering trunk. Bands share vertices
+    # instead of stacking closed cylinders inside one another.
+    skin=random.Random(round(h*317))
+    n=11
+    serial=0
+    z=.02
+    prev=[]
+    while z<h:
+        t=z/h
+        radius=.206+.076*math.exp(-z*1.79)+.032*t**6
+        r=radius*(1.049 if serial%2 else .965)
+        points=[stem.at(r*math.cos(i*TAU/n),-r*math.sin(i*TAU/n),
+                        z+.012*math.sin(i*TAU*2/n+serial*.11)) for i in range(n)]
+        if prev:
+            mat="Palm scar" if serial%2 else ("Bark" if serial%6 else "Palm bark")
+            m.add(prev+points,[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)],mat)
+        z+=skin.uniform(.135,.21) if serial%2 else .026
+        prev=points
+        serial+=1
+    stem.column(0,0,h-.43,.244,.659,"Shrub",11)
     phase=rng.uniform(0,TAU)
     scale=min(1.12,h*.165)
-    for i in range(14):
-        a=phase+i*2.399963
+    for i in range(18):
+        a=phase+i*2.399963+skin.uniform(-.12,.12)
         axis=Vector((math.cos(a),math.sin(a),0))
         across=normal(axis)
-        rate=i/14
+        rate=i/18
         spread=scale*(3.53-rate**3*1.74)*rng.uniform(.9,1.1)
         rise=scale*(4.62+1.93*rate)
         droop=scale*(6.9-3.64*rate)
@@ -364,14 +497,14 @@ def palm(m,p,h,rng):
             a,b=rib(j/6),rib((j+1)/6)
             f=Face(m,a-Z*a.z-axis,a-Z*a.z+axis)
             f.angle(0,0,a.z,spread/6,b.z-a.z,.048,.054,"Palm top")
-        for j in range(14):
-            t=.085+.063*j
+        for j in range(17):
+            t=.066+.054*j
             extent=scale*(.28+.466*math.sin(t*math.pi))*(1-.42*t)
             for s in (-1,1):
-                a,b=rib(t),rib(t+.066)
+                a,b=rib(t),rib(t+skin.uniform(.025,.045))
                 z=rng.uniform(.45,.87)*extent
-                c=(a+b)*.5+axis*.381+across*(s*extent)-Z*z
-                d=(a+b)*.5+axis*.198+across*(s*extent*.75)-Z*(z*.48)
+                c=(a+b)*.5+axis*.51+across*(s*extent*skin.uniform(.89,1.16))-Z*z
+                d=(a+b)*.5+axis*.173+across*(s*extent*.774)-Z*(z*.48)
                 # Two faces so underside and tops remain visible in glTF.
                 m.add([a,b,c,d],[(0,1,2),(0,2,3)],col)
                 m.add([a,b,c,d],[(2,1,0),(3,2,0)],col)
@@ -427,8 +560,44 @@ def greenery(group,data,front):
                 f.box(0,d,.055,56,.51,.01,"Path")
     c,out=entrance("A")
     f=frame(m,c,out)
-    pavement(data,f,0,6.23,82.4,12.1,"Court",.042)
+    pavement(data,f,2.5,6.21,83.63,12.362,"Brick paver",.061)
+    for j in range(-5,6):
+        if abs(j)<1:continue
+        f.box(j*6.96,6.18,.061,.26,12.251,.003,"Coursing")
+    for d in (1.536,5.81,10.27):
+        f.box(2.5,d,.061,83.65,.266,.004,"Coursing")
+    # The courtyard photograph from below A shows a brick apron, light
+    # bands and tree rows beside the open axis. Join the central path all
+    # the way to the real OSM wall, with no uncovered grass at the threshold.
+    pavement(data,f,1.88,-13.312,52.67,8.79,"Brick paver",.066)
+    for d in (-10.84,-15.78):
+        f.box(1.8,d,.066,52.51,.298,.006,"Coursing")
+        for k in (-1,1):
+            f.box(1.8,d+.236*k,.066,52.51,.057,.004,"Dark paving")
+    for i in range(-3,4):
+        for s in (-1,1):
+            f.box(.25+s*.098+6.96*i,-13.333,.066,.073,8.72,.005,"Coursing")
+    # Retain a break in the hedges for the diagonal paths and the main axis.
+    for x in (-11.57,11.12):
+        for d in (-19.015,-28.39):
+            f.box(x,d,.035,6.94,2.27,.093,"Stone")
+            f.box(x,d,.114,6.71,2.08,.054,"Grass")
+            for k in range(8):
+                dx=x+(k-3.5)*.81
+                f.box(dx,d-.65,.149,.819,.656,.405,"Shrub")
+                f.box(dx,d-.65,.55,.811,.66,.079+.022*math.sin(dx),"Boxwood")
+            solid(data,f,x,d-.65,6.49,.66)
+    # Shallow turf with individual edge stones leaves the full path clear.
+    data["lawns"]=[]
     for s in (-1,1):
+        mid=5.93+13.83
+        f.box(mid*s,19.83,.014,27.66,13.924,.059,"Turf")
+        data["lawns"].append(rectangle(f,mid*s,19.83,27.32,13.61))
+        for sign in (-1,1):
+            for i in range(24):
+                f.box(mid*s+sign*13.78,19.83+(i-11.5)*.584,.027,.129,.579,.056,"Stone")
+            for i in range(46):
+                f.box(mid*s+(i-22.5)*.597,19.83+sign*6.917,.027,.593,.109,.058,"Cap")
         for x,d in ((8.83,6.12),(21.22,11.57),(31.39,6.11)):
             f.box(x*s,d,.024,4.2,3.64,.23,"Stone")
             f.box(x*s,d,.254,4.26,3.73,.096,"Cap")
@@ -445,29 +614,71 @@ def greenery(group,data,front):
 
 
 def notice(group,data):
-    """Stainless case, between two piers. Graphic content by the viewer."""
+    """Independent interpretation of the rounded translucent notice canopy.
+    The photos show the fittings, not the position or panel dimensions.
+    """
     m=Mesh()
     c,out=entrance("A")
     f=frame(m,c+normal(out)*13.92-out*1.06,out)
     data["notice"]={"center":xy(f.o),"out":xy(out)}
+
     for x in (-2.987,0,2.987):
-        f.box(x,0,.08,.169,.23,2.73,"Steel")
-        f.box(x,0,.08,.236,.54,.065,"Aluminium")
-        f.box(x,0,2.653,.1,.742,.078,"Rail")
-    f.box(0,0,.835,6.11,.198,1.563,"Aluminium")
-    f.box(0,.043,2.334,6.158,.198,.257,"Steel")
-    f.box(0,.03,2.745,6.219,1.061,.105,"Aluminium")
+        f.box(x,0,.08,.134,.169,2.818,"Inox")
+        f.box(x,0,.08,.213,.36,.122,"Steel")
+        f.box(x,0,.194,.168,.208,.054,"Canopy rib")
+        f.box(x,0,.104,.152,.184,.374,"Inox")
+        f.box(x,0,.478,.154,.186,.02,"Canopy rib")
+        for sign in (-1,1):
+            f.column(x+sign*.082,.139,.197,.016,.036,"Canopy rib",6)
+            f.box(x,.087*sign,.521,.112,.019,.31,"Satin metal")
+    f.box(0,0,.835,6.11,.198,1.563,"Inox")
+    f.box(0,.015,2.307,6.17,.24,.328,"Inox")
+    f.box(0,0,2.304,6.171,.279,.026,"Canopy rib")
+    f.box(0,0,2.61,6.171,.289,.031,"Satin metal")
+    f.box(0,0,.832,6.12,.293,.082,"Steel")
     for x in (-1.47,1.47):
-        f.box(x,.112,.938,2.811,.056,1.329,"Jade")
-        f.box(x,-.12,.938,2.811,.056,1.329,"Frame")
-        f.box(x,.227,2.713,2.193,.129,.051,"Lamp")
-    solid(data,f,0,0,6.139,.39)
+        for s in (-1,1):
+            f.box(x,s*.116,.928,2.862,.058,1.338,"Frame")
+            f.box(x,s*.171,.934,2.828,.012,1.332,"Lobby glass")
+            for u in (-1,1):
+                f.box(x+u*1.433,s*.163,.89,.058,.068,1.401,"Inox")
+                f.box(x,s*.159,1.577+u*.683,2.874,.065,.053,"Satin metal")
+                f.box(x+u*1.386,s*.183,1.41,.051,.055,.209,"Canopy rib")
+                f.column(x+u*1.385,s*.197,1.465,.023,.061,"Satin metal",8)
+            for k in (-1,0,1):
+                f.box(x+.911*k,s*.162,2.253,.131,.069,.081,"Canopy rib")
+            f.box(x,.22*s,2.695,2.212,.061,.041,"Lamp")
+    # Twin-sided curved canopy with an edge extrusion and eight rib supports.
+    def point(x,t):
+        return f.at(x,.713*t,2.918-.232*t*t)
+    def arch(x,w,thick,col):
+        n=16
+        verts=[]
+        for i in range(n+1):
+            for p in (point(x-w/2,2*i/n-1),point(x+w/2,2*i/n-1)):
+                verts.extend([p-Z*thick,p])
+        faces=[(0,1,3,2),(4*n+2,4*n+3,4*n+1,4*n)]
+        for i in range(0,4*n,4):
+            for a,b in ((0,1),(1,3),(3,2),(2,0)):
+                faces.append((i+a,i+a+4,i+b+4,i+b))
+        m.add(verts,faces,col)
+    arch(0,6.292,.028,"Canopy glass")
+    for i in range(9):
+        x=(i-4)*.776
+        arch(x,.059,.069,"Canopy rib")
+        for s in (-1,1):
+            g=Face(m,f.at(x,-.732,0),f.at(x,.732,0))
+            g.angle(0,0,2.619,.548*s,.104,.052,.05,"Inox")
+            g.angle(.052*s,0,2.628,.18*s,.215,.045,.046,"Steel")
+    for s in (-1,1):
+        f.box(0,s*.719,2.627,6.348,.038,.068,"Canopy rib")
+    solid(data,f,0,0,6.139,.414)
     m.object(group,"A 座架空层宣传栏",DECOR,
              "参考校方南校区宣传栏照片，具体楼号、摆位和版面均为示意占位")
 
 
 def create(group,front):
-    data={"blocks":[],"paths":[],"palms":[],
+    data={"blocks":[],"paths":[],"palms":[],"lawns":[],
           "placeholder":"西南门、B 座打印店和横道采用 OSM 点位，设施细节、景观和步道为占位。"}
     southwest(group,data)
     counter(group,data)
